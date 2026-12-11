@@ -10,7 +10,7 @@ SMUSCoin is an unofficial, non-tradable parody and paper-trading simulator. User
 - Each new account receives 10,000 fictional SMUS Bucks once.
 - Shared virtual constant-product market pool with 0.5% in-game fee.
 - Buy and sell paper trades; the price moves with trade activity.
-- Price history chart with 1H/24H/7D/30D/all ranges, simulated market cap, 24-hour high/low/volume/trade count, portfolio performance estimates, per-account trade history, leaderboard, and public trade tape.
+- Price history chart with 1H/24H/7D/30D/all ranges, simulated market cap, 24-hour high/low/volume/trade count, portfolio performance estimates, per-account trade history, a server-ranked all-account leaderboard, and public trade tape.
 - Slippage tolerance and database-enforced minimum-received protection against unexpected price movement.
 - Atomic database-side trades; browser clients cannot directly change balances, pool reserves, or trade history.
 
@@ -37,3 +37,13 @@ All balances, supply, orders, prices, volume, and performance are fictional game
 ## Updating an existing installation
 
 If you already ran the original `supabase/schema.sql`, run `supabase/migrations/20261211_exchange_enhancements.sql` once in the Supabase SQL Editor. This replaces the trade function with a version that enforces the quote's minimum received amount inside the same database transaction. The front end calls the updated three-argument function.
+
+
+## Leaderboard update
+
+For an existing installation, run supabase/migrations/20261211_leaderboard.sql once in the Supabase SQL Editor. It creates a database function that values every account at the current simulated market price, ranks all accounts, and returns the top 10. Until the migration is applied, the app uses a temporary client-side fallback over up to 1,000 profiles.
+
+
+## Beauty page
+
+The top-left portrait links to the beauty page. It uses smooth RGB colour cycling and an original browser-generated beat. Audio stays off until the visitor presses Start; volume is adjustable, the output gain is capped, and the page respects reduced-motion preferences.
