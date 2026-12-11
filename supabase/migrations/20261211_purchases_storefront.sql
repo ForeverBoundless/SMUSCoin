@@ -307,6 +307,7 @@ begin
       'tags', v_product.tags,
       'image_url', v_product.image_url,
       'image_alt', v_product.image_alt,
+      'gallery_images', v_product.gallery_images,
       'price_sb', v_product.price_sb
     ),
     p_idempotency_key,
