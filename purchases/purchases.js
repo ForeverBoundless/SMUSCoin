@@ -29,6 +29,7 @@ const state = {
   user: null,
   profile: null,
   products: [],
+  categories: [],
   purchases: [],
   deliverables: [],
   selectedProduct: null,
@@ -193,11 +194,27 @@ async function loadProducts(reset = false) {
 function populateCategories() {
   const select = $("categoryFilter");
   const current = select.value;
-  const categories = [...new Set(state.products.map(product => product.category).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const categories = [...new Set([
+    ...state.categories,
+    ...state.products.map(product => product.category).filter(Boolean)
+  ])].sort((a, b) => a.localeCompare(b));
   select.innerHTML = '<option value="">All categories</option>' + categories.map(category =>
     '<option value="' + escapeHtml(category) + '">' + escapeHtml(category) + "</option>"
   ).join("");
   select.value = categories.includes(current) ? current : "";
+}
+
+async function loadCategories() {
+  const { data, error } = await supabase
+    .from("products")
+    .select("category")
+    .eq("status", "published")
+    .not("category", "is", null)
+    .order("category", { ascending: true })
+    .limit(1000);
+  if (error) throw error;
+  state.categories = [...new Set((data || []).map(row => row.category).filter(Boolean))];
+  populateCategories();
 }
 
 function productImageMarkup(product, dialog = false) {
@@ -575,6 +592,7 @@ async function init() {
     supabase.auth.onAuthStateChange((_event, session) => {
       queueMicrotask(() => handleSession(session));
     });
+    try { await loadCategories(); } catch { state.categories = []; }
     await loadProducts(true);
     if (state.currentView === "library") await loadLibrary();
   } catch (error) {
