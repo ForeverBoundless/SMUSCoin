@@ -38,16 +38,23 @@
 
   <main class="page-wrap marketplace-page">
     <section class="marketplace-heading">
-      <div>
-        <div class="eyebrow">THE SMUSCOIN EXCHANGE FLOOR</div>
-        <h1>Digital marketplace</h1>
-        <p>Buy, sell and trade downloadable files. Every listing must include at least one digital file.</p>
+      <div class="marketplace-heading-copy">
+        <div class="eyebrow">SMUSCOIN · COMMUNITY EXCHANGE</div>
+        <h1>Good files find<br><span>new owners.</span></h1>
+        <p>Discover digital resources, sell files you own, or trade directly with other members. One marketplace, one existing SMUSBucks balance.</p>
+        <div class="marketplace-hero-tags"><span>01 / Browse</span><span>02 / Buy or barter</span><span>03 / Download</span></div>
       </div>
       <div class="marketplace-balance panel">
-        <span>AVAILABLE SMUSBucks</span>
+        <div class="balance-label-row"><span>YOUR AVAILABLE BALANCE</span><span class="balance-live"><i></i> ACCOUNT</span></div>
         <b id="marketWallet">—</b>
+        <small>SMUSBucks · SB</small>
         <button id="createListingButton" class="button button-trade" type="button">+ Create listing</button>
       </div>
+    </section>
+    <section class="marketplace-mode-strip" aria-label="Marketplace features">
+      <div><span>01</span><b>Buy digital files</b><small>SB transfers when a purchase completes.</small></div>
+      <div><span>02</span><b>Sell what you own</b><small>Upload files and manage your listings.</small></div>
+      <div><span>03</span><b>Make a trade</b><small>Exchange owned digital items with an optional SB addition.</small></div>
     </section>
 
     <div class="marketplace-tabs" role="tablist" aria-label="Marketplace sections">
@@ -58,6 +65,7 @@
     </div>
 
     <section id="browsePanel" class="marketplace-panel">
+      <div class="marketplace-browse-heading"><div><div class="eyebrow">THE OPEN SHELF</div><h2>Explore the marketplace</h2></div><span class="browse-note">DIGITAL ITEMS ONLY</span></div>
       <div class="marketplace-filters">
         <label class="market-search"><span aria-hidden="true">⌕</span><input id="listingSearch" type="search" maxlength="80" placeholder="Search digital files…"></label>
         <label class="market-filter">CATEGORY
