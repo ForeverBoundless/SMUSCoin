@@ -1,6 +1,28 @@
 {
   "rewrites": [
-    { "source": "/purchases", "destination": "/purchases/index.html" },
-    { "source": "/purchases/", "destination": "/purchases/index.html" }
+    {
+      "source": "/marketplace",
+      "destination": "/marketplace/index.html"
+    },
+    {
+      "source": "/marketplace/",
+      "destination": "/marketplace/index.html"
+    },
+    {
+      "source": "/purchases",
+      "destination": "/purchases/index.html"
+    },
+    {
+      "source": "/purchases/",
+      "destination": "/purchases/index.html"
+    },
+    {
+      "source": "/casino",
+      "destination": "/casino/index.html"
+    },
+    {
+      "source": "/casino/",
+      "destination": "/casino/index.html"
+    }
   ]
 }
