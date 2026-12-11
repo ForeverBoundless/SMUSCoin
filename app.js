@@ -409,7 +409,8 @@ async function sessionChanged(session) {
   const nextUser=session?.user||null;
   const nextId=nextUser?.id||null;
   const previousId=state.user?.id||null;
-  if(nextId!==previousId){
+  const userChanged=nextId!==previousId;
+  if(userChanged){
     authGeneration++;
     state.profile=null;state.profileError=null;state.history=[];
     state.leaders=[];state.leaderboardError=null;
@@ -429,6 +430,9 @@ async function sessionChanged(session) {
     await loadProfile(nextId,generation);
     if(generation===authGeneration&&state.user?.id===nextId){
       showAuth(false);status("Connected","connected");drawHistory();updatePerformance();
+      if(userChanged&&state.market){
+        loadMarket().catch(err=>console.warn("Market refresh after account change failed:",err));
+      }
     }
   }catch(err){
     if(generation!==authGeneration||state.user?.id!==nextId)return;
