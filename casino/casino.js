@@ -237,7 +237,7 @@ function loadDailyChallenge() {
   $("dailyChallengeDescription").textContent=state.challenge.description+" No SB or items are involved.";
   $("dailyChallengeGame").textContent=state.challenge.game==="twentyone"?"SMOO 21":state.challenge.game==="dice"?"FIVE DICE: FLUX":"PAIR PANIC";
 }
-function activateGame(game) {
+function activateGame(game,scroll=true) {
   state.game=game;
   const titles={twentyone:"Smoo 21",dice:"Five Dice: Flux",memory:"Pair Panic"};
   const subtitles={
@@ -250,9 +250,9 @@ function activateGame(game) {
   if(game==="twentyone")initTwentyOne();
   if(game==="dice")initDice();
   if(game==="memory")startMemory();
-  $("gameRoom").scrollIntoView({behavior:"smooth",block:"start"});
+  if(scroll) $("gameRoom").scrollIntoView({behavior:"smooth",block:"start"});
 }
 document.querySelectorAll("[data-open-game]").forEach(button=>button.addEventListener("click",()=>activateGame(button.dataset.openGame)));
 $("playDailyChallenge").addEventListener("click",()=>activateGame(state.challenge.game));
 loadDailyChallenge();
-activateGame("twentyone");
+activateGame("twentyone",false);
