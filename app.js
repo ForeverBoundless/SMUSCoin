@@ -133,43 +133,147 @@ async function loadProfile(userId=state.user?.id,generation=authGeneration) {
   finally{if(profileLoadUser===userId){profileLoadPromise=null;profileLoadUser=null;}}
 }
 function esc(s) { return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
-async function loadMarket() {
-  const since=new Date(Date.now()-86400000).toISOString();
-  const results=await Promise.all([
-    sb.from("market_state").select("pool_sb,pool_smus,total_supply,updated_at").eq("id",1).single(),
-    sb.from("market_ticks").select("price_sb,created_at").order("created_at",{ascending:false}).limit(2000),
-    sb.from("trades").select("id,trader_handle,side,smus_amount,sb_amount,price_sb,fee_sb,created_at").order("created_at",{ascending:false}).limit(15),
-    sb.rpc("get_smus_leaderboard",{p_limit:10}),
-    sb.from("trades").select("sb_amount,created_at").gte("created_at",since),
-    state.user ? sb.from("trades").select("id,side,smus_amount,sb_amount,price_sb,fee_sb,created_at").eq("user_id",state.user.id).order("created_at",{ascending:false}).limit(100) : Promise.resolve({data:[],error:null})
-  ]);
-  for(let i=0;i<results.length;i++)if(i!==3&&results[i].error)throw results[i].error;
-  const m=results[0].data, price=Number(m.pool_sb)/Number(m.pool_smus);
-  state.market={...m,price_sb:price}; state.ticks=(results[1].data||[]).reverse();
-  state.trades=results[2].data||[]; state.history=results[5].data||[];
-  if(!results[3].error){
-    state.leaders=(results[3].data||[]).map(p=>({id:p.id,handle:p.handle,value:Number(p.portfolio_value),rank:Number(p.rank)}));
-  }else{
-    console.warn("Ranked leaderboard RPC unavailable; using a temporary client-side fallback:",results[3].error);
-    const fallback=await sb.from("profiles").select("id,handle,cash_balance,smus_balance,created_at").order("created_at",{ascending:true}).limit(1000);
-    if(fallback.error){console.warn("Leaderboard fallback failed:",fallback.error);state.leaders=[];}
-    else state.leaders=(fallback.data||[]).map(p=>({...p,value:Number(p.cash_balance)+Number(p.smus_balance)*price})).sort((a,b)=>b.value-a.value).slice(0,10).map((p,i)=>({...p,rank:i+1}));
+async function optionalRead(promise,label) {
+  try {
+    const result=await promise;
+    if(result.error)throw result.error;
+    return {data:result.data,error:null};
+  } catch(error) {
+    console.warn(label+" failed:",error);
+    return {data:null,error};
   }
-  const dayTrades=results[4].data||[], volume=dayTrades.reduce((s,t)=>s+Number(t.sb_amount||0),0);
+}
+async function readAllPages(buildQuery,pageSize=500) {
+  const rows=[];
+  for(let offset=0;;offset+=pageSize){
+    const {data,error}=await buildQuery().range(offset,offset+pageSize-1);
+    if(error)throw error;
+    rows.push(...(data||[]));
+    if(!data||data.length<pageSize)break;
+  }
+  return rows;
+}
+async function loadAllProfiles() {
+  return readAllPages(()=>sb.from("profiles")
+    .select("id,handle,cash_balance,smus_balance,created_at")
+    .order("created_at",{ascending:true}));
+}
+async function loadAllUserTrades(userId) {
+  return readAllPages(()=>sb.from("trades")
+    .select("id,side,smus_amount,sb_amount,price_sb,fee_sb,created_at")
+    .eq("user_id",userId)
+    .order("created_at",{ascending:false}));
+}
+async function loadLeaderboard(price) {
+  const ranked=await optionalRead(sb.rpc("get_smus_leaderboard",{p_limit:10}),"Ranked leaderboard");
+  if(!ranked.error&&Array.isArray(ranked.data)){
+    state.leaders=ranked.data.map(p=>({
+      id:p.id,handle:p.handle,value:Number(p.portfolio_value),rank:Number(p.rank)
+    }));
+    state.leaderboardError=null;
+    return;
+  }
+  // Compatibility path while the leaderboard function has not been installed.
+  try{
+    const profiles=await loadAllProfiles();
+    state.leaders=profiles
+      .map(p=>({...p,value:Number(p.cash_balance)+Number(p.smus_balance)*price}))
+      .sort((a,b)=>b.value-a.value||String(a.created_at).localeCompare(String(b.created_at))||a.handle.localeCompare(b.handle))
+      .slice(0,10)
+      .map((p,i)=>({...p,rank:i+1}));
+    state.leaderboardError=null;
+  }catch(error){
+    console.error("Leaderboard fallback failed:",error);
+    state.leaders=[];state.leaderboardError=error;
+  }
+}
+async function loadMarket() {
+  const generation=++marketLoadGeneration;
+  const userId=state.user?.id||null;
+  const marketResult=await optionalRead(
+    sb.from("market_state").select("pool_sb,pool_smus,total_supply,updated_at").eq("id",1).single(),
+    "Market state"
+  );
+  if(generation!==marketLoadGeneration)return;
+  if(marketResult.error){
+    state.marketError=marketResult.error;
+    $("marketDataStatus").textContent="Market data unavailable: "+(marketResult.error.message||"database request failed");
+    $("marketDataStatus").classList.add("error");
+    return;
+  }
+  const m=marketResult.data;
+  const poolSb=Number(m.pool_sb),poolSmus=Number(m.pool_smus),price=poolSb/poolSmus;
+  if(!Number.isFinite(price)||price<=0||!Number.isFinite(Number(m.total_supply))){
+    state.marketError=new Error("The market returned invalid reserve or supply values.");
+    $("marketDataStatus").textContent="Market data is invalid. Check the market_state row.";
+    $("marketDataStatus").classList.add("error");
+    return;
+  }
+  state.market={...m,price_sb:price};state.marketError=null;
+
+  // Optional panels run independently. One failed endpoint cannot suppress
+  // otherwise valid market data or authenticated account information.
+  const since=new Date(Date.now()-86400000).toISOString();
+  const tasks=await Promise.all([
+    optionalRead(sb.from("market_ticks").select("price_sb,created_at").order("created_at",{ascending:false}).limit(2000),"Price history"),
+    optionalRead(sb.from("trades").select("id,trader_handle,side,smus_amount,sb_amount,price_sb,created_at").order("created_at",{ascending:false}).limit(15),"Recent trade tape"),
+    optionalRead(sb.rpc("get_smus_market_24h_stats"),"24-hour market statistics"),
+    userId?optionalRead(loadAllUserTrades(userId),"Account trade history"):Promise.resolve({data:[],error:null})
+  ]);
+  if(generation!==marketLoadGeneration||state.user?.id!==userId)return;
+  if(!tasks[0].error)state.ticks=(tasks[0].data||[]).reverse();
+  if(!tasks[1].error)state.trades=tasks[1].data||[];
+  if(!tasks[3].error)state.history=tasks[3].data||[];
+
+  await loadLeaderboard(price);
+  if(generation!==marketLoadGeneration||state.user?.id!==userId)return;
+
+  let volume=0,tradeCount=0,high=price,low=price;
+  if(!tasks[2].error&&tasks[2].data){
+    const stats=Array.isArray(tasks[2].data)?tasks[2].data[0]:tasks[2].data;
+    if(stats){
+      volume=Number(stats.volume_sb||0);
+      tradeCount=Number(stats.trade_count||0);
+      high=Number(stats.high_price||price);
+      low=Number(stats.low_price||price);
+    }
+  }else{
+    try{
+      const dayRows=await readAllPages(()=>sb.from("trades").select("sb_amount,price_sb").gte("created_at",since));
+      volume=dayRows.reduce((sum,t)=>sum+Number(t.sb_amount||0),0);
+      tradeCount=dayRows.length;
+      if(dayRows.length){
+        high=Math.max(...dayRows.map(t=>Number(t.price_sb||price)));
+        low=Math.min(...dayRows.map(t=>Number(t.price_sb||price)));
+      }
+    }catch(error){
+      console.warn("24-hour market stats fallback failed:",error);
+    }
+  }
+  if(generation!==marketLoadGeneration||state.user?.id!==userId)return;
+
+  $("currentPrice").textContent="SB "+n(price,4);
+  $("priceCaption").textContent=n(price,4)+" SB";
+  $("poolPrice").textContent=n(price,4)+" SB";
+  $("marketCap").textContent=money(price*Number(m.total_supply));
+  $("volume24h").textContent=money(volume);
+  $("dayHigh").textContent=money(high);
+  $("dayLow").textContent=money(low);
+  $("tradeCount24h").textContent=tradeCount.toLocaleString("en-CA");
+  $("totalSupply").textContent=Number(m.total_supply).toLocaleString("en-CA");
+  $("poolLiquidity").textContent=money(m.pool_sb);
+
   const dayTicks=state.ticks.filter(t=>new Date(t.created_at).getTime()>Date.now()-86400000).map(t=>Number(t.price_sb));
-  const dayPrices=dayTicks.length?dayTicks:[price];
-  $("currentPrice").textContent="SB "+n(price,4); $("priceCaption").textContent=n(price,4)+" SB"; $("poolPrice").textContent=n(price,4)+" SB";
-  $("marketCap").textContent=money(price*Number(m.total_supply)); $("volume24h").textContent=money(volume);
-  $("dayHigh").textContent=money(Math.max(...dayPrices)); $("dayLow").textContent=money(Math.min(...dayPrices));
-  $("tradeCount24h").textContent=dayTrades.length.toLocaleString("en-CA");
-  $("totalSupply").textContent=Number(m.total_supply).toLocaleString("en-CA"); $("poolLiquidity").textContent=money(m.pool_sb);
   const baseline=dayTicks.length?dayTicks[0]:price;
-  const change=baseline?((price/baseline)-1)*100:0, changeEl=$("priceChange");
+  const change=baseline?((price/baseline)-1)*100:0;
+  const changeEl=$("priceChange");
   changeEl.className="price-change "+(change>.0001?"positive":change<-.0001?"negative":"neutral");
   changeEl.innerHTML=(change>0?"+":"")+n(change,2)+"% <small>24H</small>";
   $("chartRange").textContent=state.ticks.length?state.range.toUpperCase()+" PRICE HISTORY":"AWAITING FIRST TRADE";
   $("chartEmpty").classList.toggle("hidden",state.ticks.length>0);
-  drawChart(); drawTrades(); drawLeaders(); drawHistory(); updatePerformance(); updateAccount();
+  $("marketDataStatus").textContent="Market data live · refreshed "+new Date().toLocaleTimeString();
+  $("marketDataStatus").classList.remove("error");
+  drawChart();drawTrades();drawLeaders();drawHistory();updatePerformance();updateAccount();
 }
 function drawTrades() {
   const body=$("recentTrades");
@@ -179,12 +283,14 @@ function drawTrades() {
 function drawHistory() {
   const body=$("accountHistory");
   if(!state.user){body.innerHTML='<tr><td colspan="5" class="empty-row">Sign in to see your paper trade history.</td></tr>';return;}
+  if(!state.profile){body.innerHTML='<tr><td colspan="5" class="empty-row">'+(state.profileError?'Your sign-in is active, but your paper profile is unavailable.':'Loading your account history…')+'</td></tr>';return;}
   if(!state.history.length){body.innerHTML='<tr><td colspan="5" class="empty-row">No paper trades yet. Your completed trades will appear here.</td></tr>';return;}
   body.innerHTML=state.history.map(t=>'<tr><td>'+new Date(t.created_at).toLocaleString()+'</td><td class="'+(t.side==="buy"?"buy-side":"sell-side")+'">'+t.side.toUpperCase()+'</td><td>'+n(t.smus_amount,4)+'</td><td>'+money(t.sb_amount)+'</td><td>'+n(t.price_sb,5)+' SB</td></tr>').join("");
 }
 function updatePerformance() {
   if(!state.user||!state.profile||!state.market){
-    $("realizedPnl").textContent="—";$("unrealizedPnl").textContent="—";$("averageEntry").textContent="—";return;
+    const message=!state.user?"Sign in to view":"Loading account data…";
+    $("realizedPnl").textContent=message;$("unrealizedPnl").textContent=message;$("averageEntry").textContent="—";return;
   }
   let units=0,cost=0,realized=0;
   const chronological=[...state.history].reverse();
@@ -206,7 +312,12 @@ function updatePerformance() {
 }
 function drawLeaders() {
   const root=$("leaderboardRows");
-  if(!state.leaders.length){root.innerHTML='<div class="empty-row">No traders yet. Make history, statistically speaking.</div>';return;}
+  if(!state.leaders.length){
+    root.innerHTML=state.leaderboardError
+      ?'<div class="empty-row">Leaderboard unavailable: '+esc(state.leaderboardError.message||"database request failed")+'</div>'
+      :'<div class="empty-row">No traders yet. Create an account to start the market.</div>';
+    return;
+  }
   root.innerHTML=state.leaders.map((p,i)=>'<div class="leader-row"><div class="leader-left"><span class="rank">#'+(p.rank||i+1)+'</span><span class="trader-avatar">'+esc(p.handle.slice(0,1).toUpperCase())+'</span><span class="leader-handle">@'+esc(p.handle)+(state.user?.id===p.id?" <small>(you)</small>":"")+'</span></div><b class="leader-value">'+money(p.value)+'</b></div>').join("");
 }
 function drawChart() {
