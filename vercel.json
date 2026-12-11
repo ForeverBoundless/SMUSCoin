@@ -1,5 +1,6 @@
 {
   "rewrites": [
-    { "source": "/purchases", "destination": "/purchases/index.html" }
+    { "source": "/purchases", "destination": "/purchases/index.html" },
+    { "source": "/purchases/", "destination": "/purchases/index.html" }
   ]
 }
