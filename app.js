@@ -76,16 +76,16 @@ function quote() {
   if(state.side==="buy"){
     fee=amount*f;
     out=y*(amount-fee)/(x+amount-fee);
-    impact=(amount/Math.max(x,1))*100;
+    impact=((amount/out)/Math.max(x/y,1e-12)-1)*100;
     $("quoteReceive").textContent=n(out,4)+" SMUS";
     $("minimumReceive").textContent=n(out*(1-tolerance),4)+" SMUS";
-    $("quoteFee").textContent=money(fee);
+    $("quoteFee").textContent=n(fee,4)+" SB";
   }else{
     const gross=x*amount/(y+amount);
     fee=gross*f;out=gross-fee;
-    impact=(amount/Math.max(y,1))*100;
-    $("quoteReceive").textContent=money(out);
-    $("minimumReceive").textContent=money(out*(1-tolerance));
+    impact=(1-(out/amount)/Math.max(x/y,1e-12))*100;
+    $("quoteReceive").textContent=n(out,4)+" SB";
+    $("minimumReceive").textContent=n(out*(1-tolerance),8)+" SB";
     $("quoteFee").textContent=money(fee);
   }
   $("priceImpact").textContent=n(impact,2)+"% approx.";
