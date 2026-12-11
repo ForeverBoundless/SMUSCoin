@@ -2,6 +2,13 @@
 -- Run once in Supabase SQL Editor on an existing installation.
 -- Existing profiles and balances are never changed.
 
+-- Ensure the singleton market row exists for installations where it was removed.
+insert into public.market_state(id,pool_sb,pool_smus,total_supply)
+values(1,100000,1000000,1000000) on conflict(id) do nothing;
+insert into public.market_ticks(price_sb)
+select pool_sb/pool_smus from public.market_state where id=1
+and not exists(select 1 from public.market_ticks);
+
 create or replace function public.ensure_smus_profile()
 returns public.profiles
 language plpgsql
@@ -75,7 +82,7 @@ create or replace function public.get_smus_leaderboard(p_limit integer default 1
 returns table(id uuid,handle text,portfolio_value numeric,rank bigint)
 language sql
 stable
-security definer
+security invoker
 set search_path=''
 as $$
   with market_price as (
@@ -103,7 +110,7 @@ create or replace function public.get_smus_market_24h_stats()
 returns table(volume_sb numeric,trade_count bigint,high_price numeric,low_price numeric)
 language sql
 stable
-security definer
+security invoker
 set search_path=''
 as $$
   select
