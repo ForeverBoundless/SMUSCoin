@@ -20,7 +20,7 @@ if (configured) {
 const $ = id => document.getElementById(id);
 const n = (v,d=2) => Number(v||0).toLocaleString("en-CA",{minimumFractionDigits:d,maximumFractionDigits:d});
 const money = v => "SB " + n(v,2);
-const state = { user:null, profile:null, profileError:null, market:null, ticks:[], trades:[], history:[], leaders:[], side:"buy", loading:false, range:"24h", minimumReceiveRaw:null, leaderboardError:null, marketError:null, ticksError:null, tradesError:null, historyError:null, marketStatsError:null };
+const state = { user:null, profile:null, profileError:null, market:null, ticks:[], trades:[], history:[], leaders:[], side:"buy", loading:false, range:"24h", minimumReceiveRaw:null, historyLoading:false, leaderboardError:null, marketError:null, ticksError:null, tradesError:null, historyError:null, marketStatsError:null };
 let authGeneration=0;
 let marketLoadGeneration=0;
 let profileLoadPromise=null;
@@ -161,13 +161,15 @@ async function readAllPages(buildQuery,pageSize=500) {
 async function loadAllProfiles() {
   return readAllPages(()=>sb.from("profiles")
     .select("id,handle,cash_balance,smus_balance,created_at")
-    .order("created_at",{ascending:true}));
+    .order("created_at",{ascending:true})
+    .order("id",{ascending:true}));
 }
 async function loadAllUserTrades(userId) {
   return readAllPages(()=>sb.from("trades")
     .select("id,side,smus_amount,sb_amount,price_sb,fee_sb,created_at")
     .eq("user_id",userId)
-    .order("created_at",{ascending:false}));
+    .order("created_at",{ascending:true})
+    .order("id",{ascending:true})).then(rows=>rows.reverse());
 }
 async function loadLeaderboard(price) {
   const ranked=await optionalRead(sb.rpc("get_smus_leaderboard",{p_limit:10}),"Ranked leaderboard");
@@ -203,6 +205,8 @@ async function loadMarket() {
   if(marketResult.error){
     state.marketError=marketResult.error;
     state.leaderboardError=marketResult.error;
+    state.historyError=userId?marketResult.error:null;
+    state.historyLoading=false;
     $("marketDataStatus").textContent="Market data unavailable: "+(marketResult.error.message||"database request failed");
     $("marketDataStatus").classList.add("error");
     drawLeaders();
@@ -236,6 +240,7 @@ async function loadMarket() {
   if(!tasks[0].error)state.ticks=(tasks[0].data||[]).reverse();
   if(!tasks[1].error)state.trades=tasks[1].data||[];
   if(!tasks[3].error)state.history=tasks[3].data||[];
+  state.historyLoading=false;
   if(!userId)state.historyError=null;
 
   await loadLeaderboard(price);
@@ -253,7 +258,7 @@ async function loadMarket() {
     }
   }else{
     try{
-      const dayRows=await readAllPages(()=>sb.from("trades").select("sb_amount,price_sb").gte("created_at",since));
+      const dayRows=await readAllPages(()=>sb.from("trades").select("sb_amount,price_sb").gte("created_at",since).order("created_at",{ascending:true}).order("id",{ascending:true}));
       volume=dayRows.reduce((sum,t)=>sum+Number(t.sb_amount||0),0);
       tradeCount=dayRows.length;
       if(dayRows.length){
@@ -306,6 +311,7 @@ function drawHistory() {
   if(!state.user){body.innerHTML='<tr><td colspan="5" class="empty-row">Sign in to see your paper trade history.</td></tr>';return;}
   if(!state.profile){body.innerHTML='<tr><td colspan="5" class="empty-row">'+(state.profileError?'Your sign-in is active, but your paper profile is unavailable.':'Loading your account history…')+'</td></tr>';return;}
   if(state.historyError){body.innerHTML='<tr><td colspan="5" class="empty-row">Trade history unavailable: '+esc(state.historyError.message||"database request failed")+'</td></tr>';return;}
+  if(state.historyLoading){body.innerHTML='<tr><td colspan="5" class="empty-row">Loading account history…</td></tr>';return;}
   if(!state.history.length){body.innerHTML='<tr><td colspan="5" class="empty-row">No paper trades yet. Your completed trades will appear here.</td></tr>';return;}
   body.innerHTML=state.history.map(t=>'<tr><td>'+new Date(t.created_at).toLocaleString()+'</td><td class="'+(t.side==="buy"?"buy-side":"sell-side")+'">'+t.side.toUpperCase()+'</td><td>'+n(t.smus_amount,4)+'</td><td>'+money(t.sb_amount)+'</td><td>'+n(t.price_sb,5)+' SB</td></tr>').join("");
 }
@@ -432,7 +438,7 @@ async function sessionChanged(session) {
   const userChanged=nextId!==previousId;
   if(userChanged){
     authGeneration++;
-    state.profile=null;state.profileError=null;state.history=[];state.historyError=null;
+    state.profile=null;state.profileError=null;state.history=[];state.historyError=null;state.historyLoading=Boolean(nextId);
     state.leaders=[];state.leaderboardError=null;
     updateAccount();drawHistory();updatePerformance();
   }
