@@ -20,6 +20,33 @@ RLS limits purchase history to its owner. Deliverable metadata and private files
 
 No product records are inserted by the migration. Product management is intentionally not exposed to public browser clients; add or update catalogue records using the Supabase dashboard or a trusted server-side admin workflow.
 
+## Product publishing example
+
+The migration intentionally creates no catalogue records. Once it is applied, a future listing can be added with a draft-first workflow:
+
+```sql
+insert into public.products (
+  slug, name, short_description, description, category, tags,
+  image_url, image_alt, price_sb, popularity_score, sort_order, status
+) values (
+  'example-resource',
+  'Example resource',
+  'A short card description.',
+  'The full product description shown in the details dialog.',
+  'Study resources',
+  array['PDF', 'Reference'],
+  '/assets/products/example-resource.webp',
+  'Cover image for Example resource',
+  125.00,
+  0,
+  100,
+  'draft'
+)
+returning id;
+```
+
+Use the returned product ID to add one or more `product_deliverables` rows. For a file, upload the file to the private `smuscoin-deliverables` bucket first, then record its exact object path. For a link, store an HTTPS URL in `external_url`; for text-only fulfilment, store the text in `instructions`. After checking that every delivery target works, publish the listing by setting `status = 'published'` and `published_at = now()`. This example is documentation only; it does not create a product when the migration runs.
+
 ## Apply the migration
 
 Run `supabase/migrations/20261211_purchases_storefront.sql` in the SMUSCoin Supabase SQL Editor after the base schema and the existing exchange, leaderboard, and reliability migrations. It creates the empty catalogue tables, RLS policies, private/public buckets, and atomic purchase function. It does not reset or modify existing profiles, balances, market state, trades, or purchase history.
