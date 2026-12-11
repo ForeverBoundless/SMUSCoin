@@ -129,3 +129,6 @@
   .library-card-head{align-items:start}
   .store-dialog{padding:18px}
 }
+
+.product-dialog-gallery{display:grid;gap:7px;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));margin:-7px 0 17px}
+.product-dialog-gallery img{aspect-ratio:1/1;border:1px solid var(--line);border-radius:5px;height:100%;object-fit:cover;width:100%}
