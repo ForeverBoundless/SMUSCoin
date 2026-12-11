@@ -459,7 +459,7 @@ begin
     raise exception 'A buyer or seller account profile is unavailable.';
   end if;
   if v_buyer.cash_balance < v_listing.price_sb then
-    raise exception 'You do not have enough SMUS Bucks for this listing.';
+    raise exception 'You do not have enough SMUSBucks for this listing.';
   end if;
 
   update public.profiles
@@ -553,7 +553,7 @@ begin
   select * into v_profile from public.profiles where id = v_user for update;
   if not found then raise exception 'Your SMUSCoin account profile could not be found.'; end if;
   if v_profile.cash_balance < coalesce(p_cash_offer_sb,0) then
-    raise exception 'You do not have enough SMUS Bucks for the additional offer.';
+    raise exception 'You do not have enough SMUSBucks for the additional offer.';
   end if;
 
   insert into public.marketplace_offers(
