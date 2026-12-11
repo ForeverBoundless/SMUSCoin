@@ -20,7 +20,7 @@ if (configured) {
 const $ = id => document.getElementById(id);
 const n = (v,d=2) => Number(v||0).toLocaleString("en-CA",{minimumFractionDigits:d,maximumFractionDigits:d});
 const money = v => "SB " + n(v,2);
-const state = { user:null, profile:null, profileError:null, market:null, ticks:[], trades:[], history:[], leaders:[], side:"buy", loading:false, range:"24h", minimumReceiveRaw:null, historyLoading:false, leaderboardError:null, marketError:null, ticksError:null, tradesError:null, historyError:null, marketStatsError:null };
+const state = { user:null, profile:null, profileError:null, market:null, ticks:[], trades:[], history:[], leaders:[], side:"buy", loading:false, range:"24h", minimumReceiveRaw:null, historyLoading:false, leaderboardError:null, marketError:null, ticksError:null, tradesError:null, historyError:null, marketStatsError:null, chartPoints:[], chartHoverIndex:-1 };
 let authGeneration=0;
 let marketLoadGeneration=0;
 let profileLoadPromise=null;
@@ -64,6 +64,9 @@ function updateAccount() {
   $("cashBalance").textContent=ready?money(state.profile.cash_balance):authenticated?loadingLabel:"—";
   $("tokenBalance").textContent=ready?n(state.profile.smus_balance,4)+" SMUS":authenticated?loadingLabel:"—";
   $("tradeSubmit").disabled=!ready||state.loading;
+  $("maxTradeButton").disabled=!ready||state.loading||Number(state.side==="buy"?state.profile?.cash_balance:state.profile?.smus_balance)<=0;
+  const available=state.side==="buy"?state.profile?.cash_balance:state.profile?.smus_balance;
+  $("tradeAmount").max=ready?String(available):"";
   $("tradeSubmit").textContent=!authenticated?"Sign in to start trading":!ready?loadingLabel:state.loading?"Processing…":state.side==="buy"?"Buy SMUS":"Sell SMUS";
   if(ready&&state.market){
     const value=Number(state.profile.cash_balance)+Number(state.profile.smus_balance)*Number(state.market.price_sb);
@@ -81,6 +84,14 @@ function quote() {
     state.minimumReceiveRaw=null;
     $("quoteReceive").textContent="—";$("minimumReceive").textContent="—";$("quoteFee").textContent="—";$("priceImpact").textContent="—";$("impactWarning").classList.add("hidden");return;
   }
+  const available=Number(state.side==="buy"?state.profile?.cash_balance:state.profile?.smus_balance);
+  if(state.profile&&amount>available+1e-8){
+    state.minimumReceiveRaw=null;
+    $("quoteReceive").textContent="Exceeds available balance";$("minimumReceive").textContent="—";$("quoteFee").textContent="—";$("priceImpact").textContent="—";
+    $("amountWarning").textContent="That amount is greater than your available "+(state.side==="buy"?"SMUSBucks":"SMUS")+" balance.";
+    $("amountWarning").classList.remove("hidden");$("impactWarning").classList.add("hidden");return;
+  }
+  $("amountWarning").classList.add("hidden");
   const x=Number(state.market.pool_sb), y=Number(state.market.pool_smus), f=.005;
   const tolerance=Number($("slippageSelect").value||.01);
   let out,fee,impact;
@@ -112,6 +123,7 @@ function setSide(side) {
   $("amountLabel").textContent=buy?"You pay":"You sell"; $("amountUnit").textContent=buy?"SB":"SMUS";
   $("availableLabel").textContent=buy?"Available SMUSBucks":"Available SMUS";
   $("tradeAmount").value=""; $("tradeAmount").max=state.profile?String(buy?state.profile.cash_balance:state.profile.smus_balance):"";
+  $("amountWarning").classList.add("hidden");
   tradeMsg(""); updateAccount();
 }
 async function loadProfile(userId=state.user?.id,generation=authGeneration) {
@@ -353,42 +365,118 @@ function drawLeaders() {
   root.innerHTML=state.leaders.map((p,i)=>'<div class="leader-row"><div class="leader-left"><span class="rank">#'+(p.rank||i+1)+'</span><span class="trader-avatar">'+esc(p.handle.slice(0,1).toUpperCase())+'</span><span class="leader-handle">@'+esc(p.handle)+(state.user?.id===p.id?" <small>(you)</small>":"")+'</span></div><b class="leader-value">'+money(p.value)+'</b></div>').join("");
 }
 function drawChart() {
-  const canvas=$("priceChart"), rect=canvas.getBoundingClientRect(); if(!rect.width||!rect.height)return;
+  const canvas=$("priceChart"),rect=canvas.getBoundingClientRect();
+  if(!rect.width||!rect.height)return;
   const ratio=Math.max(1,window.devicePixelRatio||1),ctx=canvas.getContext("2d");
-  canvas.width=Math.round(rect.width*ratio);canvas.height=Math.round(rect.height*ratio);ctx.scale(ratio,ratio);
-  const w=rect.width,h=rect.height;ctx.clearRect(0,0,w,h);
+  canvas.width=Math.round(rect.width*ratio);canvas.height=Math.round(rect.height*ratio);
+  ctx.setTransform(ratio,0,0,ratio,0,0);
+  const w=rect.width,h=rect.height;
+  ctx.clearRect(0,0,w,h);
+
   const cutoff=RANGE_MS[state.range]===Infinity?0:Date.now()-RANGE_MS[state.range];
-  const visible=state.ticks.filter(t=>new Date(t.created_at).getTime()>=cutoff);
-  const vals=visible.map(t=>Number(t.price_sb)).filter(v=>Number.isFinite(v)&&v>0);
-  if(!vals.length)vals.push(Number(state.market?.price_sb||.1));
-  const lo=Math.min(...vals),hi=Math.max(...vals),pad=Math.max((hi-lo)*.18,hi*.001,.00001),low=lo-pad,high=hi+pad;
+  let visible=state.ticks
+    .map(t=>({price:Number(t.price_sb),created_at:t.created_at,time:new Date(t.created_at).getTime()}))
+    .filter(t=>t.time>=cutoff&&Number.isFinite(t.price)&&t.price>0)
+    .sort((a,b)=>a.time-b.time);
+  if(!visible.length&&state.market){
+    visible=[{price:Number(state.market.price_sb),created_at:state.market.updated_at||new Date().toISOString(),time:new Date(state.market.updated_at||Date.now()).getTime()}];
+  }
+  const vals=visible.map(t=>t.price);
+  if(!vals.length){
+    state.chartPoints=[];state.chartHoverIndex=-1;
+    $("chartTooltip").classList.add("hidden");
+    return;
+  }
+  const lo=Math.min(...vals),hi=Math.max(...vals);
+  const pad=Math.max((hi-lo)*.18,hi*.001,.00001),low=lo-pad,high=hi+pad;
   $("chartHigh").textContent=n(high,4);$("chartMid").textContent=n((high+low)/2,4);$("chartLow").textContent=n(low,4);
-  const left=44,right=10,top=12,bottom=14,pw=Math.max(1,w-left-right),ph=Math.max(1,h-top-bottom);
-  ctx.strokeStyle="rgba(220,230,200,.10)";ctx.lineWidth=1;
-  for(let i=0;i<4;i++){const y=top+(ph/3)*i;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();}
-  const pts=vals.map((v,i)=>({x:left+(vals.length===1?pw/2:i/(vals.length-1)*pw),y:top+(high-v)/(high-low)*ph}));
-  const grad=ctx.createLinearGradient(0,top,0,h);grad.addColorStop(0,"rgba(223,243,106,.22)");grad.addColorStop(1,"rgba(223,243,106,0)");
-  ctx.beginPath();ctx.moveTo(pts[0].x,h-bottom);pts.forEach(p=>ctx.lineTo(p.x,p.y));ctx.lineTo(pts[pts.length-1].x,h-bottom);ctx.closePath();ctx.fillStyle=grad;ctx.fill();
-  ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle="#dff36a";ctx.lineWidth=2;ctx.lineJoin="round";ctx.stroke();
-  const last=pts[pts.length-1];ctx.beginPath();ctx.arc(last.x,last.y,3.5,0,Math.PI*2);ctx.fillStyle="#dff36a";ctx.fill();
+
+  const left=48,right=14,top=16,bottom=18,pw=Math.max(1,w-left-right),ph=Math.max(1,h-top-bottom);
+  ctx.strokeStyle="rgba(170,210,230,.12)";ctx.lineWidth=1;
+  for(let i=0;i<4;i++){
+    const y=top+(ph/3)*i;
+    ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();
+  }
+  const pts=visible.map((point,i)=>({
+    ...point,
+    x:left+(visible.length===1?pw/2:i/(visible.length-1)*pw),
+    y:top+(high-point.price)/(high-low)*ph
+  }));
+  state.chartPoints=pts;
+  if(state.chartHoverIndex>=pts.length)state.chartHoverIndex=-1;
+
+  const grad=ctx.createLinearGradient(0,top,0,h);
+  grad.addColorStop(0,"rgba(104,225,238,.23)");
+  grad.addColorStop(1,"rgba(104,225,238,0)");
+  ctx.beginPath();ctx.moveTo(pts[0].x,h-bottom);
+  pts.forEach(p=>ctx.lineTo(p.x,p.y));
+  ctx.lineTo(pts[pts.length-1].x,h-bottom);ctx.closePath();ctx.fillStyle=grad;ctx.fill();
+
+  ctx.beginPath();
+  pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
+  ctx.strokeStyle="#74e8ef";ctx.lineWidth=2.25;ctx.lineJoin="round";ctx.stroke();
+
+  const last=pts[pts.length-1];
+  ctx.beginPath();ctx.arc(last.x,last.y,4,0,Math.PI*2);ctx.fillStyle="#dff36a";ctx.fill();
+  if(state.chartHoverIndex>=0){
+    const p=pts[state.chartHoverIndex];
+    ctx.save();
+    ctx.strokeStyle="rgba(223,243,106,.42)";ctx.setLineDash([4,5]);ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(p.x,top);ctx.lineTo(p.x,h-bottom);ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.shadowColor="#dff36a";ctx.shadowBlur=16;ctx.fillStyle="#dff36a";
+    ctx.beginPath();ctx.arc(p.x,p.y,5.5,0,Math.PI*2);ctx.fill();ctx.restore();
+  }
+}
+function moveChartTooltip(event) {
+  const canvas=$("priceChart"),wrap=canvas.parentElement,tip=$("chartTooltip");
+  if(!state.chartPoints.length){tip.classList.add("hidden");return;}
+  const rect=canvas.getBoundingClientRect(),wrapRect=wrap.getBoundingClientRect();
+  const x=event.clientX-rect.left;
+  const first=state.chartPoints[0],last=state.chartPoints[state.chartPoints.length-1];
+  if(x<first.x-12||x>last.x+12){state.chartHoverIndex=-1;tip.classList.add("hidden");drawChart();return;}
+  let nearest=0,distance=Infinity;
+  state.chartPoints.forEach((p,i)=>{
+    const d=Math.abs(p.x-x);
+    if(d<distance){distance=d;nearest=i;}
+  });
+  state.chartHoverIndex=nearest;
+  const point=state.chartPoints[nearest];
+  const date=new Date(point.created_at);
+  tip.textContent=date.toLocaleString("en-CA",{dateStyle:"medium",timeStyle:"medium"})+" · "+n(point.price,6)+" SB / SMUS";
+  tip.classList.remove("hidden");
+  const localX=rect.left-wrapRect.left+point.x;
+  const localY=rect.top-wrapRect.top+point.y;
+  const tipWidth=tip.offsetWidth||210,tipHeight=tip.offsetHeight||42;
+  tip.style.left=Math.max(8,Math.min(wrapRect.width-tipWidth-8,localX+14))+"px";
+  tip.style.top=Math.max(6,Math.min(wrapRect.height-tipHeight-6,localY-tipHeight-12))+"px";
+  drawChart();
+}
+function hideChartTooltip() {
+  state.chartHoverIndex=-1;
+  $("chartTooltip").classList.add("hidden");
+  drawChart();
 }
 async function trade(e) {
   e.preventDefault();if(!state.user||!state.profile||state.loading)return;
+  const side=state.side;
   const amount=Number($("tradeAmount").value);
+  const available=Number(side==="buy"?state.profile.cash_balance:state.profile.smus_balance);
   if(!Number.isFinite(amount)||amount<=0){tradeMsg("Enter an amount greater than zero.",true);return;}
+  if(amount>available+1e-8){tradeMsg("That amount is greater than your available "+(side==="buy"?"SMUSBucks":"SMUS")+" balance.",true);return;}
   const minimum=Number(state.minimumReceiveRaw);
   if(!Number.isFinite(minimum)||minimum<=0){tradeMsg("Could not calculate a safe minimum received amount. Refresh and try again.",true);return;}
   state.loading=true;updateAccount();tradeMsg("");
   let result;
   try{
-    result=await sb.rpc("place_smus_trade",{p_side:state.side,p_amount:amount,p_min_receive:minimum});
+    result=await sb.rpc("place_smus_trade",{p_side:side,p_amount:amount,p_min_receive:minimum});
   }catch(error){
     state.loading=false;updateAccount();tradeMsg(error.message||"Trade request failed. Check your connection and try again.",true);return;
   }
   state.loading=false;
   const {data,error}=result;
   if(error){updateAccount();tradeMsg(error.message||"Trade could not be completed.",true);return;}
-  try{await loadProfile();await loadMarket();$("tradeAmount").value="";toast((state.side==="buy"?"Bought ":"Sold ")+n(data.smus_amount,4)+" SMUS");tradeMsg("Trade complete. "+(state.side==="buy"?"You received ":"You sold ")+n(data.smus_amount,4)+" SMUS. Execution price: "+n(data.execution_price,4)+" SB.");}
+  try{await loadProfile();await loadMarket();$("tradeAmount").value="";toast((side==="buy"?"Bought ":"Sold ")+n(data.smus_amount,4)+" SMUS");tradeMsg("Trade complete. "+(side==="buy"?"You received ":"You sold ")+n(data.smus_amount,4)+" SMUS. Execution price: "+n(data.execution_price,4)+" SB.");}
   catch(err){tradeMsg("Trade submitted, but refreshing the display failed: "+err.message,true);}
 }
 async function authSubmit(e) {
@@ -477,6 +565,17 @@ async function init() {
   $("buyTab").addEventListener("click",()=>setSide("buy"));
   $("sellTab").addEventListener("click",()=>setSide("sell"));
   $("tradeAmount").addEventListener("input",quote);
+  $("maxTradeButton").addEventListener("click",()=>{
+    if(!state.profile||state.loading)return;
+    const value=Number(state.side==="buy"?state.profile.cash_balance:state.profile.smus_balance);
+    if(!Number.isFinite(value)||value<=0){tradeMsg("There is no available balance to use.",true);return;}
+    $("tradeAmount").value=value.toFixed(8).replace(/\\.?0+$/,"");
+    quote();tradeMsg("Maximum available amount filled.");
+  });
+  $("priceChart").addEventListener("pointermove",moveChartTooltip);
+  $("priceChart").addEventListener("pointerleave",hideChartTooltip);
+  $("priceChart").addEventListener("focus",()=>{if(state.chartPoints.length){state.chartHoverIndex=state.chartPoints.length-1;drawChart();}});
+  $("priceChart").addEventListener("blur",hideChartTooltip);
   $("slippageSelect").addEventListener("change",quote);
   document.querySelectorAll(".chart-ranges button").forEach(button=>button.addEventListener("click",()=>{
     state.range=button.dataset.range;
