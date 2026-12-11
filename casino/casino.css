@@ -207,3 +207,295 @@
  .arcade-card,.art-cards span,.die-button,.memory-card{transition:none}
  .arcade-card:hover,.arcade-card.is-active{transform:none}
 }
+
+
+
+/* Complete six-table game-room system */
+.casino-page{max-width:1320px;padding-bottom:76px}
+.casino-heading{gap:28px}
+.casino-heading p{max-width:690px}
+.arcade-section{margin-top:35px}
+.arcade-section-title{align-items:end}
+.arcade-section-title h2{font-size:clamp(26px,3vw,34px);letter-spacing:-.065em}
+.arcade-count{white-space:nowrap}
+.arcade-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+.arcade-card{display:flex;flex-direction:column;min-height:0;border-radius:17px;background:linear-gradient(155deg,rgba(255,255,255,.04),transparent 48%),#151b28}
+.arcade-card.is-active{border-color:rgba(135,229,239,.58);box-shadow:0 0 0 1px rgba(135,229,239,.14),0 20px 48px #0005,0 0 34px rgba(124,218,238,.08)}
+.arcade-card-art{height:150px;flex:none;position:relative;isolation:isolate}
+.arcade-card-art>b{position:absolute;right:14px;top:12px;color:#ffffff76;font:8px var(--mono);letter-spacing:.15em}
+.arcade-card-art:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(125deg,transparent 0 27px,rgba(255,255,255,.045) 28px 29px,transparent 30px 58px);pointer-events:none}
+.arcade-card-art.art-cards{background:radial-gradient(circle at 50% 38%,rgba(255,110,192,.22),transparent 40%),linear-gradient(130deg,#3b2040,#171d31)}
+.arcade-card-art.art-dice{background:radial-gradient(circle at 75% 15%,rgba(103,229,244,.25),transparent 42%),linear-gradient(130deg,#17414b,#172339)}
+.arcade-card-art.art-memory{background:radial-gradient(circle at 24% 12%,rgba(255,197,114,.21),transparent 45%),linear-gradient(130deg,#3c3026,#222139)}
+.arcade-card-art.art-baccarat{background:radial-gradient(circle at 25% 20%,rgba(83,182,255,.28),transparent 42%),radial-gradient(circle at 78% 80%,rgba(255,92,129,.22),transparent 42%),linear-gradient(130deg,#182b48,#30203e)}
+.arcade-card-art.art-poker{background:radial-gradient(circle at 50% 20%,rgba(185,153,255,.23),transparent 43%),linear-gradient(130deg,#292143,#171b2c)}
+.arcade-card-art.art-craps{background:radial-gradient(circle at 68% 18%,rgba(255,193,107,.22),transparent 44%),linear-gradient(130deg,#49301f,#20202e)}
+.arcade-card-art.art-baccarat span{position:relative;z-index:1;display:grid;place-items:center;width:62px;height:85px;border:1px solid #d5e7ff70;border-radius:9px;background:linear-gradient(145deg,#e7f4ff,#b8d7f3);box-shadow:0 12px 26px #0006;color:#1c3c65;font:35px Georgia}
+.arcade-card-art.art-baccarat span:first-child{transform:rotate(-13deg) translateY(3px)}
+.arcade-card-art.art-baccarat span:last-of-type{background:linear-gradient(145deg,#ffe8ed,#eeb6c6);color:#9f254d;transform:rotate(13deg) translateY(3px)}
+.arcade-card-art.art-baccarat i{position:relative;z-index:2;margin:0 -10px;border:1px solid #ffffff55;border-radius:50%;background:#171a2a;color:#fff;font:8px var(--mono);padding:9px}
+.arcade-card-art.art-poker span{position:relative;z-index:1;display:grid;place-items:center;width:59px;height:84px;border-radius:8px;background:linear-gradient(145deg,#fffdf5,#d6e2df);box-shadow:0 12px 25px #0006;color:#263144;font:27px Georgia}
+.arcade-card-art.art-poker span:first-child{transform:rotate(-16deg) translateY(7px);color:#b03e59}
+.arcade-card-art.art-poker span:nth-child(2){transform:translateY(-10px) rotate(1deg);background:#e2d9ff;color:#423178}
+.arcade-card-art.art-poker span:nth-child(3){transform:rotate(15deg) translateY(7px);color:#b03e59}
+.arcade-card-art.art-craps span{position:relative;z-index:1;font-size:53px;color:#ffe3ba;text-shadow:0 0 25px #ffb75c76}
+.arcade-card-art.art-craps span:first-child{transform:rotate(-15deg) translateY(5px)}
+.arcade-card-art.art-craps span:nth-child(2){color:#a8f1f4;transform:rotate(13deg) translateY(-7px)}
+.arcade-card-content{display:flex;flex:1;flex-direction:column;padding:18px}
+.arcade-game-type{font:8px var(--mono);letter-spacing:.13em;color:#a9a0ed}
+.arcade-card h3{font-size:20px;letter-spacing:-.055em;margin:8px 0}
+.arcade-card-content>p{min-height:57px;font-size:10px;line-height:1.7;color:#9eafc0}
+.game-card-facts{display:flex;flex-wrap:wrap;gap:5px;margin:13px 0 0}
+.game-card-facts span{border:1px solid rgba(158,188,220,.16);border-radius:99px;background:rgba(255,255,255,.025);padding:5px 7px;color:#9aaac0;font:6px var(--mono);letter-spacing:.1em}
+.how-to-play{margin-top:14px;padding-top:11px}
+.how-to-play summary{color:#d5dcf1;font-size:9px}
+.how-to-play ol{padding-left:17px;color:#9eafc0;font-size:9px;line-height:1.7}
+.arcade-card-content>.button{margin-top:auto;padding:12px 13px;display:flex;align-items:center;justify-content:space-between;font-size:8px}
+.arcade-card-content>.button span{font-size:15px;line-height:8px}
+.game-room{margin-top:30px;padding:0;border:1px solid rgba(143,180,221,.2);border-radius:20px;overflow:hidden;background:linear-gradient(145deg,rgba(255,255,255,.03),transparent 38%),#131a27;box-shadow:0 22px 70px rgba(0,0,0,.25)}
+.game-room-heading{position:relative;align-items:center;padding:22px 25px 19px;background:linear-gradient(110deg,rgba(118,137,217,.11),rgba(89,201,215,.04));border-bottom:1px solid rgba(160,184,221,.15)}
+.game-room-title .eyebrow{display:flex;align-items:center;gap:8px;color:#a9a5d9}
+.game-room-title .eyebrow span:last-child{border:1px solid rgba(168,164,225,.2);border-radius:99px;padding:4px 7px;color:#899bb5;font-size:7px}
+.table-live-dot{width:6px;height:6px;border-radius:50%;background:#79e3bb;box-shadow:0 0 10px #79e3bb}
+.game-room-heading h2{font-size:clamp(25px,3vw,34px);margin:6px 0 3px;letter-spacing:-.07em}
+.game-room-heading p{font-size:10px;line-height:1.5;color:#a7b4c8}
+.game-session-score{align-items:flex-end;gap:10px;padding:0;border:0;background:transparent;box-shadow:none}
+.game-session-score>div{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.game-session-score span{font:7px var(--mono);letter-spacing:.15em;color:#899bb4}
+.game-session-score b{font:11px var(--mono);color:#a9eff0}
+.reset-session-button{border:0;background:none;color:#778aa2;font:7px var(--mono);text-decoration:underline;text-underline-offset:3px}
+.reset-session-button:hover{color:#d8eaff}
+.game-status{display:flex;align-items:center;min-height:38px;margin:0;padding:10px 25px;border-bottom:1px solid rgba(160,184,221,.1);background:rgba(8,14,23,.36);color:#a5e8da;font-size:9px;line-height:1.6}
+.game-status:empty{display:none}
+.game-status.error{color:#ffaaa8}
+.game-mount{padding:20px 24px 18px}
+.table-shell{overflow:hidden;border:1px solid rgba(157,190,219,.2);border-radius:16px;background:linear-gradient(145deg,rgba(255,255,255,.035),transparent 45%),#111b27;box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 13px 33px rgba(0,0,0,.19)}
+.table-topline{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid rgba(160,191,216,.13);color:#92a6bc;font:7px var(--mono);letter-spacing:.13em}
+.table-topline i{color:#7885a0;font-style:normal;padding:0 3px}
+.table-open-label{color:#79dfbb;white-space:nowrap}
+.blackjack-table{background:radial-gradient(ellipse at 50% 45%,rgba(32,100,95,.72),rgba(15,48,53,.96) 60%,#101f2b 100%)}
+.blackjack-seat{padding:20px clamp(14px,3vw,32px) 17px}
+.dealer-seat{background:rgba(7,16,25,.12)}
+.player-seat{background:rgba(4,19,24,.13)}
+.seat-heading,.poker-seat-heading,.baccarat-seat-head{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.seat-heading small,.poker-seat-heading small,.baccarat-seat-head small{font:7px var(--mono);letter-spacing:.16em;color:#a2c9c4}
+.seat-heading h3,.poker-seat-heading h3,.baccarat-seat-head h3{font-size:16px;margin:4px 0;color:#effcfa}
+.seat-total,.baccarat-seat-head>b{display:grid;place-items:center;min-width:40px;height:40px;border-radius:50%;border:1px solid rgba(161,236,216,.3);background:rgba(100,213,180,.08);color:#b4f3d9;font:600 13px var(--mono)}
+.card-row{display:flex;align-items:center;flex-wrap:wrap;gap:9px;min-height:115px;margin-top:11px}
+.playing-card{position:relative;display:flex;flex:none;flex-direction:column;align-items:flex-start;justify-content:space-between;width:69px;height:100px;padding:8px;border:1px solid #ffffffc4;border-radius:8px;background:linear-gradient(145deg,#fffef8,#dce7e2);box-shadow:0 8px 18px #0005;color:#1e2931;overflow:hidden;animation:casino-card-enter .25s ease-out both}
+.playing-card.red{color:#b63b56}
+.card-corner{display:flex;flex-direction:column;align-items:flex-start;font:700 17px Georgia;line-height:.9}
+.card-corner small{font:11px Georgia;margin-top:4px}
+.card-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:32px Georgia;opacity:.9}
+.card-bottom{position:absolute;right:7px;bottom:6px;font:8px var(--mono);opacity:.65}
+.playing-card.hidden-card{align-items:center;justify-content:center;border:1px solid #a6c7dd;background:repeating-linear-gradient(135deg,#25465a 0 7px,#1b3044 7px 14px);color:#d2c6ff}
+.card-back-mark{font:30px Georgia;color:#9ce9e9;text-shadow:0 0 14px #75e9e8}
+.playing-card.hidden-card small{font:7px var(--mono);letter-spacing:.15em;margin-top:7px;color:#d9e0ed}
+.empty-card-slot{display:grid;place-items:center;min-width:180px;height:90px;border:1px dashed rgba(188,222,220,.2);border-radius:8px;color:#88aaa9;font:8px var(--mono);letter-spacing:.08em;padding:10px}
+.seat-caption{margin-top:9px;color:#8ab8b2;font:7px var(--mono);letter-spacing:.09em}
+.table-divider{display:flex;align-items:center;justify-content:center;gap:13px;color:#99e1c9;font-size:12px}
+.table-divider:before,.table-divider:after{content:"";width:70px;height:1px;background:linear-gradient(90deg,transparent,#a2d9c5)}
+.table-divider:after{transform:rotate(180deg)}
+.table-divider small{font:7px var(--mono);letter-spacing:.15em;color:#b8d8cc}
+.table-bottomline{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;padding:11px;border-top:1px solid rgba(169,226,210,.12);color:#9abbb3;font:7px var(--mono);letter-spacing:.12em}
+.table-bottomline span{padding:0 10px}
+.game-control-deck{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:14px;padding:13px 15px;border:1px solid rgba(156,187,219,.14);border-radius:12px;background:rgba(9,15,24,.52)}
+.control-context{display:flex;flex-direction:column;gap:5px;min-width:0}
+.control-context small{font:7px var(--mono);letter-spacing:.14em;color:#8398b2}
+.control-context b{font-size:10px;color:#dceaf6}
+.game-actions{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-top:0}
+.game-actions .button{border-radius:8px;font-size:8px;padding:11px 15px;white-space:nowrap}
+.game-actions .button-trade{background:linear-gradient(105deg,#bba6ff,#86dfe8);color:#151728}
+.game-actions .button-quiet{border:1px solid rgba(165,190,221,.25);background:rgba(255,255,255,.035);color:#cad9e9}
+.game-actions .button:disabled{opacity:.32;cursor:not-allowed;filter:grayscale(.4)}
+.game-rule-strip{display:flex;align-items:flex-start;gap:14px;margin-top:12px;padding:13px 15px;border:1px solid rgba(148,187,213,.12);border-radius:10px;background:rgba(255,255,255,.018)}
+.game-rule-strip>b{flex:none;color:#a9a0e4;font:7px var(--mono);letter-spacing:.13em;padding-top:2px}
+.game-rule-strip>span{color:#879bb2;font-size:9px;line-height:1.65}
+.game-room-footer{display:flex;justify-content:space-between;gap:12px;padding:12px 25px;border-top:1px solid rgba(155,183,213,.12);color:#72849c;font:6px var(--mono);letter-spacing:.13em}
+.game-room-footer span:last-child{color:#8792af}
+
+/* Dice table */
+.dice-table{background:radial-gradient(ellipse at 50% 38%,rgba(27,81,104,.66),#152335 66%,#111a28)}
+.dice-table-info{display:flex;align-items:center;justify-content:center;gap:clamp(30px,8vw,120px);padding:17px 16px 5px}
+.dice-table-info>div{display:grid;grid-template-columns:auto auto;align-items:center;column-gap:11px}
+.dice-table-info small{grid-column:1/-1;color:#8da7c1;font:7px var(--mono);letter-spacing:.14em}
+.dice-table-info b{font:600 25px var(--mono);color:#a6f0f1}
+.dice-table-info>div:nth-child(2) b{color:#dbc7ff}
+.dice-table-info>div span{color:#93a9c0;font-size:8px;max-width:150px}
+.flux-number{font-size:29px!important}
+.dice-tray{display:flex;justify-content:center;flex-wrap:wrap;gap:clamp(8px,2vw,18px);padding:25px 12px 16px}
+.die-button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:clamp(58px,9vw,80px);height:clamp(66px,10vw,89px);border:1px solid #ffffffb5;border-radius:14px;background:linear-gradient(145deg,#fffefc,#bfd6e0);box-shadow:0 12px 24px #0006;color:#1b2b39;transition:transform .2s,border-color .2s,box-shadow .2s;cursor:pointer}
+.die-button>span{font-size:clamp(31px,4vw,42px);line-height:1}
+.die-button>small{font:6px var(--mono);letter-spacing:.14em;color:#566b7c}
+.die-button:hover:not(:disabled){transform:translateY(-5px) rotate(-3deg);box-shadow:0 18px 29px #0007}
+.die-button.held{transform:translateY(-7px);border:2px solid #c3b4ff;background:linear-gradient(145deg,#ece5ff,#a5e7eb);box-shadow:0 0 0 4px #bba6ff25,0 15px 28px #0006}
+.die-button.held>small{color:#41366d;font-weight:700}
+.dice-hold-hint{text-align:center;color:#92a9c0;font:7px var(--mono);letter-spacing:.07em;padding-bottom:15px}
+.dice-scoreboard{margin:0 18px 18px;padding:13px;border:1px solid rgba(160,197,222,.13);border-radius:10px;background:rgba(4,13,24,.28)}
+.scoreboard-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.scoreboard-heading>b{font:7px var(--mono);letter-spacing:.13em;color:#c2d5e6}
+.scoreboard-heading>span{font:6px var(--mono);letter-spacing:.1em;color:#7c92aa}
+.scoreboard-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.scoreboard-grid>span{padding:8px;border:1px solid rgba(157,186,212,.1);border-radius:6px;color:#8fa6bf;font:7px var(--mono)}
+.scoreboard-grid>span.score-current{color:#b4f0dd;border-color:#79dfbb66;background:#79dfbb10}
+.dice-result{margin-top:0}
+
+/* Memory table */
+.memory-table{background:radial-gradient(ellipse at 50% 28%,rgba(88,63,129,.3),#171b2b 68%,#111927)}
+.memory-dashboard{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:16px 18px}
+.memory-dashboard>div{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border:1px solid rgba(172,162,232,.14);border-radius:8px;background:rgba(9,12,24,.38)}
+.memory-dashboard small{font:6px var(--mono);letter-spacing:.13em;color:#968fb9}
+.memory-dashboard b{font:600 17px var(--mono);color:#d8d2ff}
+.memory-dashboard>div:nth-child(3) b{color:#99ecdf}
+.memory-grid{display:grid;grid-template-columns:repeat(var(--memory-cols),minmax(0,1fr));gap:10px;max-width:690px;margin:5px auto 18px;padding:0 18px}
+.memory-card{position:relative;display:grid;place-items:center;aspect-ratio:1.06;border:1px solid rgba(182,167,244,.45);border-radius:12px;background:linear-gradient(145deg,#3d3561,#242742);box-shadow:0 8px 20px #0004;color:#d6caff;transition:transform .17s,background .17s,border-color .17s}
+.memory-card:not(:disabled):hover{transform:translateY(-4px) rotate(-1deg);border-color:#c8b9ff;box-shadow:0 14px 27px #0006}
+.memory-card>span{font-size:clamp(21px,3vw,32px)}
+.memory-card>small{position:absolute;right:8px;bottom:6px;color:#a9a0c9;font:6px var(--mono)}
+.memory-card.flipped,.memory-card.matched{border-color:#8de9df;background:linear-gradient(145deg,#f0fff9,#c7e5e6);color:#22343d;box-shadow:0 0 0 2px #91eee126,0 9px 20px #0004}
+.memory-card.matched{opacity:.67}
+.memory-card:disabled{cursor:default}
+.memory-card-back{color:#a5f0ee;text-shadow:0 0 16px #7efaff}
+.memory-complete{display:flex;justify-content:center;align-items:center;gap:12px;margin:0 18px 18px;padding:13px;border:1px solid #8de9df55;border-radius:9px;background:#79dfbb12;color:#b9f4df}
+.memory-complete b{font:8px var(--mono);letter-spacing:.16em}
+.memory-complete span{font:8px var(--mono);color:#90bdae}
+.memory-difficulty-label{color:#9aaec3;font:7px var(--mono);letter-spacing:.12em}
+.game-select{border:1px solid rgba(157,191,220,.23);border-radius:7px;background:#111b29;color:#d8e7f3;padding:10px;font:8px var(--mono)}
+
+/* Baccarat table */
+.baccarat-table{background:radial-gradient(ellipse at 50% 36%,#284b4f,#192b3a 60%,#131b2a)}
+.baccarat-center-label{display:flex;justify-content:center;padding:14px 0 1px;color:#9fb9ca;font:7px var(--mono);letter-spacing:.18em}
+.result-chip{border:1px solid rgba(177,174,255,.35);border-radius:99px;background:#a58be51c;color:#e0d6ff;padding:8px 13px;font:8px var(--mono);letter-spacing:.12em}
+.baccarat-hands{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:25px;padding:14px 21px 19px}
+.baccarat-seat{min-width:0;padding:16px;border:1px solid rgba(167,199,225,.16);border-radius:12px;background:rgba(5,16,27,.28)}
+.baccarat-seat.player-baccarat{box-shadow:inset 3px 0 #5ebcff25}
+.baccarat-seat.banker-baccarat{box-shadow:inset -3px 0 #ff6a9c25}
+.baccarat-seat-head small{color:#82c8f5}
+.banker-baccarat .baccarat-seat-head small{color:#ff9ab7}
+.baccarat-seat-foot{display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding-top:10px;border-top:1px solid rgba(163,193,222,.13)}
+.baccarat-seat-foot span{color:#829bb2;font:6px var(--mono);letter-spacing:.12em}
+.baccarat-seat-foot b{color:#9ce9d1;font:7px var(--mono)}
+.banker-baccarat .baccarat-seat-foot b{color:#ffb1c5}
+.baccarat-vs{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;display:grid;place-items:center;width:37px;height:37px;border:1px solid #c1c5db66;border-radius:50%;background:#1a2634;color:#e8e3ff;font:8px var(--mono);box-shadow:0 5px 13px #0004}
+.baccarat-round-info{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:12px;border-top:1px solid #a3c2d41b;color:#93aabe;font:6px var(--mono);letter-spacing:.11em}
+.baccarat-round-info span{border:1px solid rgba(148,191,219,.13);border-radius:99px;padding:6px 8px}
+
+/* Five-card draw table */
+.poker-table{background:radial-gradient(ellipse at 50% 48%,#304850,#1b2d3a 68%,#131b2a)}
+.poker-dealer,.poker-player{padding:17px 22px}
+.poker-seat-heading>b{color:#b4eadf;font:8px var(--mono);letter-spacing:.1em}
+.poker-player .poker-seat-heading>b{color:#c9b9ff}
+.poker-separator{display:flex;align-items:center;justify-content:space-between;padding:10px 22px;border-top:1px solid #c4d5e31c;border-bottom:1px solid #c4d5e31c;background:#09152148;color:#a7bbcf;font:7px var(--mono);letter-spacing:.12em}
+.poker-separator small{color:#879bb2}
+.poker-hold-card{position:relative;border:0;border-radius:8px;background:transparent;padding:0;transition:transform .18s,filter .18s}
+.poker-hold-card .playing-card{pointer-events:none}
+.poker-hold-card:not(:disabled):hover{transform:translateY(-4px)}
+.poker-hold-card.is-held{transform:translateY(-12px)}
+.poker-hold-card.is-held:after{content:"HOLD";position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);border-radius:99px;background:#bdaaff;color:#1b1a31;padding:4px 6px;font:6px var(--mono);letter-spacing:.1em}
+.poker-hold-card:focus-visible{outline:2px solid #98e7ea;outline-offset:4px}
+.poker-instruction{margin-top:9px;color:#92acbf;font:7px var(--mono);letter-spacing:.06em}
+.poker-showdown{display:flex;align-items:center;justify-content:center;gap:13px;margin:0 22px 17px;padding:13px;border:1px solid rgba(185,166,255,.35);border-radius:9px;background:rgba(173,142,255,.08)}
+.poker-showdown b{font:8px var(--mono);letter-spacing:.17em;color:#d4c7ff}
+.poker-showdown span{font-size:9px;color:#a8b8ca}
+.poker-showdown.player-takes{border-color:#7cdbb766;background:#73dfb510}
+.poker-showdown.player-takes b{color:#a8f0d3}
+.poker-showdown.dealer-takes{border-color:#ff9eac66;background:#ff82990b}
+.poker-showdown.dealer-takes b{color:#ffb8c4}
+
+/* Craps table */
+.craps-table{background:radial-gradient(ellipse at 50% 40%,#4a3b2b,#222b32 69%,#141d29)}
+.craps-dashboard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;padding:14px 18px}
+.craps-dashboard>div{display:flex;flex-direction:column;gap:5px;padding:10px;border:1px solid #f5d2a51b;border-radius:8px;background:#0e19254d}
+.craps-dashboard small{font:6px var(--mono);letter-spacing:.14em;color:#bda78d}
+.craps-dashboard b{font:600 15px var(--mono);color:#ffdfb0}
+.craps-felt{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:225px;margin:0 18px;padding:20px;border:1px solid rgba(245,199,145,.2);border-radius:14px;background:radial-gradient(ellipse at 50% 28%,#405a53,#1e373a 76%,#182b33);box-shadow:inset 0 0 50px #0004}
+.craps-dice-pair{display:flex;align-items:center;justify-content:center;gap:14px}
+.craps-die{display:grid;place-items:center;width:72px;height:72px;border:1px solid #fff;border-radius:13px;background:linear-gradient(145deg,#fffdf5,#e0e1d7);box-shadow:0 12px 24px #0006;color:#283444;font-size:44px}
+.craps-die.rolled{animation:casino-die-roll .35s ease-out both}
+.craps-total{margin-top:14px;color:#fff1d6;font:700 31px var(--mono);letter-spacing:-.06em}
+.craps-result-label{margin-top:5px;color:#c0d6cd;font:7px var(--mono);letter-spacing:.16em}
+.craps-history{margin:14px 18px 18px;padding:12px;border:1px solid #f3d0a31b;border-radius:9px;background:#0e17214a}
+.craps-history>p{color:#a8b7b5;font-size:8px}
+.craps-history-row{display:flex;gap:7px;overflow-x:auto;padding-bottom:2px}
+.craps-history-row>div{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:69px;padding:9px 7px;border:1px solid rgba(241,202,153,.13);border-radius:7px;background:rgba(255,255,255,.025)}
+.craps-history-row small,.craps-history-row em{color:#a48e74;font:6px var(--mono);font-style:normal}
+.craps-history-row b{color:#c8e8df;font-size:16px;white-space:nowrap}
+.craps-history-row strong{color:#ffddb0;font:700 12px var(--mono)}
+
+/* Responsive layout and motion */
+@keyframes casino-card-enter{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes casino-die-roll{0%{transform:rotate(-18deg) translateY(-8px);filter:brightness(1.4)}100%{transform:rotate(0) translateY(0);filter:brightness(1)}}
+@media(max-width:1050px){
+ .arcade-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:740px){
+ .game-room-heading{align-items:flex-start;flex-direction:column}
+ .game-session-score{align-items:flex-start;width:100%;flex-direction:row;justify-content:space-between}
+ .game-session-score>div{align-items:flex-start}
+ .game-mount{padding:14px}
+ .game-status{padding:10px 15px}
+ .table-topline{flex-wrap:wrap;font-size:6px}
+ .baccarat-hands{gap:13px;padding:12px}
+ .baccarat-seat{padding:11px}
+ .baccarat-vs{width:30px;height:30px}
+ .playing-card{width:60px;height:89px}
+ .card-row{gap:7px;min-height:100px}
+ .memory-grid{gap:7px;padding:0 12px}
+ .memory-dashboard{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .game-control-deck{align-items:flex-start;flex-direction:column}
+ .game-control-deck .game-actions{width:100%}
+}
+@media(max-width:560px){
+ .arcade-grid{grid-template-columns:1fr}
+ .arcade-card{display:grid;grid-template-columns:105px minmax(0,1fr)}
+ .arcade-card-art{height:100%;min-height:100%;flex-direction:column;gap:6px}
+ .arcade-card-art span{transform:scale(.8)}
+ .arcade-card-art.art-baccarat span{width:39px;height:55px;font-size:24px}
+ .arcade-card-art.art-baccarat i{font-size:6px;padding:5px}
+ .arcade-card-art.art-poker span{width:39px;height:55px;font-size:20px}
+ .arcade-card-art.art-craps span{font-size:37px}
+ .arcade-card-content{padding:13px}
+ .arcade-card h3{font-size:17px}
+ .arcade-card-content>p{font-size:9px;min-height:0}
+ .game-card-facts{gap:4px}
+ .game-card-facts span{font-size:5px;padding:4px 5px}
+ .arcade-card-content>.button{padding:10px}
+ .game-room{border-radius:14px}
+ .game-room-heading{padding:17px}
+ .game-room-heading p{font-size:9px}
+ .game-room-footer{flex-direction:column;gap:6px;padding:11px 15px}
+ .table-topline{gap:6px;padding:10px}
+ .blackjack-seat,.poker-dealer,.poker-player{padding:13px}
+ .card-row{gap:5px}
+ .playing-card{width:50px;height:76px;padding:6px}
+ .card-corner{font-size:14px}
+ .card-center{font-size:24px}
+ .card-bottom{font-size:6px}
+ .baccarat-hands{grid-template-columns:1fr;gap:24px;padding:12px}
+ .baccarat-vs{top:50%;width:29px;height:29px}
+ .baccarat-seat{padding:13px}
+ .baccarat-round-info{font-size:5px}
+ .baccarat-seat .playing-card{width:45px;height:68px}
+ .dice-tray{gap:7px;padding:20px 8px 14px}
+ .die-button{width:54px;height:61px;border-radius:10px}
+ .die-button>span{font-size:30px}
+ .dice-scoreboard{margin:0 9px 12px;padding:9px}
+ .scoreboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .memory-grid{gap:5px;padding:0 9px}
+ .memory-card{border-radius:8px}
+ .memory-card>span{font-size:23px}
+ .memory-dashboard{padding:12px}
+ .craps-felt{min-height:190px;margin:0 10px}
+ .craps-die{width:59px;height:59px;font-size:35px}
+ .craps-history{margin:12px 10px}
+ .craps-history-row>div{min-width:60px}
+ .poker-hold-card .playing-card{width:46px;height:68px}
+ .poker-showdown{align-items:flex-start;flex-direction:column;gap:6px;margin:0 12px 12px}
+ .game-control-deck{padding:11px}
+ .game-actions .button{padding:10px 12px;font-size:7px}
+ .game-rule-strip{flex-direction:column;gap:6px}
+}
+@media(prefers-reduced-motion:reduce){
+ .playing-card,.craps-die{animation:none!important}
+ .die-button,.memory-card,.poker-hold-card{transition:none!important}
+}
