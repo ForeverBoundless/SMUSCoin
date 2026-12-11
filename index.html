@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10120f">
-  <meta name="description" content="SMUSCoin paper market. Trade fictional SMUS with fictional SMUS Bucks. No real cryptocurrency or money.">
+  <meta name="description" content="SMUSCoin paper market. Trade fictional SMUS with fictional SMUSBucks. No real cryptocurrency or money.">
   <title>SMUSCoin — The Imaginary Market</title>
   <link rel="icon" href="./Screenshot%202025-11-21%20150835.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -63,7 +63,7 @@
         <form id="tradeForm">
           <label for="tradeAmount" id="amountLabel">You pay</label>
           <div class="amount-input-wrap"><input id="tradeAmount" type="number" min="0.01" step="0.01" placeholder="0.00" inputmode="decimal" required><span id="amountUnit">SB</span></div>
-          <div class="balance-row"><span id="availableLabel">Available SMUS Bucks</span><b id="availableBalance">Checking session…</b></div>
+          <div class="balance-row"><span id="availableLabel">Available SMUSBucks</span><b id="availableBalance">Checking session…</b></div>
           <div class="quote-box">
             <div><span id="quoteReceiveLabel">Estimated received</span><b id="quoteReceive">— SMUS</b></div>
             <div><span>Minimum received</span><b id="minimumReceive">—</b></div>
@@ -74,7 +74,7 @@
           <select id="slippageSelect" class="slippage-select"><option value="0.005">0.5%</option><option value="0.01" selected>1.0%</option><option value="0.02">2.0%</option><option value="0.05">5.0%</option></select>
           <p id="impactWarning" class="impact-warning hidden" role="status">High price impact. Consider reducing the order size.</p>
           <button id="tradeSubmit" class="button button-trade" type="submit" disabled>Sign in to start trading</button>
-          <p class="trade-footnote">All balances are fictional SMUS Bucks (SB). Each new account starts with 10,000 SB. Minimum received is checked atomically by the database before a trade is accepted. No deposits or withdrawals.</p><div id="tradeMessage" class="inline-message" role="status"></div>
+          <p class="trade-footnote">All balances are fictional SMUSBucks (SB). Each new account starts with 10,000 SB. Minimum received is checked atomically by the database before a trade is accepted. No deposits or withdrawals.</p><div id="tradeMessage" class="inline-message" role="status"></div>
         </form>
       </article>
     </section>
@@ -82,7 +82,7 @@
     <section id="portfolio" class="lower-grid">
       <article class="panel portfolio-panel"><div class="section-heading"><div><div class="eyebrow">YOUR PAPER ACCOUNT</div><h2>Portfolio</h2></div><span class="fiction-pill">VIRTUAL BALANCES</span></div><div class="portfolio-total"><span>TOTAL PORTFOLIO VALUE</span><b id="portfolioValue">Checking session…</b><small id="portfolioPnl">Loading your paper portfolio…</small></div>
         <div class="performance-grid"><div><span>REALIZED P&L</span><b id="realizedPnl">—</b></div><div><span>UNREALIZED P&L</span><b id="unrealizedPnl">—</b></div><div><span>AVERAGE ENTRY</span><b id="averageEntry">—</b></div></div>
-        <div class="portfolio-assets"><div class="asset-row"><div class="asset-name"><span class="asset-icon cash-icon">SB</span><span><b>SMUS Bucks</b><small>Paper cash balance</small></span></div><b id="cashBalance">Loading…</b></div><div class="asset-row"><div class="asset-name"><img class="asset-logo" src="./Screenshot%202025-11-21%20150835.png" alt=""><span><b>SMUSCoin</b><small>SMUS · simulated token</small></span></div><b id="tokenBalance">Loading…</b></div></div></article>
+        <div class="portfolio-assets"><div class="asset-row"><div class="asset-name"><span class="asset-icon cash-icon">SB</span><span><b>SMUSBucks</b><small>Paper cash balance</small></span></div><b id="cashBalance">Loading…</b></div><div class="asset-row"><div class="asset-name"><img class="asset-logo" src="./Screenshot%202025-11-21%20150835.png" alt=""><span><b>SMUSCoin</b><small>SMUS · simulated token</small></span></div><b id="tokenBalance">Loading…</b></div></div></article>
       <article id="leaderboard" class="panel leaderboard-panel"><div class="section-heading"><div><div class="eyebrow">THE VERY PRESTIGIOUS LIST</div><h2>Leaderboard</h2></div><span class="leader-icon">♛</span></div><div class="table-head"><span>RANK / TRADER</span><span>PORTFOLIO VALUE</span></div><div id="leaderboardRows" class="leaderboard-rows"><div class="empty-row">Loading leaderboard…</div></div><p class="small-disclaimer">Ranks use fictional portfolio values. No real wealth or performance is represented.</p></article>
     </section>
 
@@ -90,7 +90,7 @@
 
     <section id="history" class="panel activity-panel history-panel"><div class="section-heading"><div><div class="eyebrow">YOUR ACCOUNT</div><h2>Transaction history</h2></div><span class="fiction-pill">PAPER TRADES</span></div><div class="table-scroll"><table><thead><tr><th>TIME</th><th>SIDE</th><th>SMUS</th><th>QUOTE VALUE</th><th>EXECUTION PRICE</th></tr></thead><tbody id="accountHistory"><tr><td colspan="5" class="empty-row">Checking your account session…</td></tr></tbody></table></div><p class="small-disclaimer">History records simulated account activity only. It is not a financial statement.</p></section>
 
-    <section class="warning-card"><div class="warning-symbol">!</div><div><b>THIS IS A GAME, NOT A CRYPTOCURRENCY.</b><p>SMUSCoin is a fictional paper-trading simulator. SMUS and SMUS Bucks exist only inside this website. There is no blockchain, token contract, exchange listing, real-money value, deposit, withdrawal, or conversion. The project is unofficial and is not affiliated with or endorsed by St. Michaels University School.</p></div></section>
+    <section class="warning-card"><div class="warning-symbol">!</div><div><b>THIS IS A GAME, NOT A CRYPTOCURRENCY.</b><p>SMUSCoin is a fictional paper-trading simulator. SMUS and SMUSBucks exist only inside this website. There is no blockchain, token contract, exchange listing, real-money value, deposit, withdrawal, or conversion. The project is unofficial and is not affiliated with or endorsed by St. Michaels University School.</p></div></section>
   </main>
   <footer class="site-footer"><div class="footer-brand">SMUS<span>COIN</span> <i>·</i> VIVAT SMUSCOINITAS</div><div>IMAGINARY MARKETS DIVISION <span>© 2026</span></div></footer>
 
@@ -98,7 +98,7 @@
     <div class="auth-card">
       <div class="auth-brand"><img src="./Screenshot%202025-11-21%20150835.png" alt=""><div><b>SMUS<span>COIN</span></b><small>THE IMAGINARY EXCHANGE</small></div></div>
       <div id="backendNotice" class="backend-notice hidden">Connect the Supabase project to enable accounts and shared paper trading.</div>
-      <div id="authContent"><div class="auth-heading"><div class="eyebrow">PAPER MARKET ACCESS</div><h2 id="authTitle">Join the imaginary economy.</h2><p id="authSubtitle">Create an account and receive 10,000 fictional SMUS Bucks.</p></div>
+      <div id="authContent"><div class="auth-heading"><div class="eyebrow">PAPER MARKET ACCESS</div><h2 id="authTitle">Join the imaginary economy.</h2><p id="authSubtitle">Create an account and receive 10,000 fictional SMUSBucks.</p></div>
         <div class="auth-tabs"><button id="createMode" class="auth-mode active" type="button">Create account</button><button id="loginMode" class="auth-mode" type="button">Sign in</button></div>
         <form id="authForm" class="auth-form"><div id="handleField"><label for="handleInput">TRADER NAME</label><input id="handleInput" type="text" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" autocomplete="username" placeholder="e.g. cafeteria_whale"></div><div><label for="emailInput">EMAIL</label><input id="emailInput" type="email" autocomplete="email" required placeholder="you@example.com"></div><div><label for="passwordInput">PASSWORD</label><input id="passwordInput" type="password" minlength="8" autocomplete="current-password" required placeholder="At least 8 characters"></div><button id="authSubmit" class="button button-trade" type="submit">Create paper account</button><p id="authMessage" class="auth-message" role="status"></p></form>
         <div class="auth-privacy">Only your email is used for sign-in. Your public trader name and fictional account statistics may appear on the leaderboard and trade feed. Use a unique password that you do not use elsewhere.</div>
