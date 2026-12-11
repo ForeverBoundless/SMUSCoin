@@ -16,7 +16,7 @@
     #particles{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
     .ambient{position:fixed;inset:-35%;z-index:-3;pointer-events:none;background:conic-gradient(from 0deg,#ff005d,#ffb000,#a4ff00,#00f5ff,#5544ff,#ff00bb,#ff005d);filter:blur(110px);opacity:.38;animation:ambient-turn 18s linear infinite,hue-shift 17s linear infinite}
     .ambient:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 15%,#07060d 76%);opacity:.55}
-    .colour-pulse{position:fixed;inset:0;pointer-events:none;z-index:8;mix-blend-mode:screen;background:radial-gradient(ellipse at 50% 45%,transparent 25%,#ff00a51b 100%);animation:beat-glow .8s ease-in-out infinite alternate}
+    .colour-pulse{position:fixed;inset:0;pointer-events:none;z-index:8;mix-blend-mode:screen;background:radial-gradient(ellipse at 50% 45%,transparent 25%,#ff00a51b 100%);animation:beat-glow 1.1s ease-in-out infinite alternate}
     .scanlines{position:fixed;inset:0;pointer-events:none;z-index:9;opacity:.11;background:repeating-linear-gradient(0deg,transparent 0 3px,#fff 4px,transparent 5px);mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent)}
     .stage{height:100%;min-height:560px;display:grid;place-items:center;position:relative;padding:76px 20px 36px;isolation:isolate}
     .content{width:min(900px,100%);display:flex;align-items:center;flex-direction:column;gap:17px;text-align:center}
@@ -24,7 +24,7 @@
     .photo-wrap{width:min(56vh, min(70vw,470px));aspect-ratio:1;position:relative;perspective:1000px;margin:2px 0 5px}
     .photo-wrap:before,.photo-wrap:after{content:"";position:absolute;inset:-17px;border-radius:32px;border:2px solid transparent;background:linear-gradient(120deg,#ff2dcb,#39eaff,#b9ff33,#ff2dcb) border-box;mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);mask-composite:exclude;opacity:.85;animation:ring-orbit 7s linear infinite}
     .photo-wrap:after{inset:-29px;border-width:1px;opacity:.4;animation:ring-orbit 11s linear infinite reverse}
-    .photo-card{position:absolute;inset:0;padding:7px;border-radius:27px;background:linear-gradient(135deg,#ff2dcb,#39eaff,#b9ff33,#ff2dcb);background-size:300% 300%;box-shadow:0 0 38px #ff2db477,0 0 95px #21e5ff55,0 0 150px #a83dff33;animation:border-flow 5s ease-in-out infinite,photo-orbit 19s linear infinite}
+    .photo-card{position:absolute;inset:0;padding:7px;border-radius:27px;background:linear-gradient(135deg,#ff2dcb,#39eaff,#b9ff33,#ff2dcb);background-size:300% 300%;box-shadow:0 0 38px #ff2db477,0 0 95px #21e5ff55,0 0 150px #a83dff33;animation:border-flow 5s ease-in-out infinite,photo-orbit 18s linear infinite}
     .photo-card img{width:100%;height:100%;display:block;object-fit:cover;border-radius:21px;filter:saturate(1.75) contrast(1.12);animation:image-hue 8s linear infinite}
     .orbit-label{position:absolute;left:50%;bottom:-43px;transform:translateX(-50%);white-space:nowrap;color:#fff;font:9px ui-monospace,monospace;letter-spacing:.24em;text-shadow:0 0 12px #00eaff}
     h1{font-size:clamp(58px,11vw,126px);line-height:.78;letter-spacing:-.07em;margin:18px 0 3px;text-transform:uppercase;text-shadow:-4px 0 #ff24c8,4px 0 #20ebff,0 8px 30px #000;animation:title-bounce .38s ease-in-out infinite alternate}
@@ -36,7 +36,7 @@
     @keyframes hue-shift{to{filter:blur(110px) hue-rotate(360deg)}}
     @keyframes ring-orbit{to{transform:rotate(360deg)}}
     @keyframes border-flow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
-    @keyframes photo-orbit{0%{transform:rotate(-5deg) rotateY(-10deg) scale(.94)}25%{transform:rotate(4deg) rotateY(10deg) scale(1)}50%{transform:rotate(5deg) rotateY(-10deg) scale(.94)}75%{transform:rotate(-4deg) rotateY(10deg) scale(1)}100%{transform:rotate(-5deg) rotateY(-10deg) scale(.94)}}
+    @keyframes photo-orbit{0%{transform:perspective(1000px) rotateY(-12deg) rotateZ(0deg) scale(.94)}50%{transform:perspective(1000px) rotateY(168deg) rotateZ(180deg) scale(1)}100%{transform:perspective(1000px) rotateY(348deg) rotateZ(360deg) scale(.94)}}
     @keyframes image-hue{to{filter:hue-rotate(360deg) saturate(1.75) contrast(1.12)}}
     @keyframes beat-glow{from{opacity:.22}to{opacity:.68}}
     @keyframes title-bounce{from{transform:scale(.985) rotate(-1deg)}to{transform:scale(1.015) rotate(1deg)}}
@@ -140,7 +140,7 @@
       function hat(t,accent=false){
         const src=audio.createBufferSource(),filter=audio.createBiquadFilter(),g=audio.createGain();
         src.buffer=noise;filter.type="highpass";filter.frequency.value=accent?8500:6800;
-        hitEnvelope(g,t,accent?.10:.052,.04);src.connect(filter);filter.connect(g);g.connect(master);src.start(t);src.stop(t+.05);
+        hitEnvelope(g,t,accent ? .10 : .052,.04);src.connect(filter);filter.connect(g);g.connect(master);src.start(t);src.stop(t+.05);
       }
       function cowbell(t,f=620){
         const a=audio.createOscillator(),b=audio.createOscillator(),filter=audio.createBiquadFilter(),g=audio.createGain();
@@ -161,7 +161,7 @@
         if(s%2===0||[3,7,11,15].includes(s))hat(t,s%4===0);
         if([0,2,3,6,7,8,10,11,14,15].includes(s))bass(t,notes[s],s%4===0?.42:.26);
         if([1,3,5,6,7,9,11,13,14,15].includes(s))cowbell(t,[560,620,740,660,830][s%5]);
-        if([2,6,10,14].includes(s))siren(t,[220,247,196,277][s/4]);
+        if([2,6,10,14].includes(s))siren(t,[220,247,196,277][Math.floor(s/4)]);
       }
       async function start(){
         if(audio&&audio.state==="running")return true;
