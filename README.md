@@ -47,3 +47,8 @@ For an existing installation, run supabase/migrations/20261211_leaderboard.sql o
 ## Beauty page
 
 The top-left portrait links to the beauty page. It uses smooth RGB colour cycling and an original browser-generated beat. Audio stays off until the visitor presses Start; volume is adjustable, the output gain is capped, and the page respects reduced-motion preferences.
+
+
+## Existing database reliability update
+
+For an existing installation, run supabase/migrations/20261211_reliability_fixes.sql once in the Supabase SQL Editor. It repairs missing profiles for existing auth users, adds a safe authenticated profile-repair function, installs the all-account leaderboard RPC, and adds server-side 24-hour market aggregates. Existing profile balances are not changed.
