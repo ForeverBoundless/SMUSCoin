@@ -569,7 +569,7 @@ async function init() {
     if(!state.profile||state.loading)return;
     const value=Number(state.side==="buy"?state.profile.cash_balance:state.profile.smus_balance);
     if(!Number.isFinite(value)||value<=0){tradeMsg("There is no available balance to use.",true);return;}
-    $("tradeAmount").value=value.toFixed(8).replace(/0+$/,"").replace(/\\.$/,"");
+    $("tradeAmount").value=value.toFixed(8).replace(/\.?0+$/,"");
     quote();tradeMsg("Maximum available amount filled.");
   });
   $("priceChart").addEventListener("pointermove",moveChartTooltip);
