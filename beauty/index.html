@@ -6,6 +6,10 @@
   <meta name="theme-color" content="#08070d">
   <meta name="description" content="A gloriously unnecessary audiovisual interruption from SMUSCoin.">
   <title>BEAUTY — SMUSCoin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
   <style>
     :root{
       color-scheme:dark;
@@ -172,9 +176,25 @@
   <div class="scanlines" aria-hidden="true"></div>
   <div class="vignette" aria-hidden="true"></div>
 
-  <header class="topline">
-    <a class="back" href="../">← BACK TO SMUSCOIN</a>
-    <div class="signal"><span class="signal-dot"></span><span>SMUSCOIN FM</span><b id="audioState">STANDBY</b></div>
+  <header class="topbar beauty-topbar">
+    <div class="brand">
+      <a class="brand-photo-link" href="./" aria-label="SMUSCoin home"><img src="../Screenshot%202025-11-21%20150835.png" alt="SMUSCoin"></a>
+      <a class="brand-name" href="../" aria-label="SMUSCoin home"><span>SMUS<span class="brand-accent">COIN</span><small>IMAGINARY MARKETS</small></span></a>
+    </div>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="../#market">Market</a>
+      <a href="../marketplace/">Marketplace</a>
+      <a href="../casino/">SMUSCoin Casino</a>
+      <a class="active" href="./" aria-current="page">Beauty</a>
+      <a href="../#portfolio">Portfolio</a>
+      <a href="../#activity">Activity</a>
+      <a href="../#history">History</a>
+      <a href="../#leaderboard">Leaderboard</a>
+    </nav>
+    <div class="account-nav">
+      <span class="connection-status"><span></span> <b id="audioState">STANDBY</b></span>
+      <a class="button button-quiet" href="../?auth=login">Sign in</a>
+    </div>
   </header>
 
   <main class="stage">
