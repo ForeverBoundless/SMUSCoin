@@ -32,3 +32,10 @@
 .history-panel{margin-top:13px}
 @media(max-width:850px){.stats-stack{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(90px,1fr))}}
 @media(max-width:560px){.stats-stack{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(90px,1fr))}.chart-ranges{margin-left:0}.performance-grid{gap:6px}.performance-grid>div{padding:8px 6px}.performance-grid span{font-size:7px}.performance-grid b{font-size:9px}}
+
+/* Header portrait links independently from the home wordmark. */
+.brand-photo-link{display:block;line-height:0}
+.brand-photo-link img{cursor:pointer;transition:transform .18s,border-color .18s}
+.brand-photo-link:hover img{border-color:var(--lime);transform:scale(1.06)}
+.brand-photo-link:focus-visible,.brand-name:focus-visible{border-radius:10px;outline:2px solid var(--lime);outline-offset:4px}
+.brand-name{color:inherit;text-decoration:none}
