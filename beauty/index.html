@@ -3,136 +3,197 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#09090d">
+  <meta name="theme-color" content="#08070d">
   <meta name="description" content="A wholly unnecessary SMUSCoin experience.">
   <title>BEAUTY — SMUSCoin</title>
   <style>
     :root{color-scheme:dark;--cyan:#55f6ff;--pink:#ff35c8;--lime:#dfff55}
     *{box-sizing:border-box}
     html,body{height:100%;margin:0}
-    body{overflow:hidden;background:#08080d;color:#fff;font-family:Impact,"Arial Black",system-ui,sans-serif}
-    .back{position:fixed;z-index:5;top:20px;left:20px;color:#fff;text-decoration:none;font:11px ui-monospace,monospace;letter-spacing:.12em;border:1px solid #ffffff44;background:#08080da8;padding:10px 13px;border-radius:4px;backdrop-filter:blur(10px)}
-    .stage{min-height:100%;display:grid;place-items:center;position:relative;isolation:isolate;padding:80px 20px 120px}
-    .rgb-wash{position:absolute;inset:-25%;z-index:-2;background:conic-gradient(from 0deg,#ff005d,#ffb000,#a4ff00,#00f5ff,#5544ff,#ff00bb,#ff005d);filter:blur(100px);opacity:.42;animation:slow-spin 24s linear infinite}
-    .grid{position:absolute;inset:0;z-index:-1;background-image:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px);background-size:42px 42px;mask-image:radial-gradient(ellipse,black 10%,transparent 80%)}
-    .content{width:min(760px,100%);display:flex;align-items:center;flex-direction:column;gap:22px;text-align:center}
-    .kicker{font:10px ui-monospace,monospace;letter-spacing:.45em;color:#d7d7e6;text-transform:uppercase}
-    .photo-frame{width:min(68vw,430px);aspect-ratio:1;position:relative;padding:7px;border-radius:28px;background:linear-gradient(135deg,#ff2dcb,#39eaff,#b9ff33,#ff2dcb);background-size:300% 300%;animation:rgb-border 10s ease-in-out infinite;box-shadow:0 0 34px #ff2db455,0 0 70px #21e5ff35}
-    .photo-frame:before{content:"";position:absolute;inset:-8px;border-radius:34px;border:2px solid #ffffff40;pointer-events:none}
-    .photo-frame img{width:100%;height:100%;display:block;object-fit:cover;border-radius:22px;filter:saturate(1.45) contrast(1.08);animation:hue-drift 14s linear infinite}
-    h1{font-size:clamp(52px,11vw,112px);line-height:.82;letter-spacing:-.06em;margin:0;text-transform:uppercase;text-shadow:-3px 0 #ff24c8,3px 0 #20ebff,0 8px 30px #000}
-    .subtitle{font:11px ui-monospace,monospace;letter-spacing:.18em;color:#d9d9e9}
-    .controls{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px;margin-top:4px}
-    button{border:0;border-radius:4px;padding:13px 18px;background:linear-gradient(100deg,#ff32cb,#2deaff);color:#09090d;font:900 11px ui-monospace,monospace;letter-spacing:.12em;cursor:pointer;box-shadow:0 0 22px #24dcff33}
-    button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid white;outline-offset:4px}
-    .volume{display:flex;align-items:center;gap:9px;border:1px solid #ffffff38;border-radius:4px;background:#09090dbb;padding:9px 12px;font:10px ui-monospace,monospace}
-    input[type=range]{width:110px;accent-color:#30e8ff}
-    #audioStatus{min-height:14px;color:#c7c7da;font:9px ui-monospace,monospace;letter-spacing:.12em}
-    .note{max-width:480px;color:#9999aa;font:9px/1.6 ui-monospace,monospace}
-    @keyframes slow-spin{to{transform:rotate(360deg)}}
-    @keyframes rgb-border{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
-    @keyframes hue-drift{to{filter:hue-rotate(360deg) saturate(1.45) contrast(1.08)}}
-    @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important}}
-    @media(max-width:520px){.photo-frame{width:min(82vw,360px)}.stage{padding-top:72px}.kicker{letter-spacing:.22em}.subtitle{font-size:9px}}
+    body{overflow:hidden;background:#08070d;color:#fff;font-family:Impact,"Arial Black",system-ui,sans-serif;isolation:isolate}
+    .back{position:fixed;z-index:20;top:18px;left:18px;color:#fff;text-decoration:none;font:10px ui-monospace,monospace;letter-spacing:.12em;border:1px solid #ffffff55;background:#08070dbb;padding:10px 13px;border-radius:4px;backdrop-filter:blur(10px);box-shadow:0 0 20px #ff28d533}
+    .back:hover{background:#ffffff;color:#08070d}
+    #particles{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+    .ambient{position:fixed;inset:-35%;z-index:-3;pointer-events:none;background:conic-gradient(from 0deg,#ff005d,#ffb000,#a4ff00,#00f5ff,#5544ff,#ff00bb,#ff005d);filter:blur(110px);opacity:.38;animation:ambient-turn 18s linear infinite,hue-shift 17s linear infinite}
+    .ambient:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 15%,#07060d 76%);opacity:.55}
+    .colour-pulse{position:fixed;inset:0;pointer-events:none;z-index:8;mix-blend-mode:screen;background:radial-gradient(ellipse at 50% 45%,transparent 25%,#ff00a51b 100%);animation:beat-glow .8s ease-in-out infinite alternate}
+    .scanlines{position:fixed;inset:0;pointer-events:none;z-index:9;opacity:.11;background:repeating-linear-gradient(0deg,transparent 0 3px,#fff 4px,transparent 5px);mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent)}
+    .stage{height:100%;min-height:560px;display:grid;place-items:center;position:relative;padding:76px 20px 36px;isolation:isolate}
+    .content{width:min(900px,100%);display:flex;align-items:center;flex-direction:column;gap:17px;text-align:center}
+    .kicker{font:10px ui-monospace,monospace;letter-spacing:.42em;color:#e9e7ff;text-transform:uppercase;text-shadow:0 0 18px #ff2bdc}
+    .photo-wrap{width:min(56vh, min(70vw,470px));aspect-ratio:1;position:relative;perspective:1000px;margin:2px 0 5px}
+    .photo-wrap:before,.photo-wrap:after{content:"";position:absolute;inset:-17px;border-radius:32px;border:2px solid transparent;background:linear-gradient(120deg,#ff2dcb,#39eaff,#b9ff33,#ff2dcb) border-box;mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);mask-composite:exclude;opacity:.85;animation:ring-orbit 7s linear infinite}
+    .photo-wrap:after{inset:-29px;border-width:1px;opacity:.4;animation:ring-orbit 11s linear infinite reverse}
+    .photo-card{position:absolute;inset:0;padding:7px;border-radius:27px;background:linear-gradient(135deg,#ff2dcb,#39eaff,#b9ff33,#ff2dcb);background-size:300% 300%;box-shadow:0 0 38px #ff2db477,0 0 95px #21e5ff55,0 0 150px #a83dff33;animation:border-flow 5s ease-in-out infinite,photo-orbit 19s linear infinite}
+    .photo-card img{width:100%;height:100%;display:block;object-fit:cover;border-radius:21px;filter:saturate(1.75) contrast(1.12);animation:image-hue 8s linear infinite}
+    .orbit-label{position:absolute;left:50%;bottom:-43px;transform:translateX(-50%);white-space:nowrap;color:#fff;font:9px ui-monospace,monospace;letter-spacing:.24em;text-shadow:0 0 12px #00eaff}
+    h1{font-size:clamp(58px,11vw,126px);line-height:.78;letter-spacing:-.07em;margin:18px 0 3px;text-transform:uppercase;text-shadow:-4px 0 #ff24c8,4px 0 #20ebff,0 8px 30px #000;animation:title-bounce .38s ease-in-out infinite alternate}
+    .subtitle{font:11px ui-monospace,monospace;letter-spacing:.22em;color:#f5f0ff;text-shadow:0 0 15px #ff2dcc}
+    .ticker{position:fixed;z-index:10;bottom:20px;left:0;right:0;overflow:hidden;white-space:nowrap;color:#fff;font:10px ui-monospace,monospace;letter-spacing:.22em;text-shadow:0 0 14px #00eaff}
+    .ticker span{display:inline-block;padding-left:100%;animation:ticker-run 19s linear infinite}
+    .corner{position:fixed;z-index:10;right:18px;top:18px;text-align:right;color:#fff9;font:9px/1.7 ui-monospace,monospace;letter-spacing:.12em}
+    @keyframes ambient-turn{to{transform:rotate(360deg)}}
+    @keyframes hue-shift{to{filter:blur(110px) hue-rotate(360deg)}}
+    @keyframes ring-orbit{to{transform:rotate(360deg)}}
+    @keyframes border-flow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+    @keyframes photo-orbit{0%{transform:rotate(-5deg) rotateY(-10deg) scale(.94)}25%{transform:rotate(4deg) rotateY(10deg) scale(1)}50%{transform:rotate(5deg) rotateY(-10deg) scale(.94)}75%{transform:rotate(-4deg) rotateY(10deg) scale(1)}100%{transform:rotate(-5deg) rotateY(-10deg) scale(.94)}}
+    @keyframes image-hue{to{filter:hue-rotate(360deg) saturate(1.75) contrast(1.12)}}
+    @keyframes beat-glow{from{opacity:.22}to{opacity:.68}}
+    @keyframes title-bounce{from{transform:scale(.985) rotate(-1deg)}to{transform:scale(1.015) rotate(1deg)}}
+    @keyframes ticker-run{to{transform:translateX(-100%)}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important}.colour-pulse{display:none}#particles{display:none}}
+    @media(max-width:600px){.stage{padding-top:88px;padding-bottom:80px}.photo-wrap{width:min(54vh,75vw)}.kicker{font-size:8px;letter-spacing:.2em}.subtitle{font-size:9px}.corner{font-size:7px}.ticker{font-size:8px}}
   </style>
 </head>
 <body>
   <a class="back" href="../">← BACK TO SMUSCOIN</a>
+  <div class="corner">SMUSCOIN FM<br>160 BPM · MAXIMUM AURA</div>
+  <div class="ambient" aria-hidden="true"></div>
+  <canvas id="particles" aria-hidden="true"></canvas>
+  <div class="colour-pulse" aria-hidden="true"></div>
+  <div class="scanlines" aria-hidden="true"></div>
   <main class="stage">
-    <div class="rgb-wash" aria-hidden="true"></div>
-    <div class="grid" aria-hidden="true"></div>
     <section class="content" aria-label="The beauty experience">
       <div class="kicker">SMUSCOIN PRESENTS · AN IMPORTANT INTERRUPTION</div>
-      <div class="photo-frame"><img src="../Screenshot%202025-11-21%20150835.png" alt="The SMUSCoin portrait"></div>
+      <div class="photo-wrap">
+        <div class="photo-card"><img src="../Screenshot%202025-11-21%20150835.png" alt="The SMUSCoin portrait"></div>
+        <div class="orbit-label">✦ CERTIFIED BEAUTY ✦ CERTIFIED BEAUTY ✦</div>
+      </div>
       <h1>ABSOLUTE<br>BEAUTY</h1>
       <div class="subtitle">MAXIMUM AURA · MINIMUM PURPOSE</div>
-      <div class="controls">
-        <button id="musicButton" type="button">▶ START THE PHONK</button>
-        <label class="volume">VOLUME <input id="volume" type="range" min="0" max="0.28" step="0.01" value="0.15"><span id="volumeValue">15%</span></label>
-      </div>
-      <div id="audioStatus" role="status" aria-live="polite">SOUND OFF · PRESS START TO PLAY</div>
-      <div class="note">Original browser-generated phonk-inspired beat. Audio starts only when you press the button. RGB effects use smooth colour transitions rather than strobe flashes.</div>
     </section>
   </main>
+  <div class="ticker" aria-hidden="true"><span>✦ COWBELL ECONOMY ✦ 808 DIPLOMACY ✦ AURA RESERVES AT AN ALL-TIME HIGH ✦ SMUSCOIN TO THE CAFETERIA ✦ COWBELL ECONOMY ✦ 808 DIPLOMACY ✦ AURA RESERVES AT AN ALL-TIME HIGH ✦</span></div>
   <script>
     (() => {
-      const button=document.getElementById("musicButton");
-      const volume=document.getElementById("volume");
-      const volumeValue=document.getElementById("volumeValue");
-      const status=document.getElementById("audioStatus");
-      let context=null,master=null,timer=null,nextTime=0,step=0,noiseBuffer=null;
-      const bpm=150,stepTime=60/bpm/4;
-      function makeNoise(){
-        const buffer=context.createBuffer(1,Math.floor(context.sampleRate*.25),context.sampleRate);
+      const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const canvas=document.getElementById("particles");
+      const ctx=canvas.getContext("2d");
+      let width=0,height=0,dpr=1,particles=[];
+      const colours=["#ff2dcb","#39eaff","#b9ff33","#ffb000","#9a68ff","#ffffff"];
+      function resize(){
+        width=window.innerWidth;height=window.innerHeight;dpr=Math.min(window.devicePixelRatio||1,1.5);
+        canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+        const count=reduced?0:Math.min(150,Math.round(width*height/7500));
+        particles=Array.from({length:count},()=>({
+          x:Math.random()*width,y:Math.random()*height,
+          vx:(Math.random()-.5)*1.4,vy:(Math.random()-.5)*1.4,
+          size:Math.random()*3+1,phase:Math.random()*Math.PI*2,
+          colour:colours[Math.floor(Math.random()*colours.length)],
+          glyph:Math.random()<.22?["✦","✧","♬","$","✷"][Math.floor(Math.random()*5)]:null,
+          spin:(Math.random()-.5)*.045
+        }));
+      }
+      function draw(now){
+        ctx.clearRect(0,0,width,height);
+        for(const p of particles){
+          p.x+=p.vx;p.y+=p.vy;p.phase+=.018;p.angle=(p.angle||0)+p.spin;
+          if(p.x<-20)p.x=width+20;if(p.x>width+20)p.x=-20;
+          if(p.y<-20)p.y=height+20;if(p.y>height+20)p.y=-20;
+          const alpha=.35+.45*(.5+.5*Math.sin(p.phase));
+          ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle);ctx.globalAlpha=alpha;ctx.fillStyle=p.colour;
+          if(p.glyph){ctx.font="bold "+Math.round(p.size*5+8)+"px system-ui";ctx.fillText(p.glyph,0,0);}
+          else{ctx.shadowBlur=18;ctx.shadowColor=p.colour;ctx.beginPath();ctx.arc(0,0,p.size,0,Math.PI*2);ctx.fill();}
+          ctx.restore();
+        }
+        requestAnimationFrame(draw);
+      }
+      resize();window.addEventListener("resize",resize,{passive:true});requestAnimationFrame(draw);
+
+      // Original, synthesized phonk-inspired score. Audio attempts to begin on
+      // page entry; if browser autoplay rules block it, the first tap/key starts it.
+      let audio=null,master=null,loop=null,nextAt=0,step=0,noise=null;
+      const bpm=160,stepLength=60/bpm/4,MAX_GAIN=.24;
+      const notes=[49,49,55,65.41,49,49,73.42,65.41,55,55,82.41,73.42,49,49,65.41,55];
+      function noiseSource(){
+        const buffer=audio.createBuffer(1,Math.floor(audio.sampleRate*.22),audio.sampleRate);
         const data=buffer.getChannelData(0);
         for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
         return buffer;
       }
-      function envelope(gain,time,peak,decay){
-        gain.gain.setValueAtTime(.0001,time);
-        gain.gain.exponentialRampToValueAtTime(Math.max(.0002,peak),time+.004);
-        gain.gain.exponentialRampToValueAtTime(.0001,time+decay);
+      function hitEnvelope(g,t,peak,decay){
+        g.gain.setValueAtTime(.0001,t);
+        g.gain.exponentialRampToValueAtTime(Math.max(.0002,peak),t+.003);
+        g.gain.exponentialRampToValueAtTime(.0001,t+decay);
       }
-      function kick(time){
-        const osc=context.createOscillator(),gain=context.createGain();
-        osc.type="sine";osc.frequency.setValueAtTime(145,time);osc.frequency.exponentialRampToValueAtTime(43,time+.16);
-        envelope(gain,time,.9,.2);osc.connect(gain);gain.connect(master);osc.start(time);osc.stop(time+.22);
+      function kick(t){
+        const o=audio.createOscillator(),g=audio.createGain(),shaper=audio.createWaveShaper();
+        const curve=new Float32Array(256);
+        for(let i=0;i<curve.length;i++){const x=i*2/curve.length-1;curve[i]=Math.tanh(x*2.5);}
+        shaper.curve=curve;shaper.oversample="2x";
+        o.type="sine";o.frequency.setValueAtTime(155,t);o.frequency.exponentialRampToValueAtTime(38,t+.19);
+        hitEnvelope(g,t,.9,.24);o.connect(shaper);shaper.connect(g);g.connect(master);o.start(t);o.stop(t+.27);
       }
-      function bass(time,frequency,duration=.32){
-        const osc=context.createOscillator(),gain=context.createGain(),filter=context.createBiquadFilter();
-        osc.type="triangle";osc.frequency.setValueAtTime(frequency,time);osc.frequency.exponentialRampToValueAtTime(frequency*.96,time+duration);
-        filter.type="lowpass";filter.frequency.setValueAtTime(170,time);
-        envelope(gain,time,.42,duration);osc.connect(filter);filter.connect(gain);gain.connect(master);osc.start(time);osc.stop(time+duration+.02);
+      function bass(t,f,duration=.34){
+        const o=audio.createOscillator(),sub=audio.createOscillator(),filter=audio.createBiquadFilter(),g=audio.createGain();
+        o.type="sawtooth";o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.985,t+duration);
+        sub.type="sine";sub.frequency.setValueAtTime(f,t);sub.frequency.exponentialRampToValueAtTime(f*.5,t+.11);
+        filter.type="lowpass";filter.frequency.setValueAtTime(145,t);filter.Q.value=2.4;
+        hitEnvelope(g,t,.48,duration+.1);o.connect(filter);sub.connect(filter);filter.connect(g);g.connect(master);
+        o.start(t);sub.start(t);o.stop(t+duration+.12);sub.stop(t+duration+.12);
       }
-      function snare(time){
-        const src=context.createBufferSource(),filter=context.createBiquadFilter(),gain=context.createGain();
-        src.buffer=noiseBuffer;filter.type="highpass";filter.frequency.value=1300;
-        envelope(gain,time,.23,.13);src.connect(filter);filter.connect(gain);gain.connect(master);src.start(time);src.stop(time+.15);
+      function snare(t){
+        const src=audio.createBufferSource(),filter=audio.createBiquadFilter(),g=audio.createGain();
+        src.buffer=noise;filter.type="bandpass";filter.frequency.value=1900;filter.Q.value=.7;
+        hitEnvelope(g,t,.24,.14);src.connect(filter);filter.connect(g);g.connect(master);src.start(t);src.stop(t+.16);
       }
-      function hat(time,accent=false){
-        const src=context.createBufferSource(),filter=context.createBiquadFilter(),gain=context.createGain();
-        src.buffer=noiseBuffer;filter.type="highpass";filter.frequency.value=accent?9000:6500;
-        envelope(gain,time,accent ? .10 : .045,.035);src.connect(filter);filter.connect(gain);gain.connect(master);src.start(time);src.stop(time+.05);
+      function hat(t,accent=false){
+        const src=audio.createBufferSource(),filter=audio.createBiquadFilter(),g=audio.createGain();
+        src.buffer=noise;filter.type="highpass";filter.frequency.value=accent?8500:6800;
+        hitEnvelope(g,t,accent?.10:.052,.04);src.connect(filter);filter.connect(g);g.connect(master);src.start(t);src.stop(t+.05);
       }
-      function bell(time,frequency){
-        const a=context.createOscillator(),b=context.createOscillator(),gain=context.createGain();
-        a.type="square";b.type="sine";a.frequency.value=frequency;b.frequency.value=frequency*1.48;
-        envelope(gain,time,.09,.22);a.connect(gain);b.connect(gain);gain.connect(master);
-        a.start(time);b.start(time);a.stop(time+.24);b.stop(time+.24);
+      function cowbell(t,f=620){
+        const a=audio.createOscillator(),b=audio.createOscillator(),filter=audio.createBiquadFilter(),g=audio.createGain();
+        a.type="square";b.type="square";a.frequency.value=f;b.frequency.value=f*1.48;
+        filter.type="bandpass";filter.frequency.value=1250;filter.Q.value=1.15;
+        hitEnvelope(g,t,.19,.19);a.connect(filter);b.connect(filter);filter.connect(g);g.connect(master);
+        a.start(t);b.start(t);a.stop(t+.22);b.stop(t+.22);
       }
-      function schedule(currentStep,time){
-        const kicks=[0,6,8,14],snares=[4,12],bassline=[55,55,65.41,73.42,49,49,65.41,55,55,55,73.42,65.41,49,49,65.41,73.42];
-        if(kicks.includes(currentStep))kick(time);
-        if(snares.includes(currentStep))snare(time);
-        if(currentStep%2===0)hat(time,currentStep%4===0);
-        if([0,3,6,8,11,14].includes(currentStep))bass(time,bassline[currentStep],currentStep%4===0 ? .38 : .25);
-        if([2,6,10,14].includes(currentStep))bell(time,[440,523.25,392,587.33][Math.floor(currentStep/4)]);
+      function siren(t,frequency){
+        const o=audio.createOscillator(),g=audio.createGain(),filter=audio.createBiquadFilter();
+        o.type="sawtooth";o.frequency.setValueAtTime(frequency,t);o.frequency.linearRampToValueAtTime(frequency*1.5,t+.16);o.frequency.linearRampToValueAtTime(frequency,t+.34);
+        filter.type="lowpass";filter.frequency.value=850;hitEnvelope(g,t,.055,.38);
+        o.connect(filter);filter.connect(g);g.connect(master);o.start(t);o.stop(t+.4);
+      }
+      function schedule(s,t){
+        if([0,3,6,8,10,14].includes(s))kick(t);
+        if([4,12].includes(s))snare(t);
+        if(s%2===0||[3,7,11,15].includes(s))hat(t,s%4===0);
+        if([0,2,3,6,7,8,10,11,14,15].includes(s))bass(t,notes[s],s%4===0?.42:.26);
+        if([1,3,5,6,7,9,11,13,14,15].includes(s))cowbell(t,[560,620,740,660,830][s%5]);
+        if([2,6,10,14].includes(s))siren(t,[220,247,196,277][s/4]);
       }
       async function start(){
+        if(audio&&audio.state==="running")return true;
         const Audio=window.AudioContext||window.webkitAudioContext;
-        if(!Audio){status.textContent="WEB AUDIO IS NOT AVAILABLE IN THIS BROWSER";return;}
-        context=new Audio();
-        master=context.createGain();master.gain.value=Number(volume.value);master.connect(context.destination);
-        noiseBuffer=makeNoise();await context.resume();
-        step=0;nextTime=context.currentTime+.05;
-        timer=window.setInterval(()=>{
-          while(nextTime<context.currentTime+.12){
-            schedule(step,nextTime);nextTime+=stepTime;step=(step+1)%16;
+        if(!Audio)return false;
+        if(!audio){
+          audio=new Audio();
+          const compressor=audio.createDynamicsCompressor();
+          compressor.threshold.value=-18;compressor.knee.value=15;compressor.ratio.value=8;compressor.attack.value=.004;compressor.release.value=.22;
+          master=audio.createGain();master.gain.value=MAX_GAIN;
+          master.connect(compressor);compressor.connect(audio.destination);noise=noiseSource();
+        }
+        await audio.resume();
+        if(audio.state!=="running")return false;
+        step=0;nextAt=audio.currentTime+.04;
+        loop=window.setInterval(()=>{
+          while(nextAt<audio.currentTime+.13){
+            schedule(step,nextAt);nextAt+=stepLength;step=(step+1)%16;
           }
-        },25);
-        button.textContent="■ STOP THE PHONK";status.textContent="PLAYING · 150 BPM · ORIGINAL SYNTHETIC BEAT";
+        },20);
+        return true;
       }
-      async function stop(){
-        if(timer!==null){clearInterval(timer);timer=null;}
-        if(context){const old=context;context=null;try{await old.close();}catch(e){}}
-        master=null;button.textContent="▶ START THE PHONK";status.textContent="SOUND OFF · PRESS START TO PLAY";
+      async function pause(){
+        if(loop!==null){clearInterval(loop);loop=null;}
+        if(audio&&audio.state==="running")await audio.suspend();
       }
-      button.addEventListener("click",()=>{if(context)stop();else start().catch(()=>{status.textContent="AUDIO COULD NOT START · TRY AGAIN";});});
-      volume.addEventListener("input",()=>{
-        const value=Number(volume.value);volumeValue.textContent=Math.round(value*100)+"%";
-        if(master)master.gain.setTargetAtTime(value,context.currentTime,.025);
-      });
-      document.addEventListener("visibilitychange",()=>{if(document.hidden&&context)stop();});
+      // Try immediately; browser permission policy may require a real gesture.
+      start().catch(()=>{});
+      const unlock=()=>{start().catch(()=>{});};
+      ["pointerdown","touchstart","keydown"].forEach(type=>document.addEventListener(type,unlock,{once:true,passive:true}));
+      document.addEventListener("visibilitychange",()=>{if(document.hidden)pause();});
+      window.addEventListener("pagehide",()=>{if(loop!==null)clearInterval(loop);if(audio)audio.close().catch(()=>{});});
     })();
   </script>
 </body>
