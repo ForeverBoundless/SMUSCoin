@@ -304,9 +304,10 @@ function beginCheckout(product) {
   $("checkoutPrice").textContent = sb(price);
   $("checkoutBalance").textContent = sb(state.profile.cash_balance);
   $("checkoutBalanceAfter").textContent = sb(Number(state.profile.cash_balance) - price);
-  $("confirmPurchaseButton").disabled = false;
-  $("confirmPurchaseButton").textContent = "Confirm purchase";
-  setMessage("checkoutMessage", "");
+  const canAfford = Number(state.profile.cash_balance) >= price;
+  $("confirmPurchaseButton").disabled = !canAfford;
+  $("confirmPurchaseButton").textContent = canAfford ? "Confirm purchase" : "Not enough SB";
+  setMessage("checkoutMessage", canAfford ? "" : "You do not have enough SMUS Bucks for this item.", !canAfford);
   $("checkoutDialog").showModal();
 }
 
@@ -531,8 +532,7 @@ async function handleSession(session) {
     status(nextUser ? "Account issue" : "Browse only", nextUser ? "error" : "");
     setMessage("catalogMessage", "Your account is signed in, but the wallet could not be loaded: " + error.message, true);
   }
-  if (state.currentView === "library") await loadLibrary();
-  else renderLibrary();
+  await loadLibrary();
   renderProducts();
 }
 
