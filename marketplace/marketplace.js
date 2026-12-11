@@ -222,7 +222,7 @@ function renderAssets() {
 async function loadOffers() {
   if(!state.user) { state.offers=[]; renderOffers(); return; }
   const {data,error}=await supabase.from("marketplace_offers")
-    .select("id,listing_id,proposer_id,recipient_id,offered_asset_id,listing_title,offered_asset_title,cash_offer_sb,message,status,created_at,updated_at")
+    .select("id,listing_id,proposer_id,recipient_id,offered_asset_id,listing_title,offered_asset_title,proposer_handle,recipient_handle,cash_offer_sb,message,status,created_at,updated_at")
     .or("proposer_id.eq."+state.user.id+",recipient_id.eq."+state.user.id)
     .order("created_at",{ascending:false}).limit(200);
   if(error) throw error;
@@ -239,7 +239,7 @@ function renderOffers() {
       : o.status==="pending" && !incoming
         ? '<button type="button" data-cancel-offer="'+escapeHtml(o.id)+'">Cancel offer</button>'
         : "";
-    return '<article class="offer-card"><div class="offer-card-head"><div><h3>'+escapeHtml(incoming?"Offer received":"Offer sent")+' · '+escapeHtml(o.listing_title)+'</h3><small>'+escapeHtml(incoming?"From":"To")+' '+(incoming?"@"+escapeHtml(o.proposer_id.slice(0,8)):"seller")+' · '+new Date(o.created_at).toLocaleString()+'</small></div><span class="market-status '+statusClass+'">'+escapeHtml(o.status.toUpperCase())+'</span></div><p class="offer-description">Offered: <b>'+escapeHtml(o.offered_asset_title)+'</b>'+(Number(o.cash_offer_sb)>0?' + '+money(o.cash_offer_sb):'')+'</p>'+(o.message?'<p class="offer-message">'+escapeHtml(o.message)+'</p>':'')+'<div class="offer-actions">'+actions+'</div></article>';
+    return '<article class="offer-card"><div class="offer-card-head"><div><h3>'+escapeHtml(incoming?"Offer received":"Offer sent")+' · '+escapeHtml(o.listing_title)+'</h3><small>'+escapeHtml(incoming?"From":"To")+' '+(incoming?"@"+escapeHtml(o.proposer_handle):"@"+escapeHtml(o.recipient_handle))+' · '+new Date(o.created_at).toLocaleString()+'</small></div><span class="market-status '+statusClass+'">'+escapeHtml(o.status.toUpperCase())+'</span></div><p class="offer-description">Offered: <b>'+escapeHtml(o.offered_asset_title)+'</b>'+(Number(o.cash_offer_sb)>0?' + '+money(o.cash_offer_sb):'')+'</p>'+(o.message?'<p class="offer-message">'+escapeHtml(o.message)+'</p>':'')+'<div class="offer-actions">'+actions+'</div></article>';
   }).join("");
   $("offersGrid").innerHTML=cards;
   $("offersEmpty").classList.toggle("hidden",state.offers.length>0);
@@ -584,10 +584,6 @@ function bindEvents() {
   $("offerForm").addEventListener("submit",submitOffer);
   $("confirmMarketPurchase").addEventListener("click",confirmPurchase);
   $("cancelPurchaseButton").addEventListener("click",()=>$("purchaseDialog").close());
-  $("storeSignOutButton")?.addEventListener("click",async()=>{
-    const {error}=await supabase.auth.signOut();
-    if(error) toast(error.message); else toast("Signed out.");
-  });
   $("marketSignOutButton").addEventListener("click",async()=>{
     const {error}=await supabase.auth.signOut();
     if(error) toast(error.message); else toast("Signed out.");
