@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10120f">
+  <meta name="description" content="Browse digital study resources and other downloads in the SMUSCoin store. Purchases use fictional SMUS Bucks only.">
+  <title>Purchases — SMUSCoin</title>
+  <link rel="icon" href="../Screenshot%202025-11-21%20150835.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="./purchases.css">
+  <script src="../supabase-config.js"></script>
+  <script type="module" src="./purchases.js"></script>
+</head>
+<body>
+  <div class="disclosure-bar"><span class="pulse-dot"></span> DIGITAL GOODS ONLY <i>·</i> PAY WITH FICTIONAL SB <i>·</i> NO REAL MONEY</div>
+  <header class="topbar">
+    <div class="brand">
+      <a class="brand-photo-link" href="../beauty/" aria-label="Open the beauty page"><img src="../Screenshot%202025-11-21%20150835.png" alt="Open the beauty page"></a>
+      <a class="brand-name" href="../" aria-label="SMUSCoin home"><span>SMUS<span class="brand-accent">COIN</span><small>IMAGINARY MARKETS</small></span></a>
+    </div>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="../#market">Market</a>
+      <a href="../#portfolio">Portfolio</a>
+      <a class="active" href="./" aria-current="page">Purchases</a>
+      <a href="../#history">History</a>
+      <a href="../#leaderboard">Leaderboard</a>
+    </nav>
+    <div class="account-nav">
+      <span id="storeConnectionStatus" class="connection-status"><span></span> Connecting</span>
+      <a id="storeSignInButton" class="button button-quiet" href="../?auth=login">Sign in</a>
+      <button id="storeSignOutButton" class="button button-quiet hidden" type="button">Sign out</button>
+      <a id="storeAccountButton" class="account-button hidden" href="../#portfolio"><span id="storeAccountInitial">?</span><b id="storeAccountHandle">Account</b></a>
+    </div>
+  </header>
+
+  <main class="page-wrap purchases-page">
+    <section class="purchases-hero">
+      <div class="purchases-hero-copy">
+        <div class="eyebrow">THE SMUSCOIN DIGITAL STORE</div>
+        <h1>Useful things.<br><span>Imaginary money.</span></h1>
+        <p>Browse digital resources and claim them with SMUS Bucks. Purchases are attached to your account, so your files and links stay together in your library.</p>
+        <div class="store-hero-meta"><span><i class="legend-dot"></i> DIGITAL DELIVERY</span><span>NO PHYSICAL SHIPPING</span><span>NO REAL-MONEY PAYMENTS</span></div>
+      </div>
+      <aside class="store-wallet panel" aria-label="Your SMUS Bucks balance">
+        <div class="eyebrow">YOUR STORE BALANCE</div>
+        <div class="store-wallet-value" id="storeWalletBalance">—</div>
+        <div class="store-wallet-label" id="storeWalletLabel">Sign in to view your balance</div>
+        <a class="button button-quiet store-wallet-link" href="../#portfolio">View portfolio <span aria-hidden="true">↗</span></a>
+      </aside>
+    </section>
+
+    <section class="store-section">
+      <div class="store-section-heading">
+        <div>
+          <div class="eyebrow">THE CATALOGUE</div>
+          <h2>Digital goods</h2>
+          <p>Every listing is digital. Your SB balance is charged only when the database confirms a successful purchase.</p>
+        </div>
+        <div class="store-section-count" id="catalogCount">Loading catalogue…</div>
+      </div>
+
+      <div class="store-tabs" role="tablist" aria-label="Store sections">
+        <button id="discoverTab" class="store-tab active" type="button" role="tab" aria-selected="true">Discover</button>
+        <button id="libraryTab" class="store-tab" type="button" role="tab" aria-selected="false">My library <span id="libraryCount" class="store-tab-count">0</span></button>
+      </div>
+
+      <div id="discoverPanel" class="store-view">
+        <div class="store-controls">
+          <label class="store-search">
+            <span class="sr-only">Search digital goods</span>
+            <icon aria-hidden="true">⌕</icon>
+            <input id="productSearch" type="search" maxlength="80" placeholder="Search the catalogue…">
+          </label>
+          <label class="store-filter-label">CATEGORY
+            <select id="categoryFilter">
+              <option value="">All categories</option>
+            </select>
+          </label>
+          <label class="store-filter-label">SORT BY
+            <select id="sortFilter">
+              <option value="featured">Featured</option>
+              <option value="popular">Most popular</option>
+              <option value="newest">Newest</option>
+              <option value="price_asc">Price: low to high</option>
+              <option value="price_desc">Price: high to low</option>
+            </select>
+          </label>
+        </div>
+
+        <div id="catalogMessage" class="store-message" role="status" aria-live="polite"></div>
+        <div id="productGrid" class="product-grid" aria-live="polite"></div>
+        <div id="catalogEmpty" class="catalog-empty">
+          <div class="catalog-empty-mark">SB<span>+</span></div>
+          <div class="eyebrow">THE SHELVES ARE EMPTY</div>
+          <h3>No products listed yet.</h3>
+          <p>The storefront is ready. Digital products will appear here when they are added to the catalogue.</p>
+        </div>
+        <div class="store-load-more-wrap">
+          <button id="loadMoreButton" class="button button-quiet hidden" type="button">Load more</button>
+        </div>
+      </div>
+
+      <div id="libraryPanel" class="store-view hidden">
+        <div id="libraryMessage" class="store-message" role="status" aria-live="polite"></div>
+        <div id="libraryItems" class="library-grid"></div>
+        <div id="libraryEmpty" class="catalog-empty">
+          <div class="catalog-empty-mark">MY<span>+</span></div>
+          <div class="eyebrow">YOUR DIGITAL SHELF</div>
+          <h3>Your library is empty.</h3>
+          <p>After you purchase something, its downloads and access links will be collected here.</p>
+          <button id="backToDiscoverButton" class="button button-trade" type="button">Browse digital goods</button>
+        </div>
+        <div id="librarySignIn" class="catalog-empty hidden">
+          <div class="catalog-empty-mark">SB<span>+</span></div>
+          <div class="eyebrow">ACCOUNT REQUIRED</div>
+          <h3>Sign in to view your library.</h3>
+          <p>Your purchases are linked to your SMUSCoin account.</p>
+          <a class="button button-trade" href="../?auth=login">Sign in</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="store-policy panel">
+      <div class="store-policy-icon">i</div>
+      <div>
+        <b>Digital items are delivered through your account.</b>
+        <p>Files are kept in private storage and access is checked against your purchase history. External links are shown only to eligible purchasers, but links can still be copied once opened. All listed prices and payments are fictional SB.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-brand">SMUS<span>COIN</span> <i>·</i> VIVAT SMUSCOINITAS</div>
+    <div>DIGITAL GOODS DIVISION <span>© 2026</span></div>
+  </footer>
+
+  <dialog id="productDialog" class="store-dialog">
+    <form method="dialog" class="dialog-close-form"><button class="dialog-close" aria-label="Close product details">×</button></form>
+    <div id="productDialogContent"></div>
+  </dialog>
+
+  <dialog id="checkoutDialog" class="store-dialog checkout-dialog">
+    <form method="dialog" class="dialog-close-form"><button class="dialog-close" aria-label="Close purchase confirmation">×</button></form>
+    <div class="eyebrow">CONFIRM DIGITAL PURCHASE</div>
+    <h2>Claim this item?</h2>
+    <p id="checkoutProductName" class="checkout-product-name"></p>
+    <div class="checkout-breakdown">
+      <div><span>Price</span><b id="checkoutPrice">SB 0.00</b></div>
+      <div><span>Current balance</span><b id="checkoutBalance">SB 0.00</b></div>
+      <div class="checkout-balance-after"><span>Balance after purchase</span><b id="checkoutBalanceAfter">SB 0.00</b></div>
+    </div>
+    <p class="checkout-note">Your SB balance is deducted only after the purchase is accepted by the database. The item will then appear in My library.</p>
+    <div class="checkout-actions">
+      <button id="cancelCheckoutButton" class="button button-quiet" type="button">Cancel</button>
+      <button id="confirmPurchaseButton" class="button button-trade" type="button">Confirm purchase</button>
+    </div>
+    <div id="checkoutMessage" class="store-message" role="status" aria-live="polite"></div>
+  </dialog>
+
+  <div id="storeToast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
