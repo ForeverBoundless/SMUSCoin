@@ -712,7 +712,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 begin
   if new.status in ('sold','traded','withdrawn') and old.status is distinct from new.status then
     update public.marketplace_offers
@@ -721,7 +721,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 
 drop trigger if exists expire_marketplace_offers_for_closed_listing on public.marketplace_listings;
 create trigger expire_marketplace_offers_for_closed_listing
