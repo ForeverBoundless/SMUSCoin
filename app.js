@@ -20,7 +20,7 @@ if (configured) {
 const $ = id => document.getElementById(id);
 const n = (v,d=2) => Number(v||0).toLocaleString("en-CA",{minimumFractionDigits:d,maximumFractionDigits:d});
 const money = v => "SB " + n(v,2);
-const state = { user:null, profile:null, profileError:null, market:null, ticks:[], trades:[], history:[], leaders:[], side:"buy", loading:false, range:"24h", leaderboardError:null, marketError:null };
+const state = { user:null, profile:null, profileError:null, market:null, ticks:[], trades:[], history:[], leaders:[], side:"buy", loading:false, range:"24h", leaderboardError:null, marketError:null, ticksError:null, tradesError:null, historyError:null, marketStatsError:null };
 let authGeneration=0;
 let marketLoadGeneration=0;
 let profileLoadPromise=null;
@@ -200,16 +200,20 @@ async function loadMarket() {
   if(generation!==marketLoadGeneration)return;
   if(marketResult.error){
     state.marketError=marketResult.error;
+    state.leaderboardError=marketResult.error;
     $("marketDataStatus").textContent="Market data unavailable: "+(marketResult.error.message||"database request failed");
     $("marketDataStatus").classList.add("error");
+    drawLeaders();
     return;
   }
   const m=marketResult.data;
   const poolSb=Number(m.pool_sb),poolSmus=Number(m.pool_smus),price=poolSb/poolSmus;
   if(!Number.isFinite(price)||price<=0||!Number.isFinite(Number(m.total_supply))){
     state.marketError=new Error("The market returned invalid reserve or supply values.");
+    state.leaderboardError=state.marketError;
     $("marketDataStatus").textContent="Market data is invalid. Check the market_state row.";
     $("marketDataStatus").classList.add("error");
+    drawLeaders();
     return;
   }
   state.market={...m,price_sb:price};state.marketError=null;
@@ -224,9 +228,13 @@ async function loadMarket() {
     userId?optionalRead(loadAllUserTrades(userId),"Account trade history"):Promise.resolve({data:[],error:null})
   ]);
   if(generation!==marketLoadGeneration||state.user?.id!==userId)return;
+  state.ticksError=tasks[0].error;
+  state.tradesError=tasks[1].error;
+  state.historyError=tasks[3].error;
   if(!tasks[0].error)state.ticks=(tasks[0].data||[]).reverse();
   if(!tasks[1].error)state.trades=tasks[1].data||[];
   if(!tasks[3].error)state.history=tasks[3].data||[];
+  if(!userId)state.historyError=null;
 
   await loadLeaderboard(price);
   if(generation!==marketLoadGeneration||state.user?.id!==userId)return;
@@ -239,6 +247,7 @@ async function loadMarket() {
       tradeCount=Number(stats.trade_count||0);
       high=Number(stats.high_price||price);
       low=Number(stats.low_price||price);
+      state.marketStatsError=null;
     }
   }else{
     try{
@@ -249,7 +258,9 @@ async function loadMarket() {
         high=Math.max(...dayRows.map(t=>Number(t.price_sb||price)));
         low=Math.min(...dayRows.map(t=>Number(t.price_sb||price)));
       }
+      state.marketStatsError=null;
     }catch(error){
+      state.marketStatsError=error;
       console.warn("24-hour market stats fallback failed:",error);
     }
   }
@@ -274,12 +285,14 @@ async function loadMarket() {
   changeEl.innerHTML=(change>0?"+":"")+n(change,2)+"% <small>24H</small>";
   $("chartRange").textContent=state.ticks.length?state.range.toUpperCase()+" PRICE HISTORY":"AWAITING FIRST TRADE";
   $("chartEmpty").classList.toggle("hidden",state.ticks.length>0);
-  $("marketDataStatus").textContent="Market data live · refreshed "+new Date().toLocaleTimeString();
-  $("marketDataStatus").classList.remove("error");
+  const partialFailure=Boolean(state.ticksError||state.tradesError||state.historyError||state.leaderboardError||state.marketStatsError);
+  $("marketDataStatus").textContent=(partialFailure?"Market connected · some panels unavailable":"Market data live")+" · "+new Date().toLocaleTimeString();
+  $("marketDataStatus").classList.toggle("error",partialFailure);
   drawChart();drawTrades();drawLeaders();drawHistory();updatePerformance();updateAccount();
 }
 function drawTrades() {
   const body=$("recentTrades");
+  if(state.tradesError){body.innerHTML='<tr><td colspan="5" class="empty-row">Trade tape unavailable: '+esc(state.tradesError.message||"database request failed")+'</td></tr>';return;}
   if(!state.trades.length){body.innerHTML='<tr><td colspan="5" class="empty-row">No trades yet. Be the first imaginary market participant.</td></tr>';return;}
   body.innerHTML=state.trades.map(t=>'<tr><td>@'+esc(t.trader_handle)+'</td><td class="'+(t.side==="buy"?"buy-side":"sell-side")+'">'+t.side.toUpperCase()+'</td><td>'+n(t.smus_amount,4)+'</td><td>SB '+n(t.price_sb,4)+'</td><td>'+new Date(t.created_at).toLocaleString()+'</td></tr>').join("");
 }
@@ -287,6 +300,7 @@ function drawHistory() {
   const body=$("accountHistory");
   if(!state.user){body.innerHTML='<tr><td colspan="5" class="empty-row">Sign in to see your paper trade history.</td></tr>';return;}
   if(!state.profile){body.innerHTML='<tr><td colspan="5" class="empty-row">'+(state.profileError?'Your sign-in is active, but your paper profile is unavailable.':'Loading your account history…')+'</td></tr>';return;}
+  if(state.historyError){body.innerHTML='<tr><td colspan="5" class="empty-row">Trade history unavailable: '+esc(state.historyError.message||"database request failed")+'</td></tr>';return;}
   if(!state.history.length){body.innerHTML='<tr><td colspan="5" class="empty-row">No paper trades yet. Your completed trades will appear here.</td></tr>';return;}
   body.innerHTML=state.history.map(t=>'<tr><td>'+new Date(t.created_at).toLocaleString()+'</td><td class="'+(t.side==="buy"?"buy-side":"sell-side")+'">'+t.side.toUpperCase()+'</td><td>'+n(t.smus_amount,4)+'</td><td>'+money(t.sb_amount)+'</td><td>'+n(t.price_sb,5)+' SB</td></tr>').join("");
 }
@@ -294,6 +308,9 @@ function updatePerformance() {
   if(!state.user||!state.profile||!state.market){
     const message=!state.user?"Sign in to view":"Loading account data…";
     $("realizedPnl").textContent=message;$("unrealizedPnl").textContent=message;$("averageEntry").textContent="—";return;
+  }
+  if(state.historyError){
+    $("realizedPnl").textContent="Unavailable";$("unrealizedPnl").textContent="Unavailable";$("averageEntry").textContent="—";return;
   }
   let units=0,cost=0,realized=0;
   const chronological=[...state.history].reverse();
@@ -412,7 +429,7 @@ async function sessionChanged(session) {
   const userChanged=nextId!==previousId;
   if(userChanged){
     authGeneration++;
-    state.profile=null;state.profileError=null;state.history=[];
+    state.profile=null;state.profileError=null;state.history=[];state.historyError=null;
     state.leaders=[];state.leaderboardError=null;
     updateAccount();drawHistory();updatePerformance();
   }
