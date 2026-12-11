@@ -264,6 +264,12 @@ create policy "Owners can delete their marketplace files"
       select 1 from public.marketplace_assets a
       where a.id::text = split_part(storage.objects.name,'/',1)
         and a.owner_id = (select auth.uid())
+        and not exists (
+          select 1 from public.marketplace_listings l
+          where l.asset_id = a.id
+            and l.status in ('active','offer_only')
+            and (select count(*) from public.marketplace_asset_files f where f.asset_id = a.id) <= 1
+        )
     )
   );
 
