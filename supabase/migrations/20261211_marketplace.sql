@@ -346,9 +346,12 @@ begin
     )
     where l.asset_id = v_asset_id
       and l.status in ('active','offer_only','withdrawn');
-  return case when tg_op = 'DELETE' then old else new end;
+  if tg_op = 'DELETE' then
+    return old;
+  end if;
+  return new;
 end;
-$$;
+$;
 
 drop trigger if exists refresh_marketplace_listing_file_count on public.marketplace_asset_files;
 create trigger refresh_marketplace_listing_file_count
