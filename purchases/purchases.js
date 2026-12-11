@@ -208,6 +208,27 @@ function productImageMarkup(product, dialog = false) {
   return '<div class="product-image-placeholder"><b>SB</b><span>DIGITAL ITEM</span></div>';
 }
 
+function productGalleryMarkup(product) {
+  const source = Array.isArray(product.gallery_images) ? product.gallery_images : [];
+  const candidates = [
+    ...(product.image_url ? [{ url: product.image_url, alt: product.image_alt || product.name }] : []),
+    ...source.map(item => typeof item === "string" ? { url: item, alt: product.name } : item)
+  ];
+  const seen = new Set();
+  const images = candidates.map(item => ({
+    url: safeImageUrl(item?.url),
+    alt: String(item?.alt || product.name || "Product image")
+  })).filter(item => {
+    if (!item.url || seen.has(item.url)) return false;
+    seen.add(item.url);
+    return true;
+  }).slice(0, 8);
+  if (images.length < 2) return "";
+  return '<div class="product-dialog-gallery">' + images.map(item =>
+    '<img src="' + escapeHtml(item.url) + '" alt="' + escapeHtml(item.alt) + '" loading="lazy">'
+  ).join("") + "</div>";
+}
+
 function renderProductCard(product) {
   const featured = Boolean(product.is_featured);
   const popular = Number(product.popularity_score || 0) >= 100;
@@ -261,6 +282,7 @@ function openProduct(productId) {
   const repeatAllowed = Boolean(product.allow_repeat_purchase);
   $("productDialogContent").innerHTML = `
     <div class="product-dialog-media">${productImageMarkup(product, true)}</div>
+    ${productGalleryMarkup(product)}
     <div class="product-dialog-category">${escapeHtml(product.category || "Digital good")}</div>
     <h2>${escapeHtml(product.name)}</h2>
     <p class="product-dialog-description">${escapeHtml(product.description || product.short_description || "Digital item delivered to your SMUSCoin library.")}</p>
