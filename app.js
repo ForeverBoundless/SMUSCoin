@@ -215,22 +215,43 @@ async function trade(e) {
 async function authSubmit(e) {
   e.preventDefault();if(!sb)return;
   const mode=$("authForm").dataset.mode||"create",email=$("emailInput").value.trim(),password=$("passwordInput").value,handle=$("handleInput").value.trim();
-  $("authSubmit").disabled=true;authMsg(mode==="create"?"Creating your paper account…":"Signing in…");
+  $("authSubmit").disabled=true;
+  authMsg(mode==="create"?"Creating your paper account…":"Signing in…");
   try{
+    let session=null;
     if(mode==="create"){
       if(!/^[A-Za-z0-9_]{3,20}$/.test(handle))throw new Error("Trader names must be 3–20 letters, numbers, or underscores.");
-      const {data,error}=await sb.auth.signUp({email,password,options:{data:{handle}}});if(error)throw error;
-      if(data.session)toast("Welcome to the imaginary economy.");else authMsg("Check your email to confirm the account, then sign in here.");
+      const {data,error}=await sb.auth.signUp({email,password,options:{data:{handle}}});
+      if(error)throw error;
+      session=data.session||null;
+      if(!session){
+        authMsg("Check your email to confirm the account, then return here to sign in.");
+        return;
+      }
     }else{
-      const {error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;
+      const {data,error}=await sb.auth.signInWithPassword({email,password});
+      if(error)throw error;
+      session=data.session||null;
+      if(!session)throw new Error("Supabase did not return a sign-in session. Check your email confirmation settings and try again.");
+    }
+
+    // Do not rely solely on onAuthStateChange to close the sign-in screen.
+    // Process the session returned by Supabase directly as well.
+    authMsg("Signed in. Loading your paper account…");
+    await sessionChanged(session);
+    if(state.user&&state.profile){
+      authMsg("");
+      $("passwordInput").value="";
+      toast(mode==="create"?"Welcome to the imaginary economy.":"Signed in successfully.");
     }
   }catch(err){
     const rateLimited = err.code === "over_email_send_rate_limit" || /email rate limit exceeded/i.test(err.message || "");
     authMsg(rateLimited
       ? "Supabase's built-in email sender allows only 2 emails per hour across this project. Configure custom SMTP in Supabase, or temporarily turn off Confirm email while testing."
       : (err.message || "Authentication failed."), true);
+  }finally{
+    $("authSubmit").disabled=false;
   }
-  finally{$("authSubmit").disabled=false;}
 }
 async function sessionChanged(session) {
   state.user=session?.user||null;state.profile=null;
@@ -272,11 +293,34 @@ async function init() {
     return;
   }
   status("Connecting","");
+  // Subscribe before fetching the initial session or market data. A market-query
+  // failure must never prevent authentication events from being handled.
+  sb.auth.onAuthStateChange((_event,session)=>{
+    queueMicrotask(()=>sessionChanged(session));
+  });
+
   try{
-    const {data:{session}}=await sb.auth.getSession();
-    await sessionChanged(session);await loadMarket();
-    sb.auth.onAuthStateChange((_event,s)=>{queueMicrotask(()=>sessionChanged(s));});
-    window.setInterval(async()=>{try{await loadMarket();if(state.user)await loadProfile();}catch(err){console.warn("Market refresh failed",err);}},15000);
-  }catch(err){status("Connection error","error");$("backendNotice").classList.remove("hidden");authMsg(err.message||"Could not connect to Supabase.",true);}
+    const {data:{session},error}=await sb.auth.getSession();
+    if(error)throw error;
+    await sessionChanged(session);
+  }catch(err){
+    status("Authentication connection error","error");
+    authMsg("Could not check your sign-in session: "+(err.message||"Unknown error"),true);
+  }
+
+  // Market data is independent of login. Keep the auth UI working even when
+  // market tables are unavailable or temporarily unreachable.
+  try{
+    await loadMarket();
+  }catch(err){
+    console.warn("Initial market load failed",err);
+    status(state.user?"Market connection issue":"Sign-in required",state.user?"error":"");
+    toast("Account access is available, but market data could not load.");
+  }
+
+  window.setInterval(async()=>{
+    try{await loadMarket();if(state.user)await loadProfile();}
+    catch(err){console.warn("Market refresh failed",err);}
+  },15000);
 }
 init();
