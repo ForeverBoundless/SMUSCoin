@@ -5,7 +5,7 @@ let supabase = null;
 try {
   if (!config.url || !config.anonKey) throw new Error("Supabase has not been configured.");
   const projectUrl = new URL(config.url);
-  if (projectUrl.protocol !== "https:") throw new Error("The Supabase URL must use HTTPS.");
+  if (projectUrl.protocol !== "https:" || !projectUrl.hostname.endsWith(".supabase.co")) throw new Error("Use the HTTPS URL from your Supabase project settings.");
   supabase = createClient(config.url, config.anonKey, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
@@ -437,7 +437,9 @@ async function cancelOffer(offerId) {
   try {
     const {error}=await supabase.rpc("cancel_marketplace_offer",{p_offer_id:offerId});
     if(error) throw error;
-    toast("Offer cancelled.");await loadOffers();
+    toast("Offer cancelled.");
+    try{await loadOffers(state.user,state.authGeneration);}
+    catch(refreshError){toast("Offer cancelled. Reload to sync your offers.");console.warn("Post-cancellation refresh failed:",refreshError);}
   } catch(error){toast(error.message||"Could not cancel the offer.");}
 }
 function openListingForm(listing=null,assetId=null) {
@@ -657,8 +659,10 @@ function bindEvents() {
   $("confirmMarketPurchase").addEventListener("click",confirmPurchase);
   $("cancelPurchaseButton").addEventListener("click",()=>$("purchaseDialog").close());
   $("marketSignOutButton").addEventListener("click",async()=>{
-    const {error}=await supabase.auth.signOut();
-    if(error) toast(error.message); else toast("Signed out.");
+    $("marketSignOutButton").disabled=true;
+    try{const {error}=await supabase.auth.signOut();if(error)throw error;toast("Signed out.");}
+    catch(error){toast("Could not sign out: "+(error.message||"Unknown error"));}
+    finally{$("marketSignOutButton").disabled=false;}
   });
 }
 function debounce(fn,delay){let timer;return(...args)=>{clearTimeout(timer);timer=setTimeout(()=>fn(...args),delay);};}
@@ -687,7 +691,7 @@ async function handleSession(session) {
     if(user)setMessage("browseMessage","");
   } catch(error) {
     if(generation!==state.authGeneration)return;
-    if(user){state.profile=null;updateAccount();}
+    if(user&&!state.profile)updateAccount();
     setStatus(user?"Account issue":"Browse only",user?"error":"");
     setMessage("myItemsMessage",error.message||"Could not load your account.",true);
   }
