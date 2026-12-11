@@ -635,7 +635,10 @@ function resetSessionStats(){
 document.querySelectorAll("[data-open-game]").forEach(button=>{
   button.addEventListener("click",()=>activateGame(button.dataset.openGame));
 });
-$("playDailyChallenge").addEventListener("click",()=>activateGame(state.challenge.game));
+$("playDailyChallenge").addEventListener("click",()=>{
+  if(state.challenge.game==="memory")state.memory={difficulty:"expert"};
+  activateGame(state.challenge.game);
+});
 $("resetSessionButton").addEventListener("click",resetSessionStats);
 loadDailyChallenge();
 activateGame("twentyone",false);
