@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10120f">
+  <meta name="description" content="Buy, sell and barter digital files with fictional SMUS Bucks on the SMUSCoin marketplace.">
+  <title>Marketplace — SMUSCoin</title>
+  <link rel="icon" href="../Screenshot%202025-11-21%20150835.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="./marketplace.css">
+  <script src="../supabase-config.js"></script>
+  <script type="module" src="./marketplace.js"></script>
+</head>
+<body>
+  <div class="disclosure-bar"><span class="pulse-dot"></span> DIGITAL FILE MARKETPLACE <i>·</i> PAY WITH FICTIONAL SB <i>·</i> NO REAL MONEY</div>
+  <header class="topbar">
+    <div class="brand">
+      <a class="brand-photo-link" href="../beauty/" aria-label="Open the beauty page"><img src="../Screenshot%202025-11-21%20150835.png" alt="Open the beauty page"></a>
+      <a class="brand-name" href="../" aria-label="SMUSCoin home"><span>SMUS<span class="brand-accent">COIN</span><small>IMAGINARY MARKETS</small></span></a>
+    </div>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="../#market">Market</a>
+      <a class="active" href="./" aria-current="page">Marketplace</a>
+      <a href="../purchases/">Purchases</a>
+      <a href="../casino/">SmooCoin Casino</a>
+      <a href="../#portfolio">Portfolio</a>
+    </nav>
+    <div class="account-nav">
+      <span id="marketConnectionStatus" class="connection-status"><span></span> Connecting</span>
+      <a id="marketSignInButton" class="button button-quiet" href="../?auth=login">Sign in</a>
+      <button id="marketSignOutButton" class="button button-quiet hidden" type="button">Sign out</button>
+      <a id="marketAccountButton" class="account-button hidden" href="../#portfolio"><span id="marketAccountInitial">?</span><b id="marketAccountHandle">Account</b></a>
+    </div>
+  </header>
+
+  <main class="page-wrap marketplace-page">
+    <section class="marketplace-heading">
+      <div>
+        <div class="eyebrow">THE SMUSCOIN EXCHANGE FLOOR</div>
+        <h1>Digital marketplace</h1>
+        <p>Buy, sell and trade downloadable files. Every listing must include at least one digital file.</p>
+      </div>
+      <div class="marketplace-balance panel">
+        <span>AVAILABLE SMUS BUCKS</span>
+        <b id="marketWallet">—</b>
+        <button id="createListingButton" class="button button-trade" type="button">+ Create listing</button>
+      </div>
+    </section>
+
+    <div class="marketplace-tabs" role="tablist" aria-label="Marketplace sections">
+      <button class="marketplace-tab active" data-tab="browse" role="tab" aria-selected="true" type="button">Browse</button>
+      <button class="marketplace-tab" data-tab="myListings" role="tab" aria-selected="false" type="button">My listings <span id="myListingCount">0</span></button>
+      <button class="marketplace-tab" data-tab="myItems" role="tab" aria-selected="false" type="button">My digital items <span id="myAssetCount">0</span></button>
+      <button class="marketplace-tab" data-tab="offers" role="tab" aria-selected="false" type="button">Barter offers <span id="offerCount">0</span></button>
+    </div>
+
+    <section id="browsePanel" class="marketplace-panel">
+      <div class="marketplace-filters">
+        <label class="market-search"><span aria-hidden="true">⌕</span><input id="listingSearch" type="search" maxlength="80" placeholder="Search digital files…"></label>
+        <label class="market-filter">CATEGORY
+          <select id="listingCategory"><option value="">All categories</option></select>
+        </label>
+        <label class="market-filter">SORT
+          <select id="listingSort">
+            <option value="newest">Newest</option>
+            <option value="price_asc">Price: low to high</option>
+            <option value="price_desc">Price: high to low</option>
+          </select>
+        </label>
+      </div>
+      <div id="browseMessage" class="market-message" role="status"></div>
+      <div id="listingGrid" class="marketplace-grid"></div>
+      <div id="browseEmpty" class="market-empty hidden"><div class="empty-glyph">MKT</div><h2>No digital listings yet.</h2><p>When members publish digital files, they will appear here.</p></div>
+      <div class="market-load-more"><button id="loadMoreListings" class="button button-quiet hidden" type="button">Load more</button></div>
+    </section>
+
+    <section id="myListingsPanel" class="marketplace-panel hidden">
+      <div id="myListingsMessage" class="market-message" role="status"></div>
+      <div id="myListingsGrid" class="marketplace-grid"></div>
+      <div id="myListingsEmpty" class="market-empty"><div class="empty-glyph">LIST</div><h2>You have no listings.</h2><p>Create a listing from a digital file you own.</p></div>
+    </section>
+
+    <section id="myItemsPanel" class="marketplace-panel hidden">
+      <div class="panel-intro"><h2>My digital items</h2><p>Files you currently own. Purchased items appear here and can be listed again by their new owner.</p></div>
+      <div id="myItemsMessage" class="market-message" role="status"></div>
+      <div id="myAssetsGrid" class="owned-assets-grid"></div>
+      <div id="myAssetsEmpty" class="market-empty"><div class="empty-glyph">FILES</div><h2>Your digital shelf is empty.</h2><p>Items you buy or receive through a completed barter will appear here.</p></div>
+    </section>
+
+    <section id="offersPanel" class="marketplace-panel hidden">
+      <div class="panel-intro"><h2>Barter offers</h2><p>Offer a digital item you own, with an optional SB addition. Ownership changes only when the recipient accepts.</p></div>
+      <div id="offersMessage" class="market-message" role="status"></div>
+      <div id="offersGrid" class="offers-grid"></div>
+      <div id="offersEmpty" class="market-empty"><div class="empty-glyph">SWAP</div><h2>No barter offers yet.</h2><p>Tradeable listings can receive offers from other members.</p></div>
+    </section>
+
+    <section class="marketplace-note panel">
+      <div class="note-symbol">i</div>
+      <div><b>Digital-only, account-to-account transfers.</b><p>Items must contain a downloadable file. SB is fictional game currency and cannot be bought, withdrawn or exchanged for real money. External links and license terms should be described honestly in the listing.</p></div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><div class="footer-brand">SMUS<span>COIN</span> <i>·</i> VIVAT SMUSCOINITAS</div><div>DIGITAL MARKETPLACE <span>© 2026</span></div></footer>
+
+  <dialog id="listingDialog" class="market-dialog wide-dialog">
+    <form method="dialog" class="dialog-top"><button class="dialog-close" aria-label="Close">×</button></form>
+    <div id="listingDialogContent"></div>
+  </dialog>
+
+  <dialog id="listingFormDialog" class="market-dialog form-dialog">
+    <form method="dialog" class="dialog-top"><button class="dialog-close" aria-label="Close">×</button></form>
+    <div class="eyebrow">SELL A DIGITAL FILE</div>
+    <h2 id="listingFormTitle">Create a listing</h2>
+    <p class="form-intro">Only digital files can be listed. Files are private until a buyer owns the item.</p>
+    <form id="listingForm" class="market-form">
+      <label>ITEM TITLE<input id="formTitle" maxlength="120" required placeholder="e.g. Advanced calculus practice pack"></label>
+      <label>DESCRIPTION<textarea id="formDescription" rows="4" maxlength="12000" required placeholder="Explain what is included, formats, version, usage terms, and any limitations."></textarea></label>
+      <div class="form-two">
+        <label>CATEGORY<input id="formCategory" maxlength="60" required placeholder="Study resources"></label>
+        <label>PRICE IN SB<input id="formPrice" type="number" min="0.01" step="0.01" required placeholder="100"></label>
+      </div>
+      <label>TAGS <small>Separate tags with commas</small><input id="formTags" maxlength="300" placeholder="PDF, notes, mathematics"></label>
+      <label>LISTING IMAGE <small>Optional. Upload an image or provide an HTTPS image URL.</small><input id="formImageFile" type="file" accept="image/*"><input id="formImageUrl" type="url" placeholder="https://…"></label>
+      <label>DIGITAL FILES <small>Up to 50 MB per file. Multiple files can be included.</small><input id="formFiles" type="file" multiple></label>
+      <div id="existingFiles" class="existing-files"></div>
+      <label class="trade-checkbox"><input id="formAllowTrade" type="checkbox"> Accept barter offers for this item</label>
+      <div id="listingFormMessage" class="market-message" role="status"></div>
+      <button id="saveListingButton" class="button button-trade" type="submit">Publish listing</button>
+    </form>
+  </dialog>
+
+  <dialog id="purchaseDialog" class="market-dialog form-dialog compact-dialog">
+    <form method="dialog" class="dialog-top"><button class="dialog-close" aria-label="Close">×</button></form>
+    <div class="eyebrow">CONFIRM PURCHASE</div><h2>Buy this digital item?</h2>
+    <p id="purchaseListingTitle" class="form-intro"></p>
+    <div class="purchase-summary"><div><span>Price</span><b id="purchaseListingPrice"></b></div><div><span>Your balance</span><b id="purchaseWalletBalance"></b></div><div><span>After purchase</span><b id="purchaseBalanceAfter"></b></div></div>
+    <div id="purchaseMessage" class="market-message" role="status"></div>
+    <div class="dialog-actions"><button id="cancelPurchaseButton" class="button button-quiet" type="button">Cancel</button><button id="confirmMarketPurchase" class="button button-trade" type="button">Confirm purchase</button></div>
+  </dialog>
+
+  <dialog id="offerDialog" class="market-dialog form-dialog compact-dialog">
+    <form method="dialog" class="dialog-top"><button class="dialog-close" aria-label="Close">×</button></form>
+    <div class="eyebrow">MAKE A BARTER OFFER</div><h2>Offer a digital item</h2>
+    <p id="offerListingTitle" class="form-intro"></p>
+    <form id="offerForm" class="market-form">
+      <label>YOUR DIGITAL ITEM<select id="offerAssetSelect" required><option value="">Loading your items…</option></select></label>
+      <label>OPTIONAL EXTRA SB<input id="offerCash" type="number" min="0" step="0.01" value="0"></label>
+      <label>MESSAGE<textarea id="offerNote" rows="3" maxlength="1000" placeholder="Explain why this is a fair exchange."></textarea></label>
+      <div id="offerFormMessage" class="market-message" role="status"></div>
+      <button id="submitOfferButton" class="button button-trade" type="submit">Send offer</button>
+    </form>
+  </dialog>
+
+  <div id="marketToast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
