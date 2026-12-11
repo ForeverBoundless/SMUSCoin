@@ -36,7 +36,9 @@ const state = {
   loadingPurchase: false,
   loadingOffer: false,
   activeTab: "browse",
-  purchaseKey: null
+  purchaseKey: null,
+  authGeneration: 0,
+  listingGeneration: 0
 };
 
 function escapeHtml(value) {
@@ -83,15 +85,28 @@ function updateAccount() {
   $("marketAccountButton").classList.toggle("hidden",!signedIn);
   $("marketAccountHandle").textContent = state.profile?.handle || "Account";
   $("marketAccountInitial").textContent = (state.profile?.handle || "?").slice(0,1).toUpperCase();
-  $("marketWallet").textContent = state.profile ? money(state.profile.cash_balance) : (signedIn ? "—" : "Sign in");
-  $("createListingButton").disabled = !signedIn;
+  $("marketWallet").textContent = state.profile ? money(state.profile.cash_balance) : (signedIn ? "Loading…" : "Sign in");
+  $("createListingButton").disabled = !signedIn || !state.profile;
 }
-async function loadProfile() {
-  if (!state.user) { state.profile = null; updateAccount(); return; }
-  const {data,error} = await supabase.from("profiles").select("id,handle,cash_balance").eq("id",state.user.id).maybeSingle();
-  if (error) throw error;
-  state.profile = data;
+async function loadProfile(user=state.user,generation=state.authGeneration) {
+  if (!user) {
+    if(generation===state.authGeneration){state.profile=null;updateAccount();}
+    return null;
+  }
+  let {data,error} = await supabase.from("profiles")
+    .select("id,handle,cash_balance,smus_balance,created_at")
+    .eq("id",user.id).maybeSingle();
+  if(error) throw error;
+  if(!data) {
+    const repaired=await supabase.rpc("ensure_smus_profile");
+    if(repaired.error) throw new Error("Your sign-in is active, but your SMUSCoin profile is missing. The account-reliability database migration may not be installed: "+repaired.error.message);
+    data=Array.isArray(repaired.data)?repaired.data[0]||null:repaired.data;
+  }
+  if(generation!==state.authGeneration||state.user?.id!==user.id)return null;
+  if(!data) throw new Error("Your account profile could not be created. Please refresh and try again.");
+  state.profile=data;
   updateAccount();
+  return data;
 }
 function setTab(tab) {
   state.activeTab = tab;
@@ -114,8 +129,14 @@ function querySort(query) {
   return query.order("created_at",{ascending:false});
 }
 async function loadListings(reset = false) {
-  if (!supabase || state.loadingListings) return;
-  if (reset) { state.offset=0; state.listings=[]; }
+  if (!supabase || (!reset && state.loadingListings)) return;
+  if (reset) {
+    state.listingGeneration++;
+    state.offset=0;state.listings=[];
+    renderListings();
+  }
+  const generation=state.listingGeneration;
+  const offset=state.offset;
   state.loadingListings=true;
   $("loadMoreListings").disabled=true;
   $("loadMoreListings").textContent="Loading…";
@@ -128,11 +149,12 @@ async function loadListings(reset = false) {
     const category=$("listingCategory").value;
     if(search) query=query.or("title.ilike.%"+search+"%,description.ilike.%"+search+"%,category.ilike.%"+search+"%");
     if(category) query=query.eq("category",category);
-    query=querySort(query).range(state.offset,state.offset+PAGE_SIZE-1);
+    query=querySort(query).range(offset,offset+PAGE_SIZE-1);
     const {data,error,count}=await query;
+    if(generation!==state.listingGeneration)return;
     if(error) throw error;
-    state.listings.push(...(data||[]));
-    state.offset+=(data||[]).length;
+    state.listings=reset?(data||[]):state.listings.concat(data||[]);
+    state.offset=offset+(data||[]).length;
     state.total=count||0;
     renderListings();
     populateCategories();
@@ -140,9 +162,17 @@ async function loadListings(reset = false) {
     $("loadMoreListings").disabled=false;
     $("loadMoreListings").textContent="Load more";
   } catch(error) {
+    if(generation!==state.listingGeneration)return;
     setMessage("browseMessage",error.message||"Could not load the marketplace.",true);
-    $("browseEmpty").classList.remove("hidden");
-  } finally { state.loadingListings=false; }
+    $("browseEmpty").classList.add("hidden");
+    $("loadMoreListings").classList.add("hidden");
+  } finally {
+    if(generation===state.listingGeneration){
+      state.loadingListings=false;
+      $("loadMoreListings").disabled=false;
+      if($("loadMoreListings").textContent==="Loading…")$("loadMoreListings").textContent="Load more";
+    }
+  }
 }
 function populateCategories() {
   const select=$("listingCategory"), current=select.value;
@@ -178,27 +208,32 @@ function renderListings() {
   $("listingGrid").innerHTML=state.listings.map(x=>listingCard(x,false)).join("");
   $("browseEmpty").classList.toggle("hidden",state.listings.length>0);
 }
-async function loadMyData() {
-  if(!state.user) {
-    state.myListings=[];state.assets=[];state.assetFiles=[];
-    $("myListingCount").textContent="0";$("myAssetCount").textContent="0";
+async function loadMyData(user=state.user,generation=state.authGeneration) {
+  if(!user) {
+    if(generation===state.authGeneration){
+      state.myListings=[];state.assets=[];state.assetFiles=[];
+      $("myListingCount").textContent="0";$("myAssetCount").textContent="0";
+      renderMyListings();renderAssets();
+    }
     return;
   }
   const [listingsResult,assetsResult]=await Promise.all([
-    supabase.from("marketplace_listings").select("*").eq("seller_id",state.user.id).order("created_at",{ascending:false}).limit(200),
-    supabase.from("marketplace_assets").select("id,display_name,created_at").eq("owner_id",state.user.id).order("created_at",{ascending:false}).limit(200)
+    supabase.from("marketplace_listings").select("*").eq("seller_id",user.id).order("created_at",{ascending:false}).limit(200),
+    supabase.from("marketplace_assets").select("id,display_name,created_at").eq("owner_id",user.id).order("created_at",{ascending:false}).limit(200)
   ]);
   if(listingsResult.error) throw listingsResult.error;
   if(assetsResult.error) throw assetsResult.error;
-  state.myListings=listingsResult.data||[];
-  state.assets=assetsResult.data||[];
-  if(state.assets.length) {
+  const myListings=listingsResult.data||[],assets=assetsResult.data||[];
+  let assetFiles=[];
+  if(assets.length) {
     const {data,error}=await supabase.from("marketplace_asset_files")
       .select("id,asset_id,file_name,storage_path,content_type,size_bytes,created_at")
-      .in("asset_id",state.assets.map(x=>x.id)).order("created_at",{ascending:true});
+      .in("asset_id",assets.map(x=>x.id)).order("created_at",{ascending:true});
     if(error) throw error;
-    state.assetFiles=data||[];
-  } else state.assetFiles=[];
+    assetFiles=data||[];
+  }
+  if(generation!==state.authGeneration||state.user?.id!==user.id)return;
+  state.myListings=myListings;state.assets=assets;state.assetFiles=assetFiles;
   $("myListingCount").textContent=String(state.myListings.filter(x=>["active","offer_only"].includes(x.status)).length);
   $("myAssetCount").textContent=String(state.assets.length);
   renderMyListings();renderAssets();
@@ -219,15 +254,19 @@ function renderAssets() {
   }).join("");
   $("myAssetsEmpty").classList.toggle("hidden",state.assets.length>0);
 }
-async function loadOffers() {
-  if(!state.user) { state.offers=[]; renderOffers(); return; }
+async function loadOffers(user=state.user,generation=state.authGeneration) {
+  if(!user) {
+    if(generation===state.authGeneration){state.offers=[];renderOffers();}
+    return;
+  }
   const {data,error}=await supabase.from("marketplace_offers")
     .select("id,listing_id,proposer_id,recipient_id,offered_asset_id,listing_title,offered_asset_title,proposer_handle,recipient_handle,cash_offer_sb,message,status,created_at,updated_at")
-    .or("proposer_id.eq."+state.user.id+",recipient_id.eq."+state.user.id)
+    .or("proposer_id.eq."+user.id+",recipient_id.eq."+user.id)
     .order("created_at",{ascending:false}).limit(200);
   if(error) throw error;
+  if(generation!==state.authGeneration||state.user?.id!==user.id)return;
   state.offers=data||[];
-  $("offerCount").textContent=String(state.offers.filter(o=>o.recipient_id===state.user.id&&o.status==="pending").length);
+  $("offerCount").textContent=String(state.offers.filter(o=>o.recipient_id===user.id&&o.status==="pending").length);
   renderOffers();
 }
 function renderOffers() {
@@ -244,10 +283,16 @@ function renderOffers() {
   $("offersGrid").innerHTML=cards;
   $("offersEmpty").classList.toggle("hidden",state.offers.length>0);
 }
-async function refreshAccountData() {
-  await loadProfile();
-  await loadMyData();
-  await loadOffers();
+async function refreshAccountData(user=state.user,generation=state.authGeneration) {
+  if(!user){await loadProfile(null,generation);await loadMyData(null,generation);await loadOffers(null,generation);return;}
+  const results=await Promise.allSettled([
+    loadProfile(user,generation),
+    loadMyData(user,generation),
+    loadOffers(user,generation)
+  ]);
+  if(generation!==state.authGeneration||state.user?.id!==user.id)return;
+  const failures=results.filter(x=>x.status==="rejected").map(x=>x.reason?.message||"An account panel could not be loaded.");
+  if(failures.length)throw new Error(failures.join(" · "));
 }
 async function openListing(listingId) {
   const listing=state.listings.find(x=>x.id===listingId)||state.myListings.find(x=>x.id===listingId);
@@ -294,12 +339,13 @@ async function confirmPurchase() {
     let key="";
     try{key=sessionStorage.getItem(keyName)||"";}catch{}
     if(!key) {
-      if(!crypto.randomUUID){setMessage("purchaseMessage","Your browser cannot create a safe purchase request.",true);return;}
-      key=crypto.randomUUID();
+      if(!window.crypto?.randomUUID){setMessage("purchaseMessage","Your browser cannot create a safe purchase request.",true);return;}
+      key=window.crypto.randomUUID();
       try{sessionStorage.setItem(keyName,key);}catch{}
     }
     state.purchaseKey={value:key,keyName};
   }
+  const buyerId=state.user.id,generation=state.authGeneration;
   state.loadingPurchase=true;
   $("confirmMarketPurchase").disabled=true;
   $("confirmMarketPurchase").textContent="Processing…";
@@ -314,9 +360,16 @@ async function confirmPurchase() {
     state.purchaseKey=null;
     $("purchaseDialog").close();
     toast(data?.already_processed?"Purchase already recorded.":"Digital item purchased.");
-    await refreshAccountData();
-    await loadListings(true);
     setTab("myItems");
+    try{
+      if(state.user?.id===buyerId&&generation===state.authGeneration){
+        await refreshAccountData(state.user,generation);
+      }
+      await loadListings(true);
+    }catch(refreshError){
+      toast("Purchase completed. Some account panels could not refresh; reload the page to sync them.");
+      console.warn("Post-purchase refresh failed:",refreshError);
+    }
   } catch(error) {
     setMessage("purchaseMessage",error.message||"Purchase failed.",true);
   } finally {
@@ -357,7 +410,8 @@ async function submitOffer(event) {
     if(error) throw error;
     $("offerDialog").close();
     toast("Barter offer sent.");
-    await loadOffers();
+    try{await loadOffers(state.user,state.authGeneration);}
+    catch(refreshError){toast("Offer sent. Refresh the page to update your offer list.");console.warn("Post-offer refresh failed:",refreshError);}
   } catch(error) {
     setMessage("offerFormMessage",error.message||"Could not send this offer.",true);
   } finally {
@@ -367,12 +421,16 @@ async function submitOffer(event) {
   }
 }
 async function respondOffer(offerId, accept) {
+  const user=state.user,generation=state.authGeneration;
+  if(!user)return;
   try {
     const {error}=await supabase.rpc("respond_marketplace_offer",{p_offer_id:offerId,p_accept:accept});
     if(error) throw error;
     toast(accept?"Barter completed. Digital ownership transferred.":"Offer declined.");
-    await refreshAccountData();
-    await loadListings(true);
+    try{
+      if(state.user?.id===user.id&&generation===state.authGeneration)await refreshAccountData(user,generation);
+      await loadListings(true);
+    }catch(refreshError){toast("The barter action completed. Reload the page to sync your account panels.");console.warn("Post-barter refresh failed:",refreshError);}
   } catch(error) { toast(error.message||"Could not respond to this offer."); }
 }
 async function cancelOffer(offerId) {
@@ -506,8 +564,9 @@ async function saveListing(event) {
     $("listingFormDialog").close();
     toast(state.editingListing?"Listing updated.":"Your digital item is now listed.");
     state.editingListing=null;state.formAssetId=null;
-    await refreshAccountData();await loadListings(true);
     setTab("myListings");
+    try{await refreshAccountData(state.user,state.authGeneration);await loadListings(true);}
+    catch(refreshError){toast("Listing saved. Some account panels could not refresh; reload to sync.");console.warn("Post-listing refresh failed:",refreshError);}
   } catch(error) {
     setMessage("listingFormMessage",error.message||"Could not save this listing.",true);
   } finally {
@@ -526,12 +585,12 @@ async function removeAssetFile(fileId) {
     return;
   }
   try {
-    const {error:removeError}=await supabase.storage.from(FILE_BUCKET).remove([file.storage_path]);
-    if(removeError) throw removeError;
     const {error}=await supabase.from("marketplace_asset_files").delete().eq("id",fileId);
     if(error) throw error;
-    toast("File removed.");
-    await refreshAccountData();
+    const {error:removeError}=await supabase.storage.from(FILE_BUCKET).remove([file.storage_path]);
+    if(removeError) toast("File detached from the item, but storage cleanup failed. Contact the site maintainer.");
+    else toast("File removed.");
+    await refreshAccountData(state.user,state.authGeneration);
     if(state.formAssetId) openListingForm(state.editingListing,state.formAssetId);
   } catch(error) {
     setMessage("listingFormMessage",error.message||"Could not remove this file. Withdraw the listing before removing its last file.",true);
@@ -541,10 +600,12 @@ async function toggleListing(listingId,nextStatus) {
   const listing=state.myListings.find(x=>x.id===listingId);
   if(!listing) return;
   try {
-    const {error}=await supabase.from("marketplace_listings").update({status:nextStatus}).eq("id",listingId);
+    const {data,error}=await supabase.from("marketplace_listings").update({status:nextStatus}).eq("id",listingId).select("id,status").maybeSingle();
     if(error) throw error;
+    if(!data)throw new Error("The listing was not changed. It may have been sold, or the database access policy rejected the update.");
     toast(nextStatus==="withdrawn"?"Listing withdrawn.":"Listing is live again.");
-    await refreshAccountData();await loadListings(true);
+    try{await refreshAccountData(state.user,state.authGeneration);await loadListings(true);}
+    catch(refreshError){toast("Listing updated. Reload the page to sync the remaining panels.");console.warn("Post-listing status refresh failed:",refreshError);}
   } catch(error) { toast(error.message||"Could not update this listing."); }
 }
 async function downloadAssetFile(fileId) {
@@ -604,16 +665,31 @@ function debounce(fn,delay){let timer;return(...args)=>{clearTimeout(timer);time
 async function handleSession(session) {
   const user=session?.user||null;
   const changed=state.user?.id!==user?.id;
+  if(changed){
+    state.authGeneration++;
+    state.profile=null;state.myListings=[];state.assets=[];state.assetFiles=[];state.offers=[];
+    updateAccount();renderMyListings();renderAssets();renderOffers();
+  } else if(!user) {
+    setStatus("Browse only","");
+    return;
+  } else if(state.profile) {
+    setStatus("Connected","connected");
+    updateAccount();
+    return;
+  }
   state.user=user;
-  if(changed){state.profile=null;state.myListings=[];state.assets=[];state.assetFiles=[];state.offers=[];}
+  const generation=state.authGeneration;
   try {
-    if(user) await refreshAccountData();
+    if(user) await refreshAccountData(user,generation);
     else {state.profile=null;updateAccount();renderMyListings();renderAssets();renderOffers();}
+    if(generation!==state.authGeneration)return;
     setStatus(user?"Connected":"Browse only",user?"connected":"");
+    if(user)setMessage("browseMessage","");
   } catch(error) {
-    state.profile=null;updateAccount();
+    if(generation!==state.authGeneration)return;
+    if(user){state.profile=null;updateAccount();}
     setStatus(user?"Account issue":"Browse only",user?"error":"");
-    setMessage("browseMessage",error.message||"Could not load your account.",true);
+    setMessage("myItemsMessage",error.message||"Could not load your account.",true);
   }
 }
 async function init() {
@@ -621,10 +697,10 @@ async function init() {
   if(!supabase){setStatus("Backend unavailable","error");setMessage("browseMessage","Supabase is not configured. Check supabase-config.js.",true);return;}
   setStatus("Connecting");
   try {
+    supabase.auth.onAuthStateChange((_event,session)=>queueMicrotask(()=>handleSession(session)));
     const {data,error}=await supabase.auth.getSession();
     if(error) throw error;
     await handleSession(data.session);
-    supabase.auth.onAuthStateChange((_event,session)=>queueMicrotask(()=>handleSession(session)));
     await loadListings(true);
   } catch(error) {
     setStatus("Connection error","error");setMessage("browseMessage",error.message||"Could not connect.",true);
