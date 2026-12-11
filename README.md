@@ -56,3 +56,11 @@ For an existing installation, run supabase/migrations/20261211_reliability_fixes
 ## Digital purchases
 
 The empty digital storefront is available at `/purchases/`. After running `supabase/migrations/20261211_purchases_storefront.sql`, users can browse published listings, purchase with fictional SB through an atomic database function, and access fulfilled files or links in My library. No products are seeded. See [PURCHASES.md](PURCHASES.md) for the product data model, delivery workflow, storage buckets, and publishing instructions.
+
+## Peer-to-peer digital marketplace
+
+The marketplace lives at `/marketplace/`. Members can publish digital-file listings, purchase them with SB, transfer item ownership, withdraw or relist their own items, and make barter offers that exchange two owned digital assets with an optional SB addition. The database migration is `supabase/migrations/20261211_marketplace.sql`; see [MARKETPLACE.md](MARKETPLACE.md) for the workflow, data model and access rules.
+
+## SmooCoin Casino
+
+SmooCoin Casino lives at `/casino/` as a free-play arcade with Smoo 21, Five Dice: Flux and Pair Panic. It does not accept wagers, SB stakes or Smoobox stakes, and does not pay out currency or prizes. Game scores are only for the current browser session. See [CASINO.md](CASINO.md) for rules.
