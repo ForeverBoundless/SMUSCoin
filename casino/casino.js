@@ -433,7 +433,7 @@ function renderBaccarat(){
         '<div class="baccarat-vs">VS</div>'+
         '<section class="baccarat-seat banker-baccarat"><div class="baccarat-seat-head"><div><small>RED SIDE</small><h3>Banker</h3></div><b>'+b+'</b></div><div class="card-row">'+(g.banker.length?g.banker.map(c=>cardFace(c)).join(""):'<div class="empty-card-slot">Awaiting cards</div>')+'</div><div class="baccarat-seat-foot"><span>'+g.banker.length+' CARDS</span><b>'+bankerResult+'</b></div></section>'+
       '</div>'+
-      '<div class="baccarat-round-info"><span>'+ (g.natural?"NATURAL STOP":g.playerThird?"PLAYER DREW THIRD CARD":"PLAYER STOOD")+'</span><span>'+(g.bankerThird!==null?"BANKER DREW ON "+g.bankerThird:"BANKER STOOD")+'</span></div>'+
+      '<div class="baccarat-round-info"><span>'+ (g.natural?"NATURAL STOP":g.playerThird!==null?"PLAYER DREW THIRD CARD":"PLAYER STOOD")+'</span><span>'+(g.bankerThird!==null?"BANKER DREW ON "+g.bankerThird:"BANKER STOOD")+'</span></div>'+
     '</div>'+
     '<div class="game-control-deck"><div class="control-context"><small>ROUND CONTROLS</small><b>'+(ready?"Ready for a new coup":"Coup completed")+'</b></div><div class="game-actions"><button id="dealBaccaratButton" class="button button-trade" type="button">Deal new coup</button></div></div>'+
     '<div class="game-rule-strip"><b>PUNTO BANCO</b><span>Aces = 1, 2–9 = face value, 10/J/Q/K = 0. Totals use the final digit. Player draws on 0–5. Banker follows the standard third-card table.</span></div>';
