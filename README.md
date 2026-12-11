@@ -2,12 +2,12 @@
 
 Vivat SMUSCoinitas.
 
-SMUSCoin is an unofficial, non-tradable parody and paper-trading simulator. Users trade fictional SMUS against fictional SMUS Bucks (SB). It is not a cryptocurrency, does not connect to a blockchain, and has no real-money value. SMUSCoin (SMUS) is the simulated token; SMUSBucks (SB) are the existing account balance used for trading and marketplace purchases. The marketplace does not create a second currency or balance.
+SMUSCoin is an unofficial, non-tradable parody and paper-trading simulator. Users trade fictional SMUS against fictional SMUSBucks (SB). It is not a cryptocurrency, does not connect to a blockchain, and has no real-money value. SMUSCoin (SMUS) is the simulated token; SMUSBucks (SB) are the existing account balance used for trading and marketplace purchases. The marketplace does not create a second currency or balance.
 
 ## Features
 
 - Supabase email/password accounts with public trader handles.
-- Each new account receives 10,000 fictional SMUS Bucks once.
+- Each new account receives 10,000 fictional SMUSBucks once.
 - Shared virtual constant-product market pool with 0.5% in-game fee.
 - Buy and sell paper trades; the price moves with trade activity.
 - Price history chart with 1H/24H/7D/30D/all ranges, simulated market cap, 24-hour high/low/volume/trade count, portfolio performance estimates, per-account trade history, a server-ranked all-account leaderboard, and public trade tape.
