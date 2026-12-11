@@ -172,7 +172,12 @@ async function authSubmit(e) {
     }else{
       const {error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;
     }
-  }catch(err){authMsg(err.message||"Authentication failed.",true);}
+  }catch(err){
+    const rateLimited = err.code === "over_email_send_rate_limit" || /email rate limit exceeded/i.test(err.message || "");
+    authMsg(rateLimited
+      ? "Supabase's built-in email sender allows only 2 emails per hour across this project. Configure custom SMTP in Supabase, or temporarily turn off Confirm email while testing."
+      : (err.message || "Authentication failed."), true);
+  }
   finally{$("authSubmit").disabled=false;}
 }
 async function sessionChanged(session) {
