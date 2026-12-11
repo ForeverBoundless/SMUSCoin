@@ -2,7 +2,7 @@
 
 Vivat SMUSCoinitas.
 
-SMUSCoin is an unofficial, non-tradable parody and paper-trading simulator. Users trade fictional SMUS against fictional SMUS Bucks (SB). It is not a cryptocurrency, does not connect to a blockchain, and has no real-money value.
+SMUSCoin is an unofficial, non-tradable parody and paper-trading simulator. Users trade fictional SMUS against fictional SMUS Bucks (SB). It is not a cryptocurrency, does not connect to a blockchain, and has no real-money value. SMUSCoin (SMUS) is the simulated token; SMUSBucks (SB) are the existing account balance used for trading and marketplace purchases. The marketplace does not create a second currency or balance.
 
 ## Features
 
@@ -53,14 +53,10 @@ The top-left portrait links to the beauty page. It uses smooth RGB colour cyclin
 
 For an existing installation, run supabase/migrations/20261211_reliability_fixes.sql once in the Supabase SQL Editor. It repairs missing profiles for existing auth users, adds a safe authenticated profile-repair function, installs the all-account leaderboard RPC, and adds server-side 24-hour market aggregates. Existing profile balances are not changed.
 
-## Digital purchases
-
-The empty digital storefront is available at `/purchases/`. After running `supabase/migrations/20261211_purchases_storefront.sql`, users can browse published listings, purchase with fictional SB through an atomic database function, and access fulfilled files or links in My library. No products are seeded. See [PURCHASES.md](PURCHASES.md) for the product data model, delivery workflow, storage buckets, and publishing instructions.
-
 ## Peer-to-peer digital marketplace
 
 The marketplace lives at `/marketplace/`. Members can publish digital-file listings, purchase them with SB, transfer item ownership, withdraw or relist their own items, and make barter offers that exchange two owned digital assets with an optional SB addition. The database migration is `supabase/migrations/20261211_marketplace.sql`; see [MARKETPLACE.md](MARKETPLACE.md) for the workflow, data model and access rules.
 
-## SmooCoin Casino
+## SMUSCoin Casino
 
-SmooCoin Casino lives at `/casino/` as a free-play arcade with Smoo 21, Five Dice: Flux and Pair Panic. It does not accept wagers, SB stakes or Smoobox stakes, and does not pay out currency or prizes. Game scores are only for the current browser session. See [CASINO.md](CASINO.md) for rules.
+SMUSCoin Casino lives at `/casino/` as a free-play arcade with Smoo 21, Five Dice: Flux and Pair Panic. It does not accept wagers, SB stakes or SMUSBucks stakes, and does not pay out currency or prizes. Game scores are only for the current browser session. See [CASINO.md](CASINO.md) for rules.
