@@ -60,7 +60,7 @@ revoke all on function public.set_smus_product_updated_at() from public, anon, a
 
 create table if not exists public.purchases (
   id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references auth.users(id) on delete restrict,
+  user_id uuid not null references auth.users(id) on delete cascade,
   product_id uuid not null references public.products(id) on delete restrict,
   amount_sb numeric(18,2) not null check (amount_sb > 0),
   product_snapshot jsonb not null check (jsonb_typeof(product_snapshot) = 'object'),
