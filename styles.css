@@ -17,7 +17,7 @@
 .chart-ranges{display:flex;gap:5px;margin:14px 0 0 38px}
 .chart-ranges button{background:#0e100d;border:1px solid var(--line);border-radius:4px;color:var(--muted);font:9px var(--mono);padding:6px 9px}
 .chart-ranges button:hover,.chart-ranges button.active{background:#dff36a18;border-color:#dff36a66;color:var(--lime)}
-.stats-stack{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(92px,1fr))}
+.stats-stack{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(92px,1fr))}
 .slippage-label{margin:13px 0 6px}
 .slippage-select{background:#0e100d;border:1px solid var(--line);border-radius:4px;color:var(--ink);font:10px var(--mono);padding:9px;width:100%}
 .slippage-select:focus{border-color:var(--lime);outline:0}
@@ -30,7 +30,7 @@
 .performance-grid b.positive{color:#91dc7d}
 .performance-grid b.negative{color:var(--red)}
 .history-panel{margin-top:13px}
-@media(max-width:850px){.stats-stack{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(90px,1fr))}}
+@media(max-width:850px){.stats-stack{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(90px,1fr))}}
 @media(max-width:560px){.stats-stack{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(90px,1fr))}.chart-ranges{margin-left:0}.performance-grid{gap:6px}.performance-grid>div{padding:8px 6px}.performance-grid span{font-size:7px}.performance-grid b{font-size:9px}}
 
 /* Header portrait links independently from the home wordmark. */
