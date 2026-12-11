@@ -2,17 +2,32 @@
 
 Vivat SMUSCoinitas.
 
-An unofficial, non-tradable parody website for SMUSCoin ($SMUS). This project does not create or represent a cryptocurrency. There is no blockchain, token contract, wallet connection, trading, fundraising, or monetary value.
+SMUSCoin is an unofficial, non-tradable parody and paper-trading simulator. Users trade fictional SMUS against fictional SMUS Bucks (SB). It is not a cryptocurrency, does not connect to a blockchain, and has no real-money value.
 
-## GitHub Pages
+## Features
 
-1. Open Settings → Pages.
-2. Under Build and deployment, choose Deploy from a branch.
-3. Select main and /(root), then save.
-4. GitHub Pages will publish the site at the repository's Pages URL when deployment finishes.
+- Supabase email/password accounts with public trader handles.
+- Each new account receives 10,000 fictional SMUS Bucks once.
+- Shared virtual constant-product market pool with 0.5% in-game fee.
+- Buy and sell paper trades; the price moves with trade activity.
+- Price history chart, simulated market cap and volume, portfolio, leaderboard, and public trade tape.
+- Atomic database-side trades; browser clients cannot directly change balances, pool reserves, or trade history.
 
-The page uses the uploaded image file named Screenshot 2025-11-21 150835.png as its artwork. Keep that file in the repository root.
+## Supabase setup
 
-## Disclaimer
+A separate Supabase project is required. Create a new project for SMUSCoin in the Supabase dashboard.
 
-SMUSCoin is an unofficial parody and is not affiliated with, endorsed by, or sponsored by St. Michaels University School. All figures and statements on the site are fictional jokes and must not be represented as market data or an actual token.
+1. Open SQL Editor and create a new query.
+2. Paste and run the complete file at supabase/schema.sql.
+3. Open Project Settings, API, and copy the Project URL and public anon/publishable key.
+4. Put those two values in supabase-config.js, replacing the placeholders. Only the public anon/publishable key belongs there. Never use the service_role key in browser code.
+5. In Authentication, URL Configuration, add the deployed GitHub Pages URL to the allowed redirect URLs, for example https://foreverboundless.github.io/SMUSCoin/** and the custom domain if configured.
+6. If email confirmation is enabled, users must confirm their email before signing in.
+
+## Game model
+
+The virtual pool starts with 100,000 SB and 1,000,000 SMUS, so the initial simulated spot price is 0.1 SB per SMUS. Each trade is processed by the place_smus_trade PostgreSQL function in one transaction. The function locks the market row, validates the signed-in user and balance, updates the pool and profile, and writes a trade and price-history tick.
+
+## Important
+
+All balances, supply, orders, prices, volume, and performance are fictional game data. No deposits, withdrawals, payment, real-world redemption, blockchain, or actual token exist. SMUSCoin is an unofficial parody and is not affiliated with or endorsed by St. Michaels University School.
