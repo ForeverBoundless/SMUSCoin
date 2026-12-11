@@ -18,7 +18,7 @@
   <div class="disclosure-bar"><span class="pulse-dot"></span> PAPER MARKET ONLY <i>·</i> NO REAL CRYPTO <i>·</i> NO REAL MONEY <i>·</i> FOR ENTERTAINMENT</div>
   <header class="topbar">
     <a class="brand" href="#" aria-label="SMUSCoin home"><img src="./Screenshot%202025-11-21%20150835.png" alt=""><span>SMUS<span class="brand-accent">COIN</span><small>IMAGINARY MARKETS</small></span></a>
-    <nav class="main-nav"><a class="active" href="#market">Market</a><a href="#portfolio">Portfolio</a><a href="#activity">Activity</a><a href="#leaderboard">Leaderboard</a></nav>
+    <nav class="main-nav"><a class="active" href="#market">Market</a><a href="#portfolio">Portfolio</a><a href="#activity">Activity</a><a href="#history">History</a><a href="#leaderboard">Leaderboard</a></nav>
     <div class="account-nav">
       <span id="connectionStatus" class="connection-status"><span></span> Connecting</span>
       <button id="signInButton" class="button button-quiet" type="button">Sign in</button>
@@ -34,14 +34,19 @@
         <div class="card-topline"><span class="eyebrow">SMUS / SMUS BUCKS</span><span class="fiction-pill">FICTIONAL ASSET</span></div>
         <div class="price-line"><div class="current-price" id="currentPrice">SB 0.1000</div><div class="price-change neutral" id="priceChange">— <small>24H</small></div></div>
         <div class="price-caption">Current simulated price <span>·</span> 1 SMUS = <b id="priceCaption">0.1000 SB</b></div>
+        <div class="chart-ranges" role="group" aria-label="Chart time range">
+          <button type="button" data-range="1h">1H</button><button type="button" data-range="24h" class="active">24H</button><button type="button" data-range="7d">7D</button><button type="button" data-range="30d">30D</button><button type="button" data-range="all">ALL</button>
+        </div>
         <div class="chart-wrap"><div class="chart-y-labels"><span id="chartHigh">0.100</span><span id="chartMid">0.100</span><span id="chartLow">0.100</span></div><canvas id="priceChart" aria-label="Simulated SMUS price history chart"></canvas><div id="chartEmpty" class="chart-empty hidden">No trades yet. The market is waiting for its first imaginary investor.</div></div>
         <div class="chart-footer"><span><i class="legend-dot"></i> SIMULATED PRICE</span><span id="chartRange">ALL AVAILABLE HISTORY</span></div>
       </article>
       <div class="stats-stack">
         <article class="stat-card panel"><span>MARKET CAP</span><b id="marketCap">SB 100,000</b><small>Fictional fully diluted value</small></article>
-        <article class="stat-card panel"><span>24H VOLUME</span><b id="volume24h">SB 0</b><small>Simulated trades only</small></article>
-        <article class="stat-card panel"><span>TOTAL SUPPLY</span><b id="totalSupply">1,000,000</b><small>SMUS · fixed in the game</small></article>
-        <article class="stat-card panel"><span>LIQUIDITY POOL</span><b id="poolLiquidity">SB 100,000</b><small>Virtual pool reserve</small></article>
+        <article class="stat-card panel"><span>24H VOLUME</span><b id="volume24h">SB 0</b><small>Simulated quote volume</small></article>
+        <article class="stat-card panel"><span>24H HIGH</span><b id="dayHigh">SB 0.1000</b><small>Highest simulated price</small></article>
+        <article class="stat-card panel"><span>24H LOW</span><b id="dayLow">SB 0.1000</b><small>Lowest simulated price</small></article>
+        <article class="stat-card panel"><span>24H TRADES</span><b id="tradeCount24h">0</b><small>Completed paper trades</small></article>
+        <article class="stat-card panel"><span>LIQUIDITY POOL</span><b id="poolLiquidity">SB 100,000</b><small>Virtual SB reserve</small></article>
       </div>
     </section>
 
@@ -58,19 +63,31 @@
           <label for="tradeAmount" id="amountLabel">You pay</label>
           <div class="amount-input-wrap"><input id="tradeAmount" type="number" min="0.01" step="0.01" placeholder="0.00" inputmode="decimal" required><span id="amountUnit">SB</span></div>
           <div class="balance-row"><span id="availableLabel">Available SMUS Bucks</span><b id="availableBalance">Sign in to trade</b></div>
-          <div class="quote-box"><div><span id="quoteReceiveLabel">You receive (estimated)</span><b id="quoteReceive">— SMUS</b></div><div><span>Trading fee</span><b>0.50%</b></div><div><span>Price impact</span><b id="priceImpact">—</b></div></div>
+          <div class="quote-box">
+            <div><span id="quoteReceiveLabel">Estimated received</span><b id="quoteReceive">— SMUS</b></div>
+            <div><span>Minimum received</span><b id="minimumReceive">—</b></div>
+            <div><span>Estimated trading fee</span><b id="quoteFee">—</b></div>
+            <div><span>Price impact</span><b id="priceImpact">—</b></div>
+          </div>
+          <label class="slippage-label" for="slippageSelect">SLIPPAGE TOLERANCE</label>
+          <select id="slippageSelect" class="slippage-select"><option value="0.005">0.5%</option><option value="0.01" selected>1.0%</option><option value="0.02">2.0%</option><option value="0.05">5.0%</option></select>
+          <p id="impactWarning" class="impact-warning hidden" role="status">High price impact. Consider reducing the order size.</p>
           <button id="tradeSubmit" class="button button-trade" type="submit" disabled>Sign in to start trading</button>
-          <p class="trade-footnote">All balances are fictional SMUS Bucks (SB). Each new account starts with 10,000 SB. No deposits or withdrawals.</p><div id="tradeMessage" class="inline-message" role="status"></div>
+          <p class="trade-footnote">All balances are fictional SMUS Bucks (SB). Each new account starts with 10,000 SB. Minimum received is checked atomically by the database before a trade is accepted. No deposits or withdrawals.</p><div id="tradeMessage" class="inline-message" role="status"></div>
         </form>
       </article>
     </section>
 
     <section id="portfolio" class="lower-grid">
-      <article class="panel portfolio-panel"><div class="section-heading"><div><div class="eyebrow">YOUR PAPER ACCOUNT</div><h2>Portfolio</h2></div><span class="fiction-pill">VIRTUAL BALANCES</span></div><div class="portfolio-total"><span>TOTAL PORTFOLIO VALUE</span><b id="portfolioValue">Sign in to view</b><small id="portfolioPnl">Your imaginary fortune awaits.</small></div><div class="portfolio-assets"><div class="asset-row"><div class="asset-name"><span class="asset-icon cash-icon">SB</span><span><b>SMUS Bucks</b><small>Paper cash balance</small></span></div><b id="cashBalance">—</b></div><div class="asset-row"><div class="asset-name"><img class="asset-logo" src="./Screenshot%202025-11-21%20150835.png" alt=""><span><b>SMUSCoin</b><small>SMUS · simulated token</small></span></div><b id="tokenBalance">—</b></div></div></article>
+      <article class="panel portfolio-panel"><div class="section-heading"><div><div class="eyebrow">YOUR PAPER ACCOUNT</div><h2>Portfolio</h2></div><span class="fiction-pill">VIRTUAL BALANCES</span></div><div class="portfolio-total"><span>TOTAL PORTFOLIO VALUE</span><b id="portfolioValue">Sign in to view</b><small id="portfolioPnl">Your imaginary fortune awaits.</small></div>
+        <div class="performance-grid"><div><span>REALIZED P&L</span><b id="realizedPnl">—</b></div><div><span>UNREALIZED P&L</span><b id="unrealizedPnl">—</b></div><div><span>AVERAGE ENTRY</span><b id="averageEntry">—</b></div></div>
+        <div class="portfolio-assets"><div class="asset-row"><div class="asset-name"><span class="asset-icon cash-icon">SB</span><span><b>SMUS Bucks</b><small>Paper cash balance</small></span></div><b id="cashBalance">—</b></div><div class="asset-row"><div class="asset-name"><img class="asset-logo" src="./Screenshot%202025-11-21%20150835.png" alt=""><span><b>SMUSCoin</b><small>SMUS · simulated token</small></span></div><b id="tokenBalance">—</b></div></div></article>
       <article id="leaderboard" class="panel leaderboard-panel"><div class="section-heading"><div><div class="eyebrow">THE VERY PRESTIGIOUS LIST</div><h2>Leaderboard</h2></div><span class="leader-icon">♛</span></div><div class="table-head"><span>RANK / TRADER</span><span>PORTFOLIO VALUE</span></div><div id="leaderboardRows" class="leaderboard-rows"><div class="empty-row">Sign in to see the leaderboard.</div></div><p class="small-disclaimer">Ranks use fictional portfolio values. No real wealth or performance is represented.</p></article>
     </section>
 
     <section id="activity" class="panel activity-panel"><div class="section-heading"><div><div class="eyebrow">THE TAPE</div><h2>Recent trades</h2></div><span class="market-mechanism">LATEST PAPER TRANSACTIONS</span></div><div class="table-scroll"><table><thead><tr><th>TRADER</th><th>SIDE</th><th>SMUS</th><th>PRICE</th><th>TIME</th></tr></thead><tbody id="recentTrades"><tr><td colspan="5" class="empty-row">No trades have happened yet.</td></tr></tbody></table></div></section>
+
+    <section id="history" class="panel activity-panel history-panel"><div class="section-heading"><div><div class="eyebrow">YOUR ACCOUNT</div><h2>Transaction history</h2></div><span class="fiction-pill">PAPER TRADES</span></div><div class="table-scroll"><table><thead><tr><th>TIME</th><th>SIDE</th><th>SMUS</th><th>QUOTE VALUE</th><th>EXECUTION PRICE</th></tr></thead><tbody id="accountHistory"><tr><td colspan="5" class="empty-row">Sign in to see your paper trade history.</td></tr></tbody></table></div><p class="small-disclaimer">History records simulated account activity only. It is not a financial statement.</p></section>
 
     <section class="warning-card"><div class="warning-symbol">!</div><div><b>THIS IS A GAME, NOT A CRYPTOCURRENCY.</b><p>SMUSCoin is a fictional paper-trading simulator. SMUS and SMUS Bucks exist only inside this website. There is no blockchain, token contract, exchange listing, real-money value, deposit, withdrawal, or conversion. The project is unofficial and is not affiliated with or endorsed by St. Michaels University School.</p></div></section>
   </main>
