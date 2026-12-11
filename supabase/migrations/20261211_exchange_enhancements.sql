@@ -81,3 +81,6 @@ $$;
 
 revoke all on function public.place_smus_trade(text,numeric,numeric) from public,anon;
 grant execute on function public.place_smus_trade(text,numeric,numeric) to authenticated;
+
+-- Refresh PostgREST so the browser RPC can discover the new function signature.
+notify pgrst, 'reload schema';
