@@ -209,7 +209,7 @@ async function loadMarket() {
     state.historyLoading=false;
     $("marketDataStatus").textContent="Market data unavailable: "+(marketResult.error.message||"database request failed");
     $("marketDataStatus").classList.add("error");
-    drawLeaders();
+    drawLeaders();drawHistory();updatePerformance();
     return;
   }
   const m=marketResult.data;
@@ -219,7 +219,8 @@ async function loadMarket() {
     state.leaderboardError=state.marketError;
     $("marketDataStatus").textContent="Market data is invalid. Check the market_state row.";
     $("marketDataStatus").classList.add("error");
-    drawLeaders();
+    state.historyError=userId?state.marketError:null;state.historyLoading=false;
+    drawLeaders();drawHistory();updatePerformance();
     return;
   }
   state.market={...m,price_sb:price};state.marketError=null;
