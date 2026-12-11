@@ -41,7 +41,7 @@
       <div>
         <div class="eyebrow">SMUSCOIN · THE AFTER-HOURS ARCADE</div>
         <h1>SMUSCoin <span>Casino</span></h1>
-        <p>Three quick games, one rotating challenge, and absolutely no stakes. Pick a table and play for your own session score.</p><div class="casino-hero-tags"><span>CARDS</span><span>DICE</span><span>MEMORY</span><span>FREE PLAY</span></div>
+        <p>Six complete table games with proper rules, turn controls and session records. Pick a table and play without stakes.</p><div class="casino-hero-tags"><span>CARDS</span><span>DICE</span><span>MEMORY</span><span>FREE PLAY</span></div>
       </div>
       <div class="arcade-status"><span class="live-dot"></span><span>OPEN TABLES</span><b>FREE PLAY</b></div>
     </section>
@@ -61,67 +61,115 @@
     </section>
 
     <section class="arcade-section">
-      <div class="arcade-section-title"><div><div class="eyebrow">CHOOSE A TABLE</div><h2>Games</h2></div><span class="arcade-count">3 FREE-PLAY GAMES</span></div>
+      <div class="arcade-section-title">
+        <div><div class="eyebrow">SIX TABLES · SIX RULE SETS</div><h2>Choose your game</h2></div>
+        <span class="arcade-count">6 COMPLETE GAMES</span>
+      </div>
       <div class="arcade-grid">
-        <article class="arcade-card">
-          <div class="arcade-card-art art-cards"><span>A</span><span>7</span><span>K</span></div>
+        <article class="arcade-card is-active" data-game-card="twentyone">
+          <div class="arcade-card-art art-cards"><span>A</span><span>7</span><span>K</span><b>01</b></div>
           <div class="arcade-card-content">
-            <div class="arcade-game-type">CARD GAME · STANDARD + SMOO RULE</div>
+            <div class="arcade-game-type">BLACKJACK VARIANT · 1 PLAYER</div>
             <h3>Smoo 21</h3>
-            <p>Get closer to 21 than the dealer without going over. Sevens can shift between one and seven.</p>
-            <details class="how-to-play">
-              <summary>How to play</summary>
-              <ol>
-                <li>Press Deal to receive two cards. The dealer also receives two cards, with one kept hidden until you stand.</li>
-                <li>Choose Hit to draw another card or Stand to end your turn.</li>
-                <li>Aces count as 1 or 11. Jacks, queens and kings count as 10.</li>
-                <li><b>Smoo rule:</b> every seven can count as either 1 or 7. The game chooses the highest total that does not exceed 21.</li>
-                <li>After you stand, the dealer draws until reaching 17. The higher total wins; going over 21 loses the round.</li>
-              </ol>
-              <p>Rounds change only your session record. There are no chips, bets or currency rewards.</p>
-            </details>
-            <button class="button button-trade" data-open-game="twentyone" type="button">Open game</button>
+            <p>Play a full hand against the dealer. Hit, stand or double down, with flexible aces and the house's seven rule.</p>
+            <div class="game-card-facts"><span>2–21</span><span>DEALER AI</span><span>3 ACTIONS</span></div>
+            <details class="how-to-play"><summary>Table rules</summary><ol>
+              <li>Both sides receive two cards. One dealer card stays hidden until you stand.</li>
+              <li>Aces count as 1 or 11. Face cards count as 10. Sevens can count as 1 or 7.</li>
+              <li>Hit to draw, stand to end your turn, or double down on your first two cards for exactly one draw.</li>
+              <li>The dealer hits below 17 and on soft 17. Closest to 21 wins without going over.</li>
+              <li>A two-card 21 is a natural. It beats an ordinary 21.</li>
+            </ol></details>
+            <button class="button button-trade" data-open-game="twentyone" type="button" aria-pressed="true">Take a seat <span>→</span></button>
           </div>
         </article>
 
-        <article class="arcade-card">
-          <div class="arcade-card-art art-dice"><span>⚄</span><span>⚅</span><span>⚂</span></div>
+        <article class="arcade-card" data-game-card="dice">
+          <div class="arcade-card-art art-dice"><span>⚄</span><span>⚅</span><span>⚂</span><b>02</b></div>
           <div class="arcade-card-content">
-            <div class="arcade-game-type">DICE GAME · YAHTZEE-STYLE</div>
+            <div class="arcade-game-type">FIVE-DICE SCORE GAME · 1 PLAYER</div>
             <h3>Five Dice: Flux</h3>
-            <p>Build the strongest five-die hand in three rolls. A changing Flux face adds a twist.</p>
-            <details class="how-to-play">
-              <summary>How to play</summary>
-              <ol>
-                <li>Start a round to roll five dice. You have up to three rolls in total.</li>
-                <li>Click any die to lock it. Locked dice stay where they are while the others reroll.</li>
-                <li>After the third roll, the hand is scored automatically.</li>
-                <li>Hands score by their strongest pattern: five of a kind, straight, four of a kind, full house, three of a kind or total sum.</li>
-                <li><b>Flux rule:</b> a face is chosen at the start of each round. Rolling three or more dice showing that face adds 15 bonus points.</li>
-              </ol>
-              <p>The points are only a game score; they are not SB and cannot be spent or transferred.</p>
-            </details>
-            <button class="button button-trade" data-open-game="dice" type="button">Open game</button>
+            <p>Build the strongest five-die pattern in three rolls. Lock dice, chase straights and use the changing Flux face.</p>
+            <div class="game-card-facts"><span>5 DICE</span><span>3 ROLLS</span><span>HAND SCORING</span></div>
+            <details class="how-to-play"><summary>Table rules</summary><ol>
+              <li>Each round starts with five dice. You have up to three rolls.</li>
+              <li>Select dice to hold them. Unheld dice are rerolled together.</li>
+              <li>You may score early or use all three rolls.</li>
+              <li>Five of a kind, straights, four of a kind, full houses, three of a kind, pairs and chance have different scores.</li>
+              <li>Three or more dice showing the Flux face add 15 points.</li>
+            </ol></details>
+            <button class="button button-trade" data-open-game="dice" type="button" aria-pressed="false">Take a seat <span>→</span></button>
           </div>
         </article>
 
-        <article class="arcade-card">
-          <div class="arcade-card-art art-memory"><span>✦</span><span>?</span><span>✦</span></div>
+        <article class="arcade-card" data-game-card="memory">
+          <div class="arcade-card-art art-memory"><span>✦</span><span>?</span><span>✦</span><b>03</b></div>
           <div class="arcade-card-content">
-            <div class="arcade-game-type">CARD PUZZLE · MEMORY</div>
+            <div class="arcade-game-type">MEMORY PUZZLE · 1 PLAYER</div>
             <h3>Pair Panic</h3>
-            <p>Flip cards two at a time, remember their positions and clear the board in as few moves as possible.</p>
-            <details class="how-to-play">
-              <summary>How to play</summary>
-              <ol>
-                <li>Press New board to shuffle 16 face-down cards. There are eight matching pairs.</li>
-                <li>Choose two cards to reveal them. If the symbols match, they stay face up.</li>
-                <li>If they do not match, they turn face down again after a brief pause.</li>
-                <li>Continue until all eight pairs are found. Your result is the number of moves needed.</li>
-                <li>Try to beat your own previous move count. There is no time limit or stake.</li>
-              </ol>
-            </details>
-            <button class="button button-trade" data-open-game="memory" type="button">Open game</button>
+            <p>A proper matching table with three board sizes, a live clock, move tracking and a personal best.</p>
+            <div class="game-card-facts"><span>3 SIZES</span><span>LIVE TIMER</span><span>PERSONAL BEST</span></div>
+            <details class="how-to-play"><summary>Table rules</summary><ol>
+              <li>Choose Easy, Standard or Expert, then start a shuffled board.</li>
+              <li>Flip two cards. A matching pair stays face up; a mismatch turns back over.</li>
+              <li>Every two-card attempt counts as one move.</li>
+              <li>Clear the full board in the fewest moves and shortest time possible.</li>
+            </ol></details>
+            <button class="button button-trade" data-open-game="memory" type="button" aria-pressed="false">Take a seat <span>→</span></button>
+          </div>
+        </article>
+
+        <article class="arcade-card" data-game-card="baccarat">
+          <div class="arcade-card-art art-baccarat"><span>♠</span><i>VS</i><span>♥</span><b>04</b></div>
+          <div class="arcade-card-content">
+            <div class="arcade-game-type">PUNTO BANCO · AUTOMATED DEAL</div>
+            <h3>Baccarat</h3>
+            <p>Follow a complete Punto Banco round. The player and banker third-card rules are handled automatically.</p>
+            <div class="game-card-facts"><span>2 HANDS</span><span>THIRD-CARD RULES</span><span>0–9 TOTALS</span></div>
+            <details class="how-to-play"><summary>Table rules</summary><ol>
+              <li>Two cards are dealt to Player and Banker. Aces count as 1; tens and face cards count as 0.</li>
+              <li>Only the final digit of each hand total counts.</li>
+              <li>A natural 8 or 9 ends the draw.</li>
+              <li>Otherwise, Player draws on 0–5 and stands on 6–7. Banker follows the standard third-card table.</li>
+              <li>The higher final total wins. A tie is recorded separately.</li>
+            </ol></details>
+            <button class="button button-trade" data-open-game="baccarat" type="button" aria-pressed="false">Take a seat <span>→</span></button>
+          </div>
+        </article>
+
+        <article class="arcade-card" data-game-card="poker">
+          <div class="arcade-card-art art-poker"><span>Q</span><span>♣</span><span>A</span><b>05</b></div>
+          <div class="arcade-card-content">
+            <div class="arcade-game-type">FIVE-CARD DRAW · DEALER SHOWDOWN</div>
+            <h3>Five-Card Draw</h3>
+            <p>Choose which cards to hold, draw replacements and compare your best five-card hand with the dealer.</p>
+            <div class="game-card-facts"><span>52-CARD DECK</span><span>ONE DRAW</span><span>HAND RANKING</span></div>
+            <details class="how-to-play"><summary>Table rules</summary><ol>
+              <li>Both sides are dealt five cards from one shuffled deck.</li>
+              <li>Select any cards you want to hold. The rest are replaced once.</li>
+              <li>The dealer uses a simple hand-strength strategy and draws from the same deck.</li>
+              <li>Hands rank from high card to pair, two pair, three of a kind, straight, flush, full house, four of a kind and straight flush.</li>
+              <li>Kickers break ties. The stronger hand wins the round.</li>
+            </ol></details>
+            <button class="button button-trade" data-open-game="poker" type="button" aria-pressed="false">Take a seat <span>→</span></button>
+          </div>
+        </article>
+
+        <article class="arcade-card" data-game-card="craps">
+          <div class="arcade-card-art art-craps"><span>⚂</span><span>⚄</span><b>06</b></div>
+          <div class="arcade-card-content">
+            <div class="arcade-game-type">CLASSIC DICE · PASS-LINE RULES</div>
+            <h3>Craps</h3>
+            <p>Run a complete shooter round with come-out rolls, point establishment, point hits and seven-outs.</p>
+            <div class="game-card-facts"><span>2 DICE</span><span>POINT PHASE</span><span>ROLL HISTORY</span></div>
+            <details class="how-to-play"><summary>Table rules</summary><ol>
+              <li>Roll two dice for the come-out. A 7 or 11 wins; 2, 3 or 12 ends the round as a loss.</li>
+              <li>Any other total becomes the point: 4, 5, 6, 8, 9 or 10.</li>
+              <li>Keep rolling. Hit the point before a 7 to win the round.</li>
+              <li>A 7 before the point is a seven-out and ends the round as a loss.</li>
+              <li>All outcomes are recorded as a practice score only. No pass-line stake is placed.</li>
+            </ol></details>
+            <button class="button button-trade" data-open-game="craps" type="button" aria-pressed="false">Take a seat <span>→</span></button>
           </div>
         </article>
       </div>
@@ -129,10 +177,19 @@
 
     <section id="gameRoom" class="game-room panel">
       <div class="game-room-heading">
-        <div><div class="eyebrow">NOW PLAYING</div><h2 id="activeGameTitle">Smoo 21</h2><p id="activeGameSubtitle">A no-stakes card challenge.</p></div>
-        <div class="game-session-score"><span>SESSION SCORE</span><b id="sessionScore">0 W · 0 L · 0 T</b></div>
+        <div class="game-room-title">
+          <div class="eyebrow"><span class="table-live-dot"></span> TABLE IN SESSION <span id="activeGameCode">TABLE 01</span></div>
+          <h2 id="activeGameTitle">Smoo 21</h2>
+          <p id="activeGameSubtitle">A complete blackjack-style game with no stakes.</p>
+        </div>
+        <div class="game-session-score">
+          <div><span>THIS TABLE'S RECORD</span><b id="sessionScore">0 W · 0 L · 0 T</b></div>
+          <button id="resetSessionButton" class="reset-session-button" type="button">Reset session stats</button>
+        </div>
       </div>
+      <div class="game-status" id="gameStatus" role="status" aria-live="polite">Choose a table to begin.</div>
       <div id="gameMount" class="game-mount"></div>
+      <div class="game-room-footer"><span>SESSION-ONLY SCOREKEEPING</span><span>NO CHIPS · NO WAGERS · NO SMUSCOIN / SMUSBUCKS</span></div>
     </section>
   </main>
 
