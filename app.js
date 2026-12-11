@@ -183,8 +183,9 @@ async function loadAllUserTrades(userId) {
     .order("created_at",{ascending:true})
     .order("id",{ascending:true})).then(rows=>rows.reverse());
 }
-async function loadLeaderboard(price) {
+async function loadLeaderboard(price,generation=marketLoadGeneration) {
   const ranked=await optionalRead(sb.rpc("get_smus_leaderboard",{p_limit:10}),"Ranked leaderboard");
+  if(generation!==marketLoadGeneration)return;
   if(!ranked.error&&Array.isArray(ranked.data)){
     state.leaders=ranked.data.map(p=>({
       id:p.id,handle:p.handle,value:Number(p.portfolio_value),rank:Number(p.rank)
@@ -195,6 +196,7 @@ async function loadLeaderboard(price) {
   // Compatibility path while the leaderboard function has not been installed.
   try{
     const profiles=await loadAllProfiles();
+    if(generation!==marketLoadGeneration)return;
     state.leaders=profiles
       .map(p=>({...p,value:Number(p.cash_balance)+Number(p.smus_balance)*price}))
       .sort((a,b)=>b.value-a.value||String(a.created_at).localeCompare(String(b.created_at))||a.handle.localeCompare(b.handle))
@@ -256,7 +258,7 @@ async function loadMarket() {
   state.historyLoading=false;
   if(!userId)state.historyError=null;
 
-  await loadLeaderboard(price);
+  await loadLeaderboard(price,generation);
   if(generation!==marketLoadGeneration||state.user?.id!==userId)return;
 
   let volume=0,tradeCount=0,high=price,low=price;
