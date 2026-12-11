@@ -84,6 +84,17 @@
         </label>
       </div>
       <div id="browseMessage" class="market-message" role="status"></div>
+      <div id="marketSchemaSetup" class="market-schema-setup hidden" role="alert">
+        <div class="schema-setup-icon">!</div>
+        <div class="schema-setup-copy">
+          <b>Marketplace database setup is incomplete.</b>
+          <p>The live Supabase project does not currently expose <code>public.marketplace_listings</code>. Run the Marketplace migration after the base schema and account-reliability migration, then refresh this page.</p>
+          <div class="schema-setup-links">
+            <a href="https://raw.githubusercontent.com/ForeverBoundless/SMUSCoin/main/supabase/migrations/20261211_marketplace.sql" target="_blank" rel="noopener">Open Marketplace migration SQL ↗</a>
+            <a href="https://supabase.com/dashboard/project/yxiwxrxjbuudugcnhxie/sql/new" target="_blank" rel="noopener">Open Supabase SQL Editor ↗</a>
+          </div>
+        </div>
+      </div>
       <div id="listingGrid" class="marketplace-grid"></div>
       <div id="browseEmpty" class="market-empty hidden"><div class="empty-glyph">MKT</div><h2>No digital listings yet.</h2><p>When members publish digital files, they will appear here.</p></div>
       <div class="market-load-more"><button id="loadMoreListings" class="button button-quiet hidden" type="button">Load more</button></div>
