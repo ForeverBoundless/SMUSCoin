@@ -83,14 +83,14 @@ function esc(s) { return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;
 async function loadMarket() {
   const results=await Promise.all([
     sb.from("market_state").select("pool_sb,pool_smus,total_supply,updated_at").eq("id",1).single(),
-    sb.from("market_ticks").select("price_sb,created_at").order("created_at",{ascending:true}).limit(500),
+    sb.from("market_ticks").select("price_sb,created_at").order("created_at",{ascending:false}).limit(500),
     sb.from("trades").select("id,trader_handle,side,smus_amount,sb_amount,price_sb,created_at").order("created_at",{ascending:false}).limit(12),
     sb.from("profiles").select("id,handle,cash_balance,smus_balance").limit(100),
     sb.from("trades").select("sb_amount,created_at").gte("created_at",new Date(Date.now()-86400000).toISOString())
   ]);
   for(const r of results)if(r.error)throw r.error;
   const m=results[0].data, price=Number(m.pool_sb)/Number(m.pool_smus);
-  state.market={...m,price_sb:price}; state.ticks=results[1].data||[];
+  state.market={...m,price_sb:price}; state.ticks=(results[1].data||[]).reverse();
   state.trades=results[2].data||[];
   state.leaders=(results[3].data||[]).map(p=>({...p,value:Number(p.cash_balance)+Number(p.smus_balance)*price})).sort((a,b)=>b.value-a.value).slice(0,10);
   const volume=(results[4].data||[]).reduce((s,t)=>s+Number(t.sb_amount||0),0);
