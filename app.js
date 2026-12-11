@@ -471,6 +471,7 @@ async function sessionChanged(session) {
 async function init() {
   $("createMode").addEventListener("click",()=>setAuthMode("create"));
   $("loginMode").addEventListener("click",()=>setAuthMode("login"));
+  if(new URLSearchParams(window.location.search).get("auth")==="login") setAuthMode("login");
   $("authForm").addEventListener("submit",authSubmit);
   $("tradeForm").addEventListener("submit",trade);
   $("buyTab").addEventListener("click",()=>setSide("buy"));
