@@ -4,7 +4,7 @@ The storefront lives at `/purchases/`. The page is intentionally empty until cat
 
 ## Architecture
 
-- `products`: public catalogue metadata. Includes slug, name, short and full descriptions, category, tags, image URL/alt text/gallery, price in SB, featured flag, editorial popularity score, unique buyer count, ordering, repeat-purchase setting, status, and timestamps.
+- `products`: public catalogue metadata. Includes slug, name, short and full descriptions, category, tags, image URL/alt text/gallery, price in SB, featured flag, editorial popularity score, unique buyer count, ordering, repeat-purchase setting, status, and timestamps. The gallery is a JSON array of image URLs or objects such as `{ "url": "/assets/products/alt.webp", "alt": "Alternate product view" }`.
 - `purchases`: private per-account purchase records. The purchase function stores a snapshot of the listing and its price, so the account's receipt remains meaningful if the catalogue listing later changes.
 - `product_deliverables`: private fulfilment manifest. A product can have multiple file, external-link, or instruction entries.
 - `smuscoin-product-images`: public image bucket for listing thumbnails and galleries.
