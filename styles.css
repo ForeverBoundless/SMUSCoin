@@ -61,7 +61,8 @@
 
 
 /* Shared navigation treatment across every SMUSCoin section */
-.topbar{position:relative;z-index:20;background:rgba(16,18,15,.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(16,18,15,.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+@media(max-width:1100px){.topbar{flex-wrap:wrap;row-gap:13px}.topbar .main-nav{order:3;width:100%;padding:3px 0 1px}.beauty-topbar .main-nav{order:3;width:100%}.beauty-topbar~.stage{padding-top:155px}}
 .main-nav{align-items:center;gap:clamp(11px,1.55vw,23px)}
 .main-nav a{font-size:11px;white-space:nowrap;transition:color .18s ease}
 .main-nav a:focus-visible{border-radius:3px;outline:2px solid var(--lime);outline-offset:5px}
