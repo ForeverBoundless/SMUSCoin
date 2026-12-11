@@ -145,7 +145,7 @@ function selectedSort() {
 }
 
 function sanitizeSearch(value) {
-  return String(value || "").replace(/[^\\w\\s-]/g, " ").replace(/\\s+/g, " ").trim().slice(0, 80);
+  return String(value || "").replace(/[^A-Za-z0-9_-]/g, " ").replace(/ +/g, " ").trim().slice(0, 80);
 }
 
 async function loadProducts(reset = false) {
