@@ -145,7 +145,7 @@ function selectedSort() {
 }
 
 function sanitizeSearch(value) {
-  return String(value || "").replace(/[(),.%*\\]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
+  return String(value || "").replace(/[^\\w\\s-]/g, " ").replace(/\\s+/g, " ").trim().slice(0, 80);
 }
 
 async function loadProducts(reset = false) {
@@ -210,7 +210,7 @@ function productImageMarkup(product, dialog = false) {
 
 function renderProductCard(product) {
   const featured = Boolean(product.is_featured);
-  const popular = Number(product.popularity_score || 0) > 0;
+  const popular = Number(product.popularity_score || 0) >= 100;
   const buyers = Number(product.buyer_count || 0);
   const alreadyOwned = state.purchases.some(p => p.product_id === product.id && p.status === "completed");
   return `
@@ -323,7 +323,14 @@ async function confirmPurchase() {
       setMessage("checkoutMessage", "This browser cannot create a safe purchase request. Update your browser and try again.", true);
       return;
     }
-    state.requestKeys.set(product.id, crypto.randomUUID());
+    const storageKey = "smuscoin.purchase-request." + product.id;
+    let requestKey = "";
+    try { requestKey = sessionStorage.getItem(storageKey) || ""; } catch {}
+    if (!requestKey) {
+      requestKey = crypto.randomUUID();
+      try { sessionStorage.setItem(storageKey, requestKey); } catch {}
+    }
+    state.requestKeys.set(product.id, requestKey);
   }
 
   state.loadingPurchase = true;
@@ -338,6 +345,7 @@ async function confirmPurchase() {
     });
     if (error) throw error;
     state.requestKeys.delete(product.id);
+    try { sessionStorage.removeItem("smuscoin.purchase-request." + product.id); } catch {}
     await loadProfile();
     await loadProducts(true);
     await loadLibrary();
@@ -525,6 +533,7 @@ async function handleSession(session) {
   }
   if (state.currentView === "library") await loadLibrary();
   else renderLibrary();
+  renderProducts();
 }
 
 async function init() {
