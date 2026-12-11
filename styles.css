@@ -85,3 +85,18 @@
 .beauty-topbar .button-quiet:hover{border-color:var(--cyan);color:var(--cyan)}
 @media(max-width:850px){.beauty-topbar{padding:12px 18px}}
 @media(max-width:560px){.beauty-topbar{padding:10px 14px}.beauty-topbar .account-nav{margin-left:auto}}
+
+@media(max-width:850px){
+ .beauty-topbar .main-nav{order:3;width:100%}
+ .beauty-topbar .account-nav{margin-left:auto}
+ .beauty-topbar .main-nav{padding:3px 0 1px}
+ .beauty-topbar~.stage{padding-top:155px}
+}
+@media(max-width:560px){
+ .beauty-topbar{gap:10px}
+ .beauty-topbar .brand{gap:7px}
+ .beauty-topbar .brand img{width:31px;height:31px}
+ .beauty-topbar .brand-name{font-size:13px}
+ .beauty-topbar .account-nav .button{font-size:7px;padding:7px 8px}
+ .beauty-topbar~.stage{padding-top:150px}
+}
