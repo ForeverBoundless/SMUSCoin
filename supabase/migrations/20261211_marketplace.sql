@@ -67,6 +67,8 @@ create table if not exists public.marketplace_offers (
   offered_asset_id uuid not null references public.marketplace_assets(id) on delete restrict,
   listing_title text not null,
   offered_asset_title text not null,
+  proposer_handle text not null,
+  recipient_handle text not null,
   cash_offer_sb numeric(18,2) not null default 0 check (cash_offer_sb >= 0),
   message text not null default '' check (length(message) <= 1000),
   status text not null default 'pending'
@@ -521,11 +523,12 @@ begin
 
   insert into public.marketplace_offers(
     listing_id,proposer_id,recipient_id,offered_asset_id,
-    listing_title,offered_asset_title,cash_offer_sb,message
+    listing_title,offered_asset_title,proposer_handle,recipient_handle,cash_offer_sb,message
   )
   values(
     v_listing.id,v_user,v_listing.seller_id,v_offer_asset.id,
-    v_listing.title,v_offer_asset.display_name,coalesce(p_cash_offer_sb,0),coalesce(p_message,'')
+    v_listing.title,v_offer_asset.display_name,v_profile.handle,v_listing.seller_handle,
+    coalesce(p_cash_offer_sb,0),coalesce(p_message,'')
   )
   returning * into v_offer;
 
