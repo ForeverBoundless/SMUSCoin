@@ -405,8 +405,12 @@ function openListingForm(listing=null,assetId=null) {
   }
   if(state.formAssetId) {
     const files=state.assetFiles.filter(f=>f.asset_id===state.formAssetId);
+    const openListing=state.myListings.find(listing=>listing.asset_id===state.formAssetId&&["active","offer_only"].includes(listing.status));
     $("existingFiles").innerHTML=files.length
-      ? '<b>Attached files</b>'+files.map(f=>'<div class="existing-file-row"><span>'+escapeHtml(f.file_name)+' · '+(f.size_bytes/1024/1024).toFixed(2)+' MB</span><button type="button" data-remove-file="'+escapeHtml(f.id)+'">Remove</button></div>').join("")
+      ? '<b>Attached files</b>'+files.map(f=>{
+          const blockLast=openListing&&files.length===1;
+          return '<div class="existing-file-row"><span>'+escapeHtml(f.file_name)+' · '+(f.size_bytes/1024/1024).toFixed(2)+' MB</span><button type="button" data-remove-file="'+escapeHtml(f.id)+'" '+(blockLast?'disabled title="Withdraw the listing before removing its last file."':'')+'>Remove</button></div>';
+        }).join("")
       : '<small>No files attached yet. Upload at least one before publishing.</small>';
   } else {
     $("existingFiles").innerHTML="<small>Upload one or more files to create this digital item.</small>";
@@ -514,6 +518,12 @@ async function saveListing(event) {
 async function removeAssetFile(fileId) {
   const file=state.assetFiles.find(x=>x.id===fileId);
   if(!file) return;
+  const stillListed=state.myListings.some(listing=>listing.asset_id===file.asset_id&&["active","offer_only"].includes(listing.status));
+  const attached=state.assetFiles.filter(item=>item.asset_id===file.asset_id);
+  if(stillListed&&attached.length===1) {
+    setMessage("listingFormMessage","Withdraw this listing before removing its last digital file.",true);
+    return;
+  }
   try {
     const {error:removeError}=await supabase.storage.from(FILE_BUCKET).remove([file.storage_path]);
     if(removeError) throw removeError;
