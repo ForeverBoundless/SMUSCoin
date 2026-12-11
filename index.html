@@ -3,163 +3,92 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#11120f">
-  <meta name="description" content="SMUSCoin: the least necessary coin on the internet. An unofficial, non-tradable parody project.">
-  <title>SMUSCoin ($SMUS) — Financially Unnecessary</title>
-  <link rel="icon" type="image/png" href="./Screenshot%202025-11-21%20150835.png">
-  <style>
-    :root {
-      color-scheme: dark; --bg:#11120f; --panel:#1b1d18; --panel2:#23251e;
-      --ink:#f3f1e7; --muted:#a4a697; --acid:#e5f36a; --orange:#ff9c55;
-      --line:rgba(243,241,231,.15); --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
-      --sans:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-    }
-    *{box-sizing:border-box} html{scroll-behavior:smooth}
-    body{margin:0;background:radial-gradient(ellipse at 82% 12%,rgba(229,243,106,.09),transparent 30rem),radial-gradient(ellipse at 8% 54%,rgba(255,156,85,.06),transparent 34rem),var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.5}
-    a{color:inherit}button{font:inherit}.shell{width:min(1160px,calc(100% - 44px));margin-inline:auto}
-    .topline{border-bottom:1px solid var(--line);color:var(--acid);font:700 10px/1.4 var(--mono);letter-spacing:.16em;padding:10px 0;text-align:center;text-transform:uppercase}
-    header{align-items:center;display:flex;justify-content:space-between;min-height:82px;gap:24px}
-    .brand{align-items:center;display:flex;gap:12px;text-decoration:none}
-    .brand-mark{align-items:center;background:var(--acid);border:2px solid var(--ink);border-radius:13px;color:#15160f;display:grid;font:900 18px/1 var(--mono);height:42px;justify-items:center;transform:rotate(-5deg);width:42px}
-    .brand-name{font-size:15px;font-weight:900;letter-spacing:-.04em}.brand-name span{color:var(--acid)}
-    nav{align-items:center;display:flex;gap:25px}nav a{color:var(--muted);font:700 11px var(--mono);text-decoration:none;text-transform:uppercase;transition:color .2s}nav a:hover{color:var(--acid)}
-    .nav-chip{border:1px solid var(--acid);border-radius:4px;color:var(--acid);padding:9px 12px}
-    .hero{align-items:center;display:grid;gap:46px;grid-template-columns:1.06fr .94fr;min-height:570px;padding:62px 0 70px}
-    .eyebrow{align-items:center;color:var(--acid);display:flex;font:700 11px var(--mono);gap:10px;letter-spacing:.13em;text-transform:uppercase}.eyebrow:before{background:var(--acid);content:"";height:1px;width:26px}
-    h1{font-size:clamp(58px,8.2vw,106px);letter-spacing:-.085em;line-height:.88;margin:22px 0 24px;max-width:650px}
-    h1 .ticker{color:var(--acid);display:block}.hero-copy{color:#c4c5b8;font-size:17px;line-height:1.65;margin:0;max-width:490px}.hero-copy strong{color:var(--ink)}
-    .actions{align-items:center;display:flex;flex-wrap:wrap;gap:12px;margin-top:29px}
-    .button{align-items:center;border:1px solid transparent;border-radius:5px;cursor:pointer;display:inline-flex;font:800 12px var(--mono);gap:10px;justify-content:center;letter-spacing:.02em;min-height:47px;padding:0 17px;text-decoration:none;text-transform:uppercase;transition:transform .18s,background .18s,border-color .18s}
-    .button:hover{transform:translateY(-2px)}.button-primary{background:var(--acid);color:#17180f}.button-primary:hover{background:#f0fb8a}.button-secondary{background:transparent;border-color:var(--line);color:var(--ink)}.button-secondary:hover{border-color:var(--acid)}
-    .fine-note{color:var(--muted);font:10px/1.6 var(--mono);margin-top:15px}
-    .art-stage{align-items:center;display:flex;justify-content:center;min-height:420px;position:relative}
-    .orbit{animation:orbit 32s linear infinite;border:1px dashed rgba(229,243,106,.4);border-radius:50%;height:min(390px,78vw);max-height:390px;max-width:390px;position:absolute;width:min(390px,78vw)}
-    .orbit:before,.orbit:after{background:var(--orange);border:3px solid var(--bg);border-radius:50%;content:"";height:12px;position:absolute;width:12px}.orbit:before{left:42px;top:49px}.orbit:after{bottom:37px;right:18px;background:var(--acid)}
-    .coin-frame{align-items:center;background:linear-gradient(145deg,#303326,#171912 70%);border:1px solid rgba(229,243,106,.55);border-radius:34px;box-shadow:0 28px 90px rgba(0,0,0,.48),0 0 70px rgba(229,243,106,.09),inset 0 1px rgba(255,255,255,.11);display:flex;height:300px;justify-content:center;overflow:hidden;padding:21px;position:relative;transform:rotate(4deg);width:300px;z-index:1}
-    .coin-frame:before{border:1px solid rgba(229,243,106,.2);border-radius:25px;content:"";inset:9px;pointer-events:none;position:absolute}
-    .coin-frame img{border-radius:22px;height:100%;object-fit:contain;position:relative;width:100%;z-index:1}
-    .stamp{background:var(--orange);border:3px solid var(--bg);border-radius:50%;color:#17130e;display:grid;font:900 10px/1.1 var(--mono);height:76px;letter-spacing:-.04em;place-content:center;position:absolute;right:5%;text-align:center;text-transform:uppercase;top:8%;transform:rotate(13deg);width:76px;z-index:2}
-    .float-tag{background:var(--panel2);border:1px solid var(--line);border-radius:5px;color:var(--ink);font:700 10px var(--mono);padding:10px 12px;position:absolute;z-index:3}
-    .tag-left{bottom:12%;left:0;transform:rotate(-5deg)}.tag-right{bottom:17%;right:-3%;transform:rotate(4deg)}
-    .ticker-tape{background:var(--acid);color:#16170f;overflow:hidden;padding:12px 0;transform:rotate(-1deg) scale(1.02)}
-    .tape-track{animation:slide 28s linear infinite;display:flex;gap:34px;white-space:nowrap;width:max-content}
-    .tape-track span{font:900 11px var(--mono);letter-spacing:.08em;text-transform:uppercase}.tape-track b{color:#e27638;font-size:15px}
-    section{padding:94px 0}.section-head{align-items:end;display:flex;gap:30px;justify-content:space-between;margin-bottom:32px}
-    .section-kicker{color:var(--acid);font:700 10px var(--mono);letter-spacing:.15em;text-transform:uppercase}
-    h2{font-size:clamp(34px,5vw,56px);letter-spacing:-.07em;line-height:.98;margin:12px 0 0}
-    .section-desc{color:var(--muted);font-size:13px;max-width:310px}
-    .stats{display:grid;gap:12px;grid-template-columns:repeat(4,1fr)}
-    .stat{background:linear-gradient(145deg,rgba(255,255,255,.035),rgba(255,255,255,.012));border:1px solid var(--line);border-radius:9px;min-height:144px;padding:21px}
-    .stat-label{color:var(--muted);font:700 10px var(--mono);letter-spacing:.09em;text-transform:uppercase}
-    .stat-value{color:var(--acid);font-size:clamp(23px,3vw,34px);font-weight:900;letter-spacing:-.06em;margin-top:17px}.stat-foot{color:var(--muted);font:10px var(--mono);margin-top:5px}
-    .disclaimer-strip{align-items:center;background:rgba(229,243,106,.07);border:1px solid rgba(229,243,106,.25);border-radius:7px;color:#d9dfb3;display:flex;font-size:12px;gap:12px;margin-top:16px;padding:14px 16px}
-    .disclaimer-strip b{color:var(--acid);font:800 11px var(--mono);white-space:nowrap}
-    .lore-grid{display:grid;gap:15px;grid-template-columns:1fr 1fr}
-    .lore-card{background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:245px;overflow:hidden;padding:27px;position:relative}
-    .lore-card.large{grid-row:span 2;min-height:505px}.card-number{color:var(--acid);font:700 10px var(--mono)}
-    .lore-card h3{font-size:28px;letter-spacing:-.06em;line-height:1.05;margin:18px 0 11px;max-width:330px}
-    .lore-card p{color:var(--muted);font-size:13px;line-height:1.7;margin:0;max-width:410px}
-    .big-zero{bottom:-53px;color:rgba(229,243,106,.11);font:900 250px/.8 var(--mono);letter-spacing:-.16em;position:absolute;right:18px;user-select:none}
-    .seal{align-items:center;border:1px solid rgba(229,243,106,.5);border-radius:50%;color:var(--acid);display:flex;font:900 13px var(--mono);height:112px;justify-content:center;margin-top:42px;position:relative;transform:rotate(-12deg);width:112px}
-    .seal:after{border:1px dashed rgba(229,243,106,.5);border-radius:50%;content:"";inset:7px;position:absolute}
-    .roadmap{display:grid;gap:0;grid-template-columns:repeat(4,1fr)}
-    .road-step{border-top:1px solid var(--line);padding:22px 18px 0 0;position:relative}
-    .road-step:before{background:var(--acid);border:4px solid var(--bg);border-radius:50%;content:"";height:9px;left:0;position:absolute;top:-7px;width:9px}
-    .road-step .phase{color:var(--acid);font:700 10px var(--mono)}.road-step h3{font-size:18px;letter-spacing:-.04em;margin:13px 0 7px}
-    .road-step p{color:var(--muted);font-size:12px;line-height:1.6;margin:0;max-width:210px}
-    .finale{background:var(--acid);border-radius:12px;color:#15160f;overflow:hidden;padding:clamp(30px,6vw,65px);position:relative}
-    .finale:after{border:1px solid rgba(21,22,15,.18);border-radius:50%;content:"";height:390px;position:absolute;right:-100px;top:-160px;width:390px}
-    .finale .section-kicker{color:#454a1e}.finale h2{max-width:660px;position:relative;z-index:1}
-    .finale p{color:#42462a;font-size:14px;max-width:480px;position:relative;z-index:1}
-    .finale .button{background:#17180f;color:var(--acid);margin-top:10px;position:relative;z-index:1}
-    footer{border-top:1px solid var(--line);color:var(--muted);font:10px/1.8 var(--mono);margin-top:90px;padding:24px 0 34px}
-    .footer-inner{align-items:start;display:flex;gap:30px;justify-content:space-between}.footer-warning{color:#d5d5c9;max-width:650px}
-    .toast{background:var(--ink);border-radius:5px;bottom:24px;color:#17180f;font:700 11px var(--mono);left:50%;opacity:0;padding:12px 16px;pointer-events:none;position:fixed;transform:translate(-50%,12px);transition:opacity .2s,transform .2s;z-index:10}
-    .toast.show{opacity:1;transform:translate(-50%,0)}
-    @keyframes orbit{to{transform:rotate(360deg)}}@keyframes slide{to{transform:translateX(-50%)}}
-    @media(max-width:800px){.hero{gap:12px;grid-template-columns:1fr;padding-top:50px}.art-stage{min-height:360px}.coin-frame{height:250px;width:250px}.orbit{height:330px;width:330px}.stats{grid-template-columns:repeat(2,1fr)}.section-head{align-items:start;flex-direction:column;gap:10px}.roadmap{gap:26px 18px;grid-template-columns:repeat(2,1fr)}}
-    @media(max-width:560px){.shell{width:min(100% - 30px,1160px)}header{min-height:70px}nav{gap:13px}nav a{font-size:9px}nav a:not(.nav-chip){display:none}.hero{min-height:auto;padding:55px 0 43px}h1{font-size:clamp(58px,18vw,84px)}.hero-copy{font-size:15px}.art-stage{min-height:330px}.coin-frame{height:226px;width:226px}.orbit{height:290px;width:290px}.stamp{right:5%;top:5%}section{padding:70px 0}.stats{gap:8px}.stat{min-height:125px;padding:15px}.stat-value{font-size:25px}.lore-grid{grid-template-columns:1fr}.lore-card.large{grid-row:auto;min-height:340px}.lore-card{min-height:210px}.roadmap{grid-template-columns:1fr 1fr}.road-step p{font-size:11px}.footer-inner{flex-direction:column}.disclaimer-strip{align-items:start;flex-direction:column;gap:5px}}
-    @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
-  </style>
+  <meta name="theme-color" content="#10120f">
+  <meta name="description" content="SMUSCoin paper market. Trade fictional SMUS with fictional SMUS Bucks. No real cryptocurrency or money.">
+  <title>SMUSCoin — The Imaginary Market</title>
+  <link rel="icon" href="./Screenshot%202025-11-21%20150835.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./supabase-config.js"></script>
+  <script type="module" src="./app.js"></script>
 </head>
 <body>
-  <div class="topline">Unofficial internet nonsense · No coin · No chain · No financial value</div>
-  <div class="shell">
-    <header>
-      <a class="brand" href="#" aria-label="SMUSCoin home"><div class="brand-mark">S$</div><div class="brand-name">SMUS<span>COIN</span></div></a>
-      <nav aria-label="Main navigation">
-        <a href="#the-numbers">The numbers</a><a href="#lore">The lore</a><a href="#roadmap">Roadmap</a><a class="nav-chip" href="#fine-print">Read the fine print ↘</a>
-      </nav>
-    </header>
-    <main>
-      <section class="hero" aria-labelledby="hero-title">
-        <div>
-          <div class="eyebrow">The unofficial school-spirit standard</div>
-          <h1 id="hero-title">SMUS<span class="ticker">COIN.</span></h1>
-          <p class="hero-copy"><strong>The financial revolution nobody asked for.</strong> One hundred percent school spirit. Zero percent financial utility. Finally, a coin whose value is measured in cafeteria-cookie-equivalents.</p>
-          <div class="actions"><button class="button button-primary" id="copyTicker" type="button">Copy ticker <span aria-hidden="true">↗</span></button><a class="button button-secondary" href="#lore">Understand absolutely nothing ↓</a></div>
-          <div class="fine-note">TICKER: $SMUS &nbsp; / &nbsp; NETWORK: IMAGINATION MAINNET &nbsp; / &nbsp; STATUS: NOT A CRYPTOCURRENCY</div>
-        </div>
-        <div class="art-stage" aria-label="SMUSCoin uploaded artwork">
-          <div class="orbit" aria-hidden="true"></div>
-          <div class="coin-frame"><img src="./Screenshot%202025-11-21%20150835.png" alt="SMUSCoin logo artwork"></div>
-          <div class="stamp">100%<br>unnecessary</div><div class="float-tag tag-left">✳ AUDITED BY: NOBODY</div><div class="float-tag tag-right">1 COIN = 1 COIN</div>
-        </div>
-      </section>
-    </main>
+  <div class="disclosure-bar"><span class="pulse-dot"></span> PAPER MARKET ONLY <i>·</i> NO REAL CRYPTO <i>·</i> NO REAL MONEY <i>·</i> FOR ENTERTAINMENT</div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="SMUSCoin home"><img src="./Screenshot%202025-11-21%20150835.png" alt=""><span>SMUS<span class="brand-accent">COIN</span><small>IMAGINARY MARKETS</small></span></a>
+    <nav class="main-nav"><a class="active" href="#market">Market</a><a href="#portfolio">Portfolio</a><a href="#activity">Activity</a><a href="#leaderboard">Leaderboard</a></nav>
+    <div class="account-nav">
+      <span id="connectionStatus" class="connection-status"><span></span> Connecting</span>
+      <button id="signInButton" class="button button-quiet" type="button">Sign in</button>
+      <button id="signOutButton" class="button button-quiet hidden" type="button">Sign out</button>
+      <button id="accountButton" class="account-button hidden" type="button"><span id="accountInitial">?</span><b id="accountHandle">Account</b></button>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <section class="welcome-row"><div><div class="eyebrow">THE MOST UNNECESSARY MARKET ON EARTH</div><h1>Welcome to the <span>SMUS</span> exchange.</h1><p>Trade imaginary SMUS with imaginary money. Watch the chart move. Build a portfolio. Achieve absolutely nothing financially.</p></div><div class="market-open"><span class="live-dot"></span><span>IMAGINATION MAINNET</span><b>MARKET OPEN</b></div></section>
+    <section id="market" class="market-summary">
+      <article class="price-card panel">
+        <div class="card-topline"><span class="eyebrow">SMUS / SMUS BUCKS</span><span class="fiction-pill">FICTIONAL ASSET</span></div>
+        <div class="price-line"><div class="current-price" id="currentPrice">SB 0.1000</div><div class="price-change neutral" id="priceChange">— <small>24H</small></div></div>
+        <div class="price-caption">Current simulated price <span>·</span> 1 SMUS = <b id="priceCaption">0.1000 SB</b></div>
+        <div class="chart-wrap"><div class="chart-y-labels"><span id="chartHigh">0.100</span><span id="chartMid">0.100</span><span id="chartLow">0.100</span></div><canvas id="priceChart" aria-label="Simulated SMUS price history chart"></canvas><div id="chartEmpty" class="chart-empty hidden">No trades yet. The market is waiting for its first imaginary investor.</div></div>
+        <div class="chart-footer"><span><i class="legend-dot"></i> SIMULATED PRICE</span><span id="chartRange">ALL AVAILABLE HISTORY</span></div>
+      </article>
+      <div class="stats-stack">
+        <article class="stat-card panel"><span>MARKET CAP</span><b id="marketCap">SB 100,000</b><small>Fictional fully diluted value</small></article>
+        <article class="stat-card panel"><span>24H VOLUME</span><b id="volume24h">SB 0</b><small>Simulated trades only</small></article>
+        <article class="stat-card panel"><span>TOTAL SUPPLY</span><b id="totalSupply">1,000,000</b><small>SMUS · fixed in the game</small></article>
+        <article class="stat-card panel"><span>LIQUIDITY POOL</span><b id="poolLiquidity">SB 100,000</b><small>Virtual pool reserve</small></article>
+      </div>
+    </section>
+
+    <section class="trading-layout">
+      <article class="panel chart-detail">
+        <div class="section-heading"><div><div class="eyebrow">THE MARKET</div><h2>SMUS market activity</h2></div><span class="market-mechanism">AUTOMATED MARKET SIMULATION</span></div>
+        <div class="market-explainer"><div class="explainer-icon">↗</div><p>Every trade changes the simulated pool and moves the price. Large orders have a larger effect. There are no real orders, wallets, exchanges, or blockchain transactions.</p></div>
+        <div class="mini-metrics"><div><span>POOL PRICE</span><b id="poolPrice">0.1000 SB</b></div><div><span>YOUR SMUS</span><b id="yourSmusMini">—</b></div><div><span>YOUR CASH</span><b id="yourCashMini">—</b></div></div>
+      </article>
+      <article class="panel trade-panel">
+        <div class="section-heading"><div><div class="eyebrow">PLACE A PAPER TRADE</div><h2>Trade SMUS</h2></div><span class="trade-mark">S$</span></div>
+        <div class="trade-tabs" role="tablist" aria-label="Trade side"><button id="buyTab" class="trade-tab active buy" type="button" role="tab" aria-selected="true">Buy SMUS</button><button id="sellTab" class="trade-tab" type="button" role="tab" aria-selected="false">Sell SMUS</button></div>
+        <form id="tradeForm">
+          <label for="tradeAmount" id="amountLabel">You pay</label>
+          <div class="amount-input-wrap"><input id="tradeAmount" type="number" min="0.01" step="0.01" placeholder="0.00" inputmode="decimal" required><span id="amountUnit">SB</span></div>
+          <div class="balance-row"><span id="availableLabel">Available SMUS Bucks</span><b id="availableBalance">Sign in to trade</b></div>
+          <div class="quote-box"><div><span id="quoteReceiveLabel">You receive (estimated)</span><b id="quoteReceive">— SMUS</b></div><div><span>Trading fee</span><b>0.50%</b></div><div><span>Price impact</span><b id="priceImpact">—</b></div></div>
+          <button id="tradeSubmit" class="button button-trade" type="submit" disabled>Sign in to start trading</button>
+          <p class="trade-footnote">All balances are fictional SMUS Bucks (SB). Each new account starts with 10,000 SB. No deposits or withdrawals.</p><div id="tradeMessage" class="inline-message" role="status"></div>
+        </form>
+      </article>
+    </section>
+
+    <section id="portfolio" class="lower-grid">
+      <article class="panel portfolio-panel"><div class="section-heading"><div><div class="eyebrow">YOUR PAPER ACCOUNT</div><h2>Portfolio</h2></div><span class="fiction-pill">VIRTUAL BALANCES</span></div><div class="portfolio-total"><span>TOTAL PORTFOLIO VALUE</span><b id="portfolioValue">Sign in to view</b><small id="portfolioPnl">Your imaginary fortune awaits.</small></div><div class="portfolio-assets"><div class="asset-row"><div class="asset-name"><span class="asset-icon cash-icon">SB</span><span><b>SMUS Bucks</b><small>Paper cash balance</small></span></div><b id="cashBalance">—</b></div><div class="asset-row"><div class="asset-name"><img class="asset-logo" src="./Screenshot%202025-11-21%20150835.png" alt=""><span><b>SMUSCoin</b><small>SMUS · simulated token</small></span></div><b id="tokenBalance">—</b></div></div></article>
+      <article id="leaderboard" class="panel leaderboard-panel"><div class="section-heading"><div><div class="eyebrow">THE VERY PRESTIGIOUS LIST</div><h2>Leaderboard</h2></div><span class="leader-icon">♛</span></div><div class="table-head"><span>RANK / TRADER</span><span>PORTFOLIO VALUE</span></div><div id="leaderboardRows" class="leaderboard-rows"><div class="empty-row">Sign in to see the leaderboard.</div></div><p class="small-disclaimer">Ranks use fictional portfolio values. No real wealth or performance is represented.</p></article>
+    </section>
+
+    <section id="activity" class="panel activity-panel"><div class="section-heading"><div><div class="eyebrow">THE TAPE</div><h2>Recent trades</h2></div><span class="market-mechanism">LATEST PAPER TRANSACTIONS</span></div><div class="table-scroll"><table><thead><tr><th>TRADER</th><th>SIDE</th><th>SMUS</th><th>PRICE</th><th>TIME</th></tr></thead><tbody id="recentTrades"><tr><td colspan="5" class="empty-row">No trades have happened yet.</td></tr></tbody></table></div></section>
+
+    <section class="warning-card"><div class="warning-symbol">!</div><div><b>THIS IS A GAME, NOT A CRYPTOCURRENCY.</b><p>SMUSCoin is a fictional paper-trading simulator. SMUS and SMUS Bucks exist only inside this website. There is no blockchain, token contract, exchange listing, real-money value, deposit, withdrawal, or conversion. The project is unofficial and is not affiliated with or endorsed by St. Michaels University School.</p></div></section>
+  </main>
+  <footer class="site-footer"><div class="footer-brand">SMUS<span>COIN</span> <i>·</i> VIVAT SMUSCOINITAS</div><div>IMAGINARY MARKETS DIVISION <span>© 2026</span></div></footer>
+
+  <div id="authOverlay" class="auth-overlay">
+    <div class="auth-card">
+      <div class="auth-brand"><img src="./Screenshot%202025-11-21%20150835.png" alt=""><div><b>SMUS<span>COIN</span></b><small>THE IMAGINARY EXCHANGE</small></div></div>
+      <div id="backendNotice" class="backend-notice hidden">Connect the Supabase project to enable accounts and shared paper trading.</div>
+      <div id="authContent"><div class="auth-heading"><div class="eyebrow">PAPER MARKET ACCESS</div><h2 id="authTitle">Join the imaginary economy.</h2><p id="authSubtitle">Create an account and receive 10,000 fictional SMUS Bucks.</p></div>
+        <div class="auth-tabs"><button id="createMode" class="auth-mode active" type="button">Create account</button><button id="loginMode" class="auth-mode" type="button">Sign in</button></div>
+        <form id="authForm" class="auth-form"><div id="handleField"><label for="handleInput">TRADER NAME</label><input id="handleInput" type="text" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" autocomplete="username" placeholder="e.g. cafeteria_whale"></div><div><label for="emailInput">EMAIL</label><input id="emailInput" type="email" autocomplete="email" required placeholder="you@example.com"></div><div><label for="passwordInput">PASSWORD</label><input id="passwordInput" type="password" minlength="8" autocomplete="current-password" required placeholder="At least 8 characters"></div><button id="authSubmit" class="button button-trade" type="submit">Create paper account</button><p id="authMessage" class="auth-message" role="status"></p></form>
+        <div class="auth-privacy">Only your email is used for sign-in. Your public trader name and fictional account statistics may appear on the leaderboard and trade feed. Use a unique password that you do not use elsewhere.</div>
+      </div>
+      <button id="guestButton" class="guest-button" type="button">Browse market without an account</button>
+      <div class="auth-foot">NO REAL MONEY <span>·</span> NO WALLET <span>·</span> NO CRYPTO</div>
+    </div>
   </div>
-  <div class="ticker-tape" aria-label="SMUSCoin slogan"><div class="tape-track">
-    <span>Buy the rumour</span><b>✳</b><span>Forget the utility</span><b>✳</b><span>HODL your homework</span><b>✳</b><span>To the cafeteria</span><b>✳</b><span>Vivat SMUSCoinitas</span><b>✳</b>
-    <span>Buy the rumour</span><b>✳</b><span>Forget the utility</span><b>✳</b><span>HODL your homework</span><b>✳</b><span>To the cafeteria</span><b>✳</b><span>Vivat SMUSCoinitas</span><b>✳</b>
-  </div></div>
-  <div class="shell">
-    <section id="the-numbers">
-      <div class="section-head"><div><div class="section-kicker">01 / The numbers</div><h2>Fundamentals.<br>Allegedly.</h2></div><p class="section-desc">A collection of completely made-up statistics for a completely non-existent asset. Please do not put these in a spreadsheet.</p></div>
-      <div class="stats">
-        <article class="stat"><div class="stat-label">Price</div><div class="stat-value">$0.00</div><div class="stat-foot">CAD · permanently fictional</div></article>
-        <article class="stat"><div class="stat-label">Total supply</div><div class="stat-value">1 BILLION*</div><div class="stat-foot">*imaginary units</div></article>
-        <article class="stat"><div class="stat-label">Market cap</div><div class="stat-value">1 COOKIE</div><div class="stat-foot">subject to cafeteria inflation</div></article>
-        <article class="stat"><div class="stat-label">Utility</div><div class="stat-value">0.00%</div><div class="stat-foot">finally, some honesty</div></article>
-      </div>
-      <div class="disclaimer-strip"><b>IMPORTANT DISCLOSURE</b><span>These are jokes, not market data. SMUSCoin has no contract address, holders, liquidity, supply, or exchange listing.</span></div>
-    </section>
-    <section id="lore">
-      <div class="section-head"><div><div class="section-kicker">02 / The lore</div><h2>What does it<br>actually do?</h2></div><p class="section-desc">Excellent question. The research department has been unable to provide a convincing answer.</p></div>
-      <div class="lore-grid">
-        <article class="lore-card large"><div class="card-number">THE WHITEPAPER / PAGE 0 OF 0</div><h3>A bold new asset class: school spirit.</h3><p>SMUSCoin was conceived in the great tradition of people inventing problems and then issuing tokens to solve them. There is no problem. There is no solution. There is, however, a logo.</p><div class="seal">VERY<br>OFFICIAL</div><div class="big-zero" aria-hidden="true">0</div></article>
-        <article class="lore-card"><div class="card-number">TOKENOMICS</div><h3>One coin. One dream. No economics degree required.</h3><p>The supply is infinite in spirit and nonexistent on-chain. No one can buy, sell, transfer, or redeem SMUSCoin.</p></article>
-        <article class="lore-card"><div class="card-number">UTILITY</div><h3>Can it pay tuition?</h3><p>No. Can it get you out of a late assignment? Also no. Can it sit in a browser tab and look important? Absolutely.</p></article>
-      </div>
-    </section>
-    <section id="roadmap">
-      <div class="section-head"><div><div class="section-kicker">03 / The roadmap</div><h2>Our four-year plan.<br>Give or take.</h2></div><p class="section-desc">A long-term vision, developed over several minutes and reviewed by absolutely no one.</p></div>
-      <div class="roadmap">
-        <article class="road-step"><div class="phase">PHASE 01</div><h3>Have an idea</h3><p>Someone says “what if we made a coin?” Nobody asks why.</p></article>
-        <article class="road-step"><div class="phase">PHASE 02</div><h3>Make a website</h3><p>Add a logo, a dramatic headline, and at least one questionable statistic.</p></article>
-        <article class="road-step"><div class="phase">PHASE 03</div><h3>Reach enlightenment</h3><p>Realise the coin was the friends we made along the way. Cringe.</p></article>
-        <article class="road-step"><div class="phase">PHASE 04</div><h3>Graduate</h3><p>Close the tab. Go study. The market will remain exactly where it is.</p></article>
-      </div>
-    </section>
-    <section id="fine-print"><div class="finale"><div class="section-kicker">A final word from the non-existent treasury</div><h2>Don't invest in SMUSCoin. Invest in a decent lunch.</h2><p>SMUSCoin is a fictional, non-tradable parody website. It is not a cryptocurrency, investment product, fundraising campaign, or offer to buy or sell anything.</p><a class="button" href="#hero-title">Back to the top ↑</a></div></section>
-  </div>
-  <footer><div class="shell footer-inner">
-    <div><div style="color:var(--ink);font-weight:900;letter-spacing:.08em">SMUSCOIN © THE INTERNET, PROBABLY</div><div>VIVAT SMUSCOINITAS · $SMUS · 2026</div></div>
-    <div class="footer-warning">SMUSCoin is an unofficial parody project and is not affiliated with, endorsed by, or sponsored by St. Michaels University School (SMUS). No cryptocurrency exists. No real token is issued. All figures and claims on this page are fictional jokes with no monetary value.</div>
-  </div></footer>
-  <div class="toast" id="toast" role="status" aria-live="polite">Ticker copied: $SMUS</div>
-  <script>
-    (() => {
-      const copyButton = document.getElementById("copyTicker");
-      const toast = document.getElementById("toast");
-      let toastTimer;
-      copyButton.addEventListener("click", async () => {
-        try { await navigator.clipboard.writeText("$SMUS"); toast.textContent = "Ticker copied: $SMUS"; }
-        catch { toast.textContent = "Your ticker: $SMUS"; }
-        toast.classList.add("show");
-        window.clearTimeout(toastTimer);
-        toastTimer = window.setTimeout(() => toast.classList.remove("show"), 2200);
-      });
-    })();
-  </script>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
