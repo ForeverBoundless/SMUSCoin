@@ -9,20 +9,24 @@
       "destination": "/marketplace/index.html"
     },
     {
-      "source": "/purchases",
-      "destination": "/purchases/index.html"
-    },
-    {
-      "source": "/purchases/",
-      "destination": "/purchases/index.html"
-    },
-    {
       "source": "/casino",
       "destination": "/casino/index.html"
     },
     {
       "source": "/casino/",
       "destination": "/casino/index.html"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/purchases",
+      "destination": "/marketplace/",
+      "permanent": true
+    },
+    {
+      "source": "/purchases/",
+      "destination": "/marketplace/",
+      "permanent": true
     }
   ]
 }
