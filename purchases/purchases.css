@@ -25,7 +25,7 @@
 .store-controls{align-items:end;display:grid;gap:10px;grid-template-columns:minmax(220px,1fr) minmax(140px,190px) minmax(140px,190px);margin:19px 0 16px}
 .store-search{align-items:center;background:#0e100d;border:1px solid var(--line);border-radius:5px;display:flex;gap:9px;margin:0;padding:0 12px}
 .store-search:focus-within{border-color:var(--lime)}
-.store-search>span:not(.sr-only){color:var(--muted);font-size:17px}
+.store-search .search-icon{color:var(--muted);font-size:17px}
 .store-search input{background:transparent;border:0;color:var(--ink);font:11px var(--sans);min-width:0;outline:0;padding:12px 0;width:100%}
 .store-filter-label{color:var(--muted);display:grid;font:8px var(--mono);gap:6px;margin:0}
 .store-filter-label select{background:#0e100d;border:1px solid var(--line);border-radius:5px;color:var(--ink);font:10px var(--sans);min-width:0;padding:11px}
