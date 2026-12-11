@@ -114,15 +114,22 @@ async function loadMarket() {
     sb.from("market_state").select("pool_sb,pool_smus,total_supply,updated_at").eq("id",1).single(),
     sb.from("market_ticks").select("price_sb,created_at").order("created_at",{ascending:false}).limit(2000),
     sb.from("trades").select("id,trader_handle,side,smus_amount,sb_amount,price_sb,fee_sb,created_at").order("created_at",{ascending:false}).limit(15),
-    sb.from("profiles").select("id,handle,cash_balance,smus_balance").limit(100),
+    sb.rpc("get_smus_leaderboard",{p_limit:10}),
     sb.from("trades").select("sb_amount,created_at").gte("created_at",since),
     state.user ? sb.from("trades").select("id,side,smus_amount,sb_amount,price_sb,fee_sb,created_at").eq("user_id",state.user.id).order("created_at",{ascending:false}).limit(100) : Promise.resolve({data:[],error:null})
   ]);
-  for(const r of results)if(r.error)throw r.error;
+  for(let i=0;i<results.length;i++)if(i!==3&&results[i].error)throw results[i].error;
   const m=results[0].data, price=Number(m.pool_sb)/Number(m.pool_smus);
   state.market={...m,price_sb:price}; state.ticks=(results[1].data||[]).reverse();
   state.trades=results[2].data||[]; state.history=results[5].data||[];
-  state.leaders=(results[3].data||[]).map(p=>({...p,value:Number(p.cash_balance)+Number(p.smus_balance)*price})).sort((a,b)=>b.value-a.value).slice(0,10);
+  if(!results[3].error){
+    state.leaders=(results[3].data||[]).map(p=>({id:p.id,handle:p.handle,value:Number(p.portfolio_value),rank:Number(p.rank)}));
+  }else{
+    console.warn("Ranked leaderboard RPC unavailable; using a temporary client-side fallback:",results[3].error);
+    const fallback=await sb.from("profiles").select("id,handle,cash_balance,smus_balance,created_at").order("created_at",{ascending:true}).limit(1000);
+    if(fallback.error){console.warn("Leaderboard fallback failed:",fallback.error);state.leaders=[];}
+    else state.leaders=(fallback.data||[]).map(p=>({...p,value:Number(p.cash_balance)+Number(p.smus_balance)*price})).sort((a,b)=>b.value-a.value).slice(0,10).map((p,i)=>({...p,rank:i+1}));
+  }
   const dayTrades=results[4].data||[], volume=dayTrades.reduce((s,t)=>s+Number(t.sb_amount||0),0);
   const dayTicks=state.ticks.filter(t=>new Date(t.created_at).getTime()>Date.now()-86400000).map(t=>Number(t.price_sb));
   const dayPrices=dayTicks.length?dayTicks:[price];
@@ -175,7 +182,7 @@ function updatePerformance() {
 function drawLeaders() {
   const root=$("leaderboardRows");
   if(!state.leaders.length){root.innerHTML='<div class="empty-row">No traders yet. Make history, statistically speaking.</div>';return;}
-  root.innerHTML=state.leaders.map((p,i)=>'<div class="leader-row"><div class="leader-left"><span class="rank">#'+(i+1)+'</span><span class="trader-avatar">'+esc(p.handle.slice(0,1).toUpperCase())+'</span><span class="leader-handle">@'+esc(p.handle)+(state.user?.id===p.id?" <small>(you)</small>":"")+'</span></div><b class="leader-value">'+money(p.value)+'</b></div>').join("");
+  root.innerHTML=state.leaders.map((p,i)=>'<div class="leader-row"><div class="leader-left"><span class="rank">#'+(p.rank||i+1)+'</span><span class="trader-avatar">'+esc(p.handle.slice(0,1).toUpperCase())+'</span><span class="leader-handle">@'+esc(p.handle)+(state.user?.id===p.id?" <small>(you)</small>":"")+'</span></div><b class="leader-value">'+money(p.value)+'</b></div>').join("");
 }
 function drawChart() {
   const canvas=$("priceChart"), rect=canvas.getBoundingClientRect(); if(!rect.width||!rect.height)return;
