@@ -38,7 +38,7 @@ begin
   v_price:=v_market.pool_sb/v_market.pool_smus;
 
   if p_side='buy' then
-    if p_amount>v_profile.cash_balance then raise exception 'Not enough SMUS Bucks for this purchase.'; end if;
+    if p_amount>v_profile.cash_balance then raise exception 'Not enough SMUSBucks for this purchase.'; end if;
     v_fee:=p_amount*v_fee_rate;
     v_net:=p_amount-v_fee;
     v_smus:=v_market.pool_smus*v_net/(v_market.pool_sb+v_net);
