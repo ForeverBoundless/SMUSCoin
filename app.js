@@ -25,6 +25,7 @@ let authGeneration=0;
 let marketLoadGeneration=0;
 let profileLoadPromise=null;
 let profileLoadUser=null;
+let profileLoadGeneration=-1;
 const RANGE_MS = { "1h":3600000, "24h":86400000, "7d":604800000, "30d":2592000000, all:Infinity };
 
 function toast(msg) {
@@ -113,8 +114,9 @@ function setSide(side) {
 }
 async function loadProfile(userId=state.user?.id,generation=authGeneration) {
   if(!userId){state.profile=null;state.profileError=null;updateAccount();return null;}
-  if(profileLoadPromise&&profileLoadUser===userId)return profileLoadPromise;
+  if(profileLoadPromise&&profileLoadUser===userId&&profileLoadGeneration===generation)return profileLoadPromise;
   profileLoadUser=userId;
+  profileLoadGeneration=generation;
   profileLoadPromise=(async()=>{
     let {data,error}=await sb.from("profiles").select("id,handle,cash_balance,smus_balance,created_at").eq("id",userId).maybeSingle();
     if(error)throw error;
@@ -130,12 +132,13 @@ async function loadProfile(userId=state.user?.id,generation=authGeneration) {
     return data;
   })();
   try{return await profileLoadPromise;}
-  finally{if(profileLoadUser===userId){profileLoadPromise=null;profileLoadUser=null;}}
+  finally{if(profileLoadUser===userId&&profileLoadGeneration===generation){profileLoadPromise=null;profileLoadUser=null;profileLoadGeneration=-1;}}
 }
 function esc(s) { return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 async function optionalRead(promise,label) {
   try {
     const result=await promise;
+    if(Array.isArray(result))return {data:result,error:null};
     if(result.error)throw result.error;
     return {data:result.data,error:null};
   } catch(error) {
@@ -349,8 +352,14 @@ async function trade(e) {
   const minimum=Number(receiveText.replace(/,/g,"").replace(/[^0-9.]/g,""));
   if(!Number.isFinite(minimum)||minimum<=0){tradeMsg("Could not calculate a safe minimum received amount. Refresh and try again.",true);return;}
   state.loading=true;updateAccount();tradeMsg("");
-  const {data,error}=await sb.rpc("place_smus_trade",{p_side:state.side,p_amount:amount,p_min_receive:minimum});
+  let result;
+  try{
+    result=await sb.rpc("place_smus_trade",{p_side:state.side,p_amount:amount,p_min_receive:minimum});
+  }catch(error){
+    state.loading=false;updateAccount();tradeMsg(error.message||"Trade request failed. Check your connection and try again.",true);return;
+  }
   state.loading=false;
+  const {data,error}=result;
   if(error){updateAccount();tradeMsg(error.message||"Trade could not be completed.",true);return;}
   try{await loadProfile();await loadMarket();$("tradeAmount").value="";toast((state.side==="buy"?"Bought ":"Sold ")+n(data.smus_amount,4)+" SMUS");tradeMsg("Trade complete. "+(state.side==="buy"?"You received ":"You sold ")+n(data.smus_amount,4)+" SMUS. Execution price: "+n(data.execution_price,4)+" SB.");}
   catch(err){tradeMsg("Trade submitted, but refreshing the display failed: "+err.message,true);}
@@ -482,13 +491,18 @@ async function init() {
     await loadMarket();
   }catch(err){
     console.warn("Initial market load failed",err);
-    status(state.user?"Market connection issue":"Sign-in required",state.user?"error":"");
-    toast("Account access is available, but market data could not load.");
+    $("marketDataStatus").textContent="Market data unavailable: "+(err.message||"database request failed");
+    $("marketDataStatus").classList.add("error");
   }
 
   window.setInterval(async()=>{
-    try{await loadMarket();if(state.user)await loadProfile();}
-    catch(err){console.warn("Market refresh failed",err);}
+    if(state.user&&!state.profile){
+      try{await loadProfile(state.user.id,authGeneration);}
+      catch(err){
+        if(state.user){state.profileError=err;updateAccount();drawHistory();console.warn("Account profile retry failed:",err);}
+      }
+    }
+    await loadMarket();
   },15000);
 }
 init();
