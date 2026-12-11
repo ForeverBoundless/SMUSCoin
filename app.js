@@ -43,7 +43,7 @@ function setAuthMode(mode) {
   $("createMode").classList.toggle("active",create); $("loginMode").classList.toggle("active",!create);
   $("handleField").classList.toggle("hidden",!create); $("handleInput").required=create;
   $("authTitle").textContent=create?"Join the imaginary economy.":"Welcome back, trader.";
-  $("authSubtitle").textContent=create?"Create an account and receive 10,000 fictional SMUS Bucks.":"Sign in to access your paper portfolio.";
+  $("authSubtitle").textContent=create?"Create an account and receive 10,000 fictional SMUSBucks.":"Sign in to access your paper portfolio.";
   $("authSubmit").textContent=create?"Create paper account":"Sign in";
   $("passwordInput").autocomplete=create?"new-password":"current-password";
   $("authForm").dataset.mode=mode; authMsg("");
@@ -58,7 +58,7 @@ function updateAccount() {
   $("accountInitial").textContent=(state.profile?.handle||state.user?.email||"?").slice(0,1).toUpperCase();
   const loadingLabel=state.profileError?"Account unavailable":"Loading account…";
   $("availableBalance").textContent=ready?money(state.side==="buy"?state.profile.cash_balance:state.profile.smus_balance):authenticated?loadingLabel:"Sign in to trade";
-  $("availableLabel").textContent=state.side==="buy"?"Available SMUS Bucks":"Available SMUS";
+  $("availableLabel").textContent=state.side==="buy"?"Available SMUSBucks":"Available SMUS";
   $("yourSmusMini").textContent=ready?n(state.profile.smus_balance,4):authenticated?"Loading…":"—";
   $("yourCashMini").textContent=ready?money(state.profile.cash_balance):authenticated?"Loading…":"—";
   $("cashBalance").textContent=ready?money(state.profile.cash_balance):authenticated?loadingLabel:"—";
@@ -110,7 +110,7 @@ function setSide(side) {
   $("sellTab").classList.toggle("active",!buy); $("sellTab").classList.toggle("sell",!buy);
   $("buyTab").setAttribute("aria-selected",String(buy)); $("sellTab").setAttribute("aria-selected",String(!buy));
   $("amountLabel").textContent=buy?"You pay":"You sell"; $("amountUnit").textContent=buy?"SB":"SMUS";
-  $("availableLabel").textContent=buy?"Available SMUS Bucks":"Available SMUS";
+  $("availableLabel").textContent=buy?"Available SMUSBucks":"Available SMUS";
   $("tradeAmount").value=""; $("tradeAmount").max=state.profile?String(buy?state.profile.cash_balance:state.profile.smus_balance):"";
   tradeMsg(""); updateAccount();
 }
