@@ -20,7 +20,11 @@ if (configured) {
 const $ = id => document.getElementById(id);
 const n = (v,d=2) => Number(v||0).toLocaleString("en-CA",{minimumFractionDigits:d,maximumFractionDigits:d});
 const money = v => "SB " + n(v,2);
-const state = { user:null, profile:null, market:null, ticks:[], trades:[], history:[], leaders:[], side:"buy", loading:false, range:"24h" };
+const state = { user:null, profile:null, profileError:null, market:null, ticks:[], trades:[], history:[], leaders:[], side:"buy", loading:false, range:"24h", leaderboardError:null, marketError:null };
+let authGeneration=0;
+let marketLoadGeneration=0;
+let profileLoadPromise=null;
+let profileLoadUser=null;
 const RANGE_MS = { "1h":3600000, "24h":86400000, "7d":604800000, "30d":2592000000, all:Infinity };
 
 function toast(msg) {
@@ -44,25 +48,30 @@ function setAuthMode(mode) {
   $("authForm").dataset.mode=mode; authMsg("");
 }
 function updateAccount() {
-  const logged=Boolean(state.user&&state.profile);
-  $("accountButton").classList.toggle("hidden",!logged);
-  $("signOutButton").classList.toggle("hidden",!logged);
-  $("signInButton").classList.toggle("hidden",logged);
-  $("accountHandle").textContent=state.profile?.handle||"Account";
-  $("accountInitial").textContent=(state.profile?.handle||"?").slice(0,1).toUpperCase();
-  $("availableBalance").textContent=logged?money(state.side==="buy"?state.profile.cash_balance:state.profile.smus_balance):"Sign in to trade";
+  const authenticated=Boolean(state.user);
+  const ready=Boolean(state.user&&state.profile);
+  $("accountButton").classList.toggle("hidden",!authenticated);
+  $("signOutButton").classList.toggle("hidden",!authenticated);
+  $("signInButton").classList.toggle("hidden",authenticated);
+  $("accountHandle").textContent=state.profile?.handle||(authenticated?"Loading…":"Account");
+  $("accountInitial").textContent=(state.profile?.handle||state.user?.email||"?").slice(0,1).toUpperCase();
+  const loadingLabel=state.profileError?"Account unavailable":"Loading account…";
+  $("availableBalance").textContent=ready?money(state.side==="buy"?state.profile.cash_balance:state.profile.smus_balance):authenticated?loadingLabel:"Sign in to trade";
   $("availableLabel").textContent=state.side==="buy"?"Available SMUS Bucks":"Available SMUS";
-  $("yourSmusMini").textContent=logged?n(state.profile.smus_balance,4):"—";
-  $("yourCashMini").textContent=logged?money(state.profile.cash_balance):"—";
-  $("cashBalance").textContent=logged?money(state.profile.cash_balance):"—";
-  $("tokenBalance").textContent=logged?n(state.profile.smus_balance,4)+" SMUS":"—";
-  $("tradeSubmit").disabled=!logged||state.loading;
-  $("tradeSubmit").textContent=!logged?"Sign in to start trading":state.loading?"Processing…":state.side==="buy"?"Buy SMUS":"Sell SMUS";
-  if(logged&&state.market){
+  $("yourSmusMini").textContent=ready?n(state.profile.smus_balance,4):authenticated?"Loading…":"—";
+  $("yourCashMini").textContent=ready?money(state.profile.cash_balance):authenticated?"Loading…":"—";
+  $("cashBalance").textContent=ready?money(state.profile.cash_balance):authenticated?loadingLabel:"—";
+  $("tokenBalance").textContent=ready?n(state.profile.smus_balance,4)+" SMUS":authenticated?loadingLabel:"—";
+  $("tradeSubmit").disabled=!ready||state.loading;
+  $("tradeSubmit").textContent=!authenticated?"Sign in to start trading":!ready?loadingLabel:state.loading?"Processing…":state.side==="buy"?"Buy SMUS":"Sell SMUS";
+  if(ready&&state.market){
     const value=Number(state.profile.cash_balance)+Number(state.profile.smus_balance)*Number(state.market.price_sb);
     $("portfolioValue").textContent=money(value);
     $("portfolioPnl").textContent="Initial allowance: SB 10,000 · "+(value>=10000?"+":"")+money(value-10000)+" vs. start";
-  }else{$("portfolioValue").textContent="Sign in to view";$("portfolioPnl").textContent="Your imaginary fortune awaits.";}
+  }else{
+    $("portfolioValue").textContent=authenticated?loadingLabel:"Sign in to view";
+    $("portfolioPnl").textContent=authenticated?(state.profileError?"Your sign-in is active, but your paper profile could not be loaded.":"Loading your paper portfolio…"):"Your imaginary fortune awaits.";
+  }
   quote();
 }
 function quote() {
@@ -102,10 +111,26 @@ function setSide(side) {
   $("tradeAmount").value=""; $("tradeAmount").max=state.profile?String(buy?state.profile.cash_balance:state.profile.smus_balance):"";
   tradeMsg(""); updateAccount();
 }
-async function loadProfile() {
-  if(!state.user){state.profile=null;updateAccount();return;}
-  const {data,error}=await sb.from("profiles").select("id,handle,cash_balance,smus_balance,created_at").eq("id",state.user.id).single();
-  if(error)throw error; state.profile=data; updateAccount();
+async function loadProfile(userId=state.user?.id,generation=authGeneration) {
+  if(!userId){state.profile=null;state.profileError=null;updateAccount();return null;}
+  if(profileLoadPromise&&profileLoadUser===userId)return profileLoadPromise;
+  profileLoadUser=userId;
+  profileLoadPromise=(async()=>{
+    let {data,error}=await sb.from("profiles").select("id,handle,cash_balance,smus_balance,created_at").eq("id",userId).maybeSingle();
+    if(error)throw error;
+    if(!data){
+      const repaired=await sb.rpc("ensure_smus_profile");
+      if(repaired.error)throw repaired.error;
+      data=repaired.data;
+      if(Array.isArray(data))data=data[0]||null;
+      if(!data)throw new Error("Your sign-in is active, but no paper profile exists yet. Run the account reliability migration in Supabase SQL Editor.");
+    }
+    if(state.user?.id!==userId||generation!==authGeneration)return null;
+    state.profile=data;state.profileError=null;updateAccount();drawHistory();updatePerformance();
+    return data;
+  })();
+  try{return await profileLoadPromise;}
+  finally{if(profileLoadUser===userId){profileLoadPromise=null;profileLoadUser=null;}}
 }
 function esc(s) { return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 async function loadMarket() {
@@ -205,7 +230,7 @@ function drawChart() {
   const last=pts[pts.length-1];ctx.beginPath();ctx.arc(last.x,last.y,3.5,0,Math.PI*2);ctx.fillStyle="#dff36a";ctx.fill();
 }
 async function trade(e) {
-  e.preventDefault();if(!state.user||state.loading)return;
+  e.preventDefault();if(!state.user||!state.profile||state.loading)return;
   const amount=Number($("tradeAmount").value);
   if(!Number.isFinite(amount)||amount<=0){tradeMsg("Enter an amount greater than zero.",true);return;}
   const tolerance=Number($("slippageSelect").value||.01);
@@ -246,8 +271,8 @@ async function authSubmit(e) {
     // Process the session returned by Supabase directly as well.
     authMsg("Signed in. Loading your paper account…");
     await sessionChanged(session);
-    if(state.user&&state.profile){
-      authMsg("");
+    if(state.user){
+      authMsg(state.profile?"":"Signed in, but account data needs attention.",!state.profile);
       $("passwordInput").value="";
       toast(mode==="create"?"Welcome to the imaginary economy.":"Signed in successfully.");
     }
@@ -261,11 +286,36 @@ async function authSubmit(e) {
   }
 }
 async function sessionChanged(session) {
-  state.user=session?.user||null;state.profile=null;
-  if(state.user){
-    try{await loadProfile();showAuth(false);status("Connected","connected");}
-    catch(err){status("Account error","error");showAuth(true);authMsg("Could not load your paper profile: "+err.message,true);}
-  }else{showAuth(true);updateAccount();if(configured)status("Sign in required","");}
+  const nextUser=session?.user||null;
+  const nextId=nextUser?.id||null;
+  const previousId=state.user?.id||null;
+  if(nextId!==previousId){
+    authGeneration++;
+    state.profile=null;state.profileError=null;state.history=[];
+    state.leaders=[];state.leaderboardError=null;
+    updateAccount();drawHistory();updatePerformance();
+  }
+  state.user=nextUser;
+  if(!nextUser){
+    state.profile=null;state.profileError=null;
+    showAuth(true);updateAccount();drawHistory();updatePerformance();
+    if(configured)status("Sign in required","");
+    return;
+  }
+  // Authentication is valid even if a profile request fails.
+  showAuth(false);status("Connected","connected");updateAccount();
+  const generation=authGeneration;
+  try{
+    await loadProfile(nextId,generation);
+    if(generation===authGeneration&&state.user?.id===nextId){
+      showAuth(false);status("Connected","connected");drawHistory();updatePerformance();
+    }
+  }catch(err){
+    if(generation!==authGeneration||state.user?.id!==nextId)return;
+    state.profile=null;state.profileError=err;showAuth(false);
+    status("Account data issue","error");updateAccount();drawHistory();updatePerformance();
+    console.error("Account profile load failed:",err);
+  }
 }
 async function init() {
   $("createMode").addEventListener("click",()=>setAuthMode("create"));
@@ -282,7 +332,7 @@ async function init() {
     $("chartRange").textContent=state.range.toUpperCase()+" PRICE HISTORY";drawChart();
   }));
   $("signInButton").addEventListener("click",()=>{setAuthMode("login");showAuth(true);});
-  $("signOutButton").addEventListener("click",async()=>{await sb.auth.signOut();toast("Signed out.");});
+  $("signOutButton").addEventListener("click",async()=>{try{const {error}=await sb.auth.signOut();if(error)throw error;toast("Signed out.");}catch(err){toast("Could not sign out: "+err.message);}});
   $("accountButton").addEventListener("click",()=>$("portfolio").scrollIntoView({behavior:"smooth"}));
   $("guestButton").addEventListener("click",()=>showAuth(false));
   window.addEventListener("resize",drawChart);
