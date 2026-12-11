@@ -680,4 +680,27 @@ $$;
 revoke all on function public.cancel_marketplace_offer(uuid) from public, anon;
 grant execute on function public.cancel_marketplace_offer(uuid) to authenticated;
 
+-- Pending offers cannot be accepted after a listing is withdrawn, sold or traded.
+create or replace function public.expire_marketplace_offers_for_closed_listing()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $
+begin
+  if new.status in ('sold','traded','withdrawn') and old.status is distinct from new.status then
+    update public.marketplace_offers
+      set status='expired',updated_at=now()
+      where listing_id=new.id and status='pending';
+  end if;
+  return new;
+end;
+$;
+
+drop trigger if exists expire_marketplace_offers_for_closed_listing on public.marketplace_listings;
+create trigger expire_marketplace_offers_for_closed_listing
+  after update of status on public.marketplace_listings
+  for each row execute function public.expire_marketplace_offers_for_closed_listing();
+revoke all on function public.expire_marketplace_offers_for_closed_listing() from public, anon, authenticated;
+
 notify pgrst, 'reload schema';
