@@ -1,0 +1,2 @@
+# SMUSCoin
+Vivat SMUSCoinitas
