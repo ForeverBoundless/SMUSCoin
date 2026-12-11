@@ -41,7 +41,7 @@ create or replace function public.set_smus_product_updated_at()
 returns trigger
 language plpgsql
 set search_path = ''
-as $
+as $$
 begin
   new.updated_at := now();
   if new.status = 'published' and old.status is distinct from 'published' and new.published_at is null then
@@ -49,7 +49,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 
 drop trigger if exists set_smus_product_updated_at on public.products;
 create trigger set_smus_product_updated_at
