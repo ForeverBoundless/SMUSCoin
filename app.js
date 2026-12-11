@@ -82,7 +82,7 @@ function quote() {
   const amount=Number($("tradeAmount").value);
   if(!Number.isFinite(amount)||amount<=0||!state.market){
     state.minimumReceiveRaw=null;
-    $("quoteReceive").textContent="—";$("minimumReceive").textContent="—";$("quoteFee").textContent="—";$("priceImpact").textContent="—";$("impactWarning").classList.add("hidden");return;
+    $("quoteReceive").textContent="—";$("minimumReceive").textContent="—";$("quoteFee").textContent="—";$("priceImpact").textContent="—";$("impactWarning").classList.add("hidden");$("amountWarning").classList.add("hidden");return;
   }
   const available=Number(state.side==="buy"?state.profile?.cash_balance:state.profile?.smus_balance);
   if(state.profile&&amount>available+1e-8){
@@ -569,7 +569,7 @@ async function init() {
     if(!state.profile||state.loading)return;
     const value=Number(state.side==="buy"?state.profile.cash_balance:state.profile.smus_balance);
     if(!Number.isFinite(value)||value<=0){tradeMsg("There is no available balance to use.",true);return;}
-    $("tradeAmount").value=value.toFixed(8).replace(/\\.?0+$/,"");
+    $("tradeAmount").value=value.toFixed(8).replace(/0+$/,"").replace(/\\.$/,"");
     quote();tradeMsg("Maximum available amount filled.");
   });
   $("priceChart").addEventListener("pointermove",moveChartTooltip);
@@ -579,6 +579,7 @@ async function init() {
   $("slippageSelect").addEventListener("change",quote);
   document.querySelectorAll(".chart-ranges button").forEach(button=>button.addEventListener("click",()=>{
     state.range=button.dataset.range;
+    state.chartHoverIndex=-1;$("chartTooltip").classList.add("hidden");
     document.querySelectorAll(".chart-ranges button").forEach(item=>item.classList.toggle("active",item===button));
     $("chartRange").textContent=state.range.toUpperCase()+" PRICE HISTORY";drawChart();
   }));
