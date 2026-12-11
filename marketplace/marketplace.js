@@ -284,7 +284,7 @@ async function beginPurchase(listing) {
   const enough=Number(state.profile.cash_balance)>=Number(listing.price_sb);
   $("confirmMarketPurchase").disabled=!enough;
   $("confirmMarketPurchase").textContent=enough?"Confirm purchase":"Not enough SB";
-  setMessage("purchaseMessage",enough?"":"You do not have enough SMUS Bucks for this listing.",!enough);
+  setMessage("purchaseMessage",enough?"":"You do not have enough SMUSBucks for this listing.",!enough);
   $("purchaseDialog").showModal();
 }
 async function confirmPurchase() {
