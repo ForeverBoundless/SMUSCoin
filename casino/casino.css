@@ -77,3 +77,133 @@
 .challenge-pill{background:#dff36a12;border:1px solid #dff36a33;border-radius:4px;color:var(--lime);display:inline-block;font:8px var(--mono);margin:5px 0;padding:6px 8px}
 @media(max-width:900px){.arcade-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.casino-heading,.daily-challenge{align-items:flex-start;flex-direction:column}.daily-challenge-side{align-items:flex-start}.arcade-grid{grid-template-columns:1fr}.arcade-card{display:grid;grid-template-columns:34% minmax(0,1fr)}.arcade-card-art{height:100%;min-height:230px;flex-direction:column}.arcade-card-content{padding:12px}.arcade-card-content>p{min-height:0}.game-hand-wrap{grid-template-columns:1fr}.game-room{padding:14px}.game-room-heading{align-items:flex-start;flex-direction:column}.game-session-score{align-items:flex-start}.memory-grid{gap:6px}}
+
+
+
+/* SMUSCoin arcade visual refresh — free-play games only */
+.casino-page{max-width:1320px;padding-bottom:80px}
+.casino-heading{position:relative;isolation:isolate;overflow:hidden;align-items:flex-end;min-height:220px;margin:30px 0 16px;padding:35px 38px;border:1px solid rgba(170,144,255,.25);border-radius:22px;background:radial-gradient(ellipse at 80% 8%,rgba(111,218,248,.19),transparent 31%),radial-gradient(ellipse at 23% 95%,rgba(255,111,191,.18),transparent 39%),linear-gradient(130deg,#171526,#151c2c 55%,#172533);box-shadow:0 22px 80px rgba(0,0,0,.26)}
+.casino-heading:after{content:"21";position:absolute;z-index:-1;right:6%;top:50%;transform:translateY(-51%) rotate(9deg);color:rgba(255,255,255,.045);font:900 clamp(150px,25vw,310px)/.8 var(--sans);letter-spacing:-.13em}
+.casino-heading .eyebrow{color:#bcaeff;letter-spacing:.18em}
+.casino-heading h1{font-size:clamp(46px,7vw,78px);letter-spacing:-.09em;line-height:.92;margin:13px 0}
+.casino-heading h1 span{color:#8be5f1;text-shadow:0 0 28px rgba(139,229,241,.2)}
+.casino-heading p{max-width:560px;color:#b1b4ca;font-size:12px;line-height:1.7}
+.casino-hero-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:17px}
+.casino-hero-tags span{border:1px solid rgba(176,158,255,.24);border-radius:99px;background:rgba(14,13,28,.35);color:#c5c1ed;font:7px var(--mono);letter-spacing:.12em;padding:7px 10px}
+.arcade-status{position:relative;z-index:1;align-items:center;gap:8px;border:1px solid rgba(115,226,194,.26);border-radius:99px;background:rgba(65,204,167,.07);color:#9bead0;font:8px var(--mono);letter-spacing:.1em;padding:11px 14px}
+.arcade-status .live-dot{background:#7ce5bb;box-shadow:0 0 14px #7ce5bb}
+.arcade-status b{color:#e2fff4;font-weight:600}
+.casino-notice{align-items:center;border:1px solid rgba(145,222,213,.15);border-radius:12px;background:linear-gradient(110deg,rgba(91,217,207,.07),rgba(255,255,255,.015));padding:15px 18px}
+.notice-emblem{background:rgba(141,230,224,.12);color:#8be8e5;width:29px;height:29px}
+.casino-notice b{font-size:11px;color:#d9f5f3}
+.casino-notice p{color:#94aab2;font-size:10px;line-height:1.65}
+.daily-challenge{position:relative;overflow:hidden;align-items:center;margin-top:14px;padding:21px 24px;border:1px solid rgba(176,151,255,.28);border-radius:16px;background:radial-gradient(ellipse at 84% 15%,rgba(170,129,255,.16),transparent 38%),linear-gradient(115deg,#201b36,#191d30 60%,#172431)}
+.daily-challenge:after{content:"DAILY";position:absolute;right:180px;top:50%;transform:translateY(-50%) rotate(-8deg);color:rgba(203,183,255,.055);font:900 76px var(--sans);letter-spacing:-.08em;pointer-events:none}
+.daily-challenge .eyebrow{color:#b6a0ff}
+.daily-challenge h2{font-size:21px;letter-spacing:-.055em;margin:6px 0}
+.daily-challenge p{color:#aeb1c8;font-size:10px;line-height:1.6}
+.daily-challenge-side{position:relative;z-index:1;align-items:flex-end}
+.daily-challenge-side>span{color:#ac9fe0}
+.daily-challenge-side .button{border-radius:8px;background:linear-gradient(110deg,#bea7ff,#89dce9);color:#141626;font-size:8px;padding:12px 15px}
+.arcade-section{margin-top:33px}
+.arcade-section-title{margin-bottom:16px}
+.arcade-section-title h2{font-size:27px;letter-spacing:-.07em}
+.arcade-count{border:1px solid rgba(165,155,234,.22);border-radius:99px;background:rgba(137,124,227,.08);color:#b6b1dc;padding:7px 10px}
+.arcade-grid{gap:16px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.arcade-card{position:relative;border:1px solid rgba(161,174,215,.18);border-radius:16px;background:linear-gradient(150deg,rgba(255,255,255,.04),transparent 50%),#171b2a;box-shadow:0 10px 28px rgba(0,0,0,.16);transition:transform .24s,border-color .24s,box-shadow .24s}
+.arcade-card:hover,.arcade-card.is-active{transform:translateY(-4px);border-color:rgba(149,218,246,.48);box-shadow:0 20px 44px rgba(0,0,0,.26),0 0 32px rgba(130,172,255,.08)}
+.arcade-card.is-active:before{content:"SELECTED";position:absolute;z-index:2;right:12px;top:12px;border:1px solid rgba(169,242,233,.34);border-radius:99px;background:rgba(10,21,29,.76);color:#a6eee6;font:7px var(--mono);letter-spacing:.12em;padding:6px 8px}
+.arcade-card-art{position:relative;height:160px;gap:17px}
+.art-cards{background:radial-gradient(circle at 50% 25%,rgba(252,152,201,.22),transparent 42%),linear-gradient(135deg,#3d213e,#191c32 70%)}
+.art-cards:after,.art-dice:after,.art-memory:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(125deg,transparent 0 23px,rgba(255,255,255,.035) 24px 25px,transparent 26px 53px);pointer-events:none}
+.art-cards span{position:relative;z-index:1;width:57px;height:84px;border-radius:9px;box-shadow:0 12px 24px #0006;font-size:26px;transition:transform .3s}
+.art-cards span:nth-child(1){transform:rotate(-16deg) translateY(5px)}
+.art-cards span:nth-child(2){transform:translateY(-13px) rotate(1deg);background:#f2a7d2;color:#34162d}
+.art-cards span:nth-child(3){transform:rotate(15deg) translateY(5px)}
+.arcade-card:hover .art-cards span:nth-child(1){transform:rotate(-23deg) translate(-4px,-4px)}
+.arcade-card:hover .art-cards span:nth-child(2){transform:translateY(-19px) rotate(5deg)}
+.arcade-card:hover .art-cards span:nth-child(3){transform:rotate(22deg) translate(4px,-4px)}
+.art-dice{background:radial-gradient(circle at 75% 12%,rgba(110,225,244,.22),transparent 40%),linear-gradient(135deg,#183e4b,#17233a 78%)}
+.art-dice span{position:relative;z-index:1;font-size:43px;color:#a3eaf0;text-shadow:0 0 24px rgba(112,229,247,.35)}
+.art-dice span:nth-child(2){color:#cbadff;transform:translateY(-13px) rotate(12deg)}
+.art-dice span:nth-child(3){color:#ffc477;transform:translateY(6px) rotate(-10deg)}
+.art-memory{background:radial-gradient(circle at 25% 15%,rgba(255,202,120,.2),transparent 43%),linear-gradient(135deg,#3a3022,#25213b 72%)}
+.art-memory span{position:relative;z-index:1;width:55px;height:78px;border-radius:9px;border-color:rgba(255,203,130,.5);background:rgba(255,255,255,.05);box-shadow:0 12px 22px #0005}
+.art-memory span:nth-child(2){background:#f5d39d;color:#2e2318;transform:translateY(-10px) rotate(5deg)}
+.arcade-card-content{padding:19px}
+.arcade-game-type{color:#a8a0ee;letter-spacing:.14em}
+.arcade-card h3{font-size:20px;letter-spacing:-.055em;margin:8px 0}
+.arcade-card-content>p{color:#a2afbf;font-size:10px;line-height:1.7;min-height:54px}
+.how-to-play{border-top:1px solid rgba(173,187,222,.13);margin-top:16px;padding-top:13px}
+.how-to-play summary{color:#d4d6ed;font-size:10px;font-weight:600}
+.how-to-play ol{color:#a7b2c5;font-size:9px;line-height:1.75}
+.how-to-play p{color:#8297aa;font-size:8px}
+.arcade-card-content>.button{margin-top:18px;border-radius:8px;background:linear-gradient(110deg,#bda7ff,#8ddfe8);color:#141626;font-size:8px;padding:12px}
+.arcade-card-content>.button:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.game-room{margin-top:24px;padding:23px;border:1px solid rgba(159,193,234,.2);border-radius:18px;background:radial-gradient(ellipse at 50% 0%,rgba(123,174,245,.08),transparent 60%),#151b28;box-shadow:0 16px 50px rgba(0,0,0,.2)}
+.game-room-heading{padding-bottom:19px;border-color:rgba(164,192,221,.15)}
+.game-room-heading h2{font-size:28px;letter-spacing:-.06em}
+.game-room-heading p{color:#9faec3;font-size:10px}
+.game-session-score{padding:10px 13px;border:1px solid rgba(172,157,255,.19);border-radius:9px;background:rgba(151,134,245,.07)}
+.game-session-score span{color:#a39acb}
+.game-session-score b{color:#c3b5ff}
+.game-mount{padding:21px 0 3px}
+.game-actions .button{border-radius:8px;padding:12px 15px}
+.game-actions .button-trade{background:linear-gradient(105deg,#bca8ff,#89e0e8);color:#151628}
+.game-actions .button-quiet{border-color:rgba(161,190,225,.25);background:rgba(255,255,255,.025);color:#c1cde0}
+.game-status{color:#96e9dc;font-size:10px}
+.game-table{padding:24px;border:1px solid rgba(104,225,207,.24);border-radius:16px;background:radial-gradient(ellipse at 50% 35%,#244c4b,#152f37 56%,#14202c 100%);box-shadow:inset 0 0 48px rgba(0,0,0,.25),0 14px 32px #0003}
+.game-hand-wrap{gap:22px}
+.game-hand{min-width:0;padding:15px;border:1px solid rgba(172,235,228,.13);border-radius:12px;background:rgba(4,17,22,.2)}
+.game-hand h3{color:#9bc7c5;letter-spacing:.16em}
+.playing-cards{gap:8px;min-height:130px}
+.playing-card{height:105px;min-width:72px;border-radius:9px;background:linear-gradient(145deg,#fffef4,#d7e3dc);box-shadow:0 10px 22px #0004;font-size:23px}
+.playing-card small{font-size:9px}
+.playing-card.hidden-card{border:1px solid #a5e8e0;background:repeating-linear-gradient(135deg,#25455a 0 7px,#1a3042 7px 14px);color:#d0c1ff}
+.hand-total{color:#a8f0db;font:10px var(--mono)}
+.dice-meta,.memory-meta{gap:9px;color:#9eb8c7}
+.dice-meta span,.memory-meta span{border:1px solid rgba(153,191,223,.15);border-radius:99px;background:rgba(255,255,255,.025);padding:7px 9px}
+.dice-row{gap:12px}
+.die-button{width:72px;height:76px;border:1px solid #ffffff80;border-radius:13px;background:linear-gradient(145deg,#ffffff,#c8d9e1);box-shadow:0 10px 22px #0004;color:#1b2432;transition:transform .18s,box-shadow .18s}
+.die-button:hover:not(:disabled){transform:translateY(-4px) rotate(-3deg);box-shadow:0 16px 28px #0005}
+.die-button.held{background:linear-gradient(145deg,#dbccff,#aeeef0);border-color:#d3c4ff;box-shadow:0 0 0 3px rgba(182,166,255,.18),0 12px 24px #0004}
+.die-button small{color:#566b7a;font-size:7px}
+.dice-result{border:1px solid rgba(156,235,219,.26);border-radius:10px;background:rgba(78,211,179,.09);color:#a4f1d9;padding:14px}
+.memory-grid{gap:10px;max-width:500px}
+.memory-card{border:1px solid rgba(176,157,255,.5);border-radius:11px;background:linear-gradient(145deg,#343051,#222a45);color:#c8b8ff;box-shadow:0 8px 20px #0004;font-size:24px;transition:transform .17s,background .17s,box-shadow .17s}
+.memory-card:not(:disabled):hover{transform:translateY(-3px) rotate(-2deg);box-shadow:0 13px 24px #0005}
+.memory-card.flipped,.memory-card.matched{border-color:rgba(156,238,232,.5);background:linear-gradient(145deg,#effcf2,#c9e4e7);color:#182b31}
+.memory-card.matched{opacity:.62}
+@media(max-width:920px){.arcade-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){
+ .casino-heading{align-items:flex-start;flex-direction:column;min-height:0;margin-top:18px;padding:28px 20px}
+ .casino-heading h1{font-size:clamp(43px,12vw,62px)}
+ .arcade-status{margin-top:4px}
+ .daily-challenge{align-items:flex-start;flex-direction:column;padding:19px}
+ .daily-challenge-side{align-items:flex-start}
+ .daily-challenge:after{right:9px;top:39px;font-size:54px}
+ .arcade-grid{grid-template-columns:1fr}
+ .arcade-card{display:grid;grid-template-columns:34% minmax(0,1fr)}
+ .arcade-card-art{height:100%;min-height:245px;flex-direction:column}
+ .arcade-card-content{padding:14px}
+ .arcade-card-content>p{min-height:0}
+ .game-room{padding:15px}
+ .game-room-heading{align-items:flex-start;flex-direction:column}
+ .game-session-score{align-items:flex-start}
+ .game-table{padding:13px}
+ .game-hand-wrap{grid-template-columns:1fr}
+ .playing-cards{min-height:105px}
+}
+@media(max-width:440px){
+ .arcade-card{grid-template-columns:1fr}
+ .arcade-card-art{min-height:145px;flex-direction:row}
+ .arcade-card-content{padding:16px}
+ .game-hand-wrap{gap:11px}
+ .playing-card{height:88px;min-width:61px}
+ .die-button{width:55px;height:60px}
+ .memory-grid{gap:6px}
+}
+@media(prefers-reduced-motion:reduce){
+ .arcade-card,.art-cards span,.die-button,.memory-card{transition:none}
+ .arcade-card:hover,.arcade-card.is-active{transform:none}
+}
