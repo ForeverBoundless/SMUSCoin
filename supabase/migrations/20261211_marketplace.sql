@@ -357,7 +357,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 
 drop trigger if exists refresh_marketplace_listing_file_count on public.marketplace_asset_files;
 create trigger refresh_marketplace_listing_file_count
