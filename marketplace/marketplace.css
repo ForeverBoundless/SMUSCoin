@@ -91,3 +91,23 @@
 @media(max-width:850px){.marketplace-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.marketplace-heading{align-items:flex-start;flex-direction:column}.marketplace-balance{width:100%}.marketplace-filters{grid-template-columns:1fr 1fr}.market-search{grid-column:1/-1}.owned-assets-grid,.offers-grid{grid-template-columns:1fr}}
 @media(max-width:560px){.marketplace-grid{grid-template-columns:1fr}.market-listing-card{display:grid;grid-template-columns:36% minmax(0,1fr)}.market-listing-image{aspect-ratio:auto;min-height:190px}.market-listing-body{padding:11px}.market-listing-bottom{align-items:flex-start;flex-direction:column}.market-listing-bottom .button{width:100%}.form-two{grid-template-columns:1fr}.market-dialog{padding:17px}}
+
+.market-card-actions{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.market-status{background:#ffffff09;border:1px solid var(--line);border-radius:3px;color:var(--muted);font:8px var(--mono);padding:6px 7px}
+.market-status.positive{border-color:#91dc7d44;color:#91dc7d}
+.market-status.pending{border-color:#ffbd6740;color:#ffbd67}
+.owned-asset-top>button{background:#dff36a12;border:1px solid #dff36a3a;border-radius:4px;color:var(--lime);font:8px var(--mono);padding:8px 9px}
+.listing-dialog-image{align-items:center;aspect-ratio:16/8;background:#10140f;border-radius:6px;display:flex;justify-content:center;margin-bottom:16px;overflow:hidden}
+.listing-dialog-image img{height:100%;object-fit:cover;width:100%}
+.market-dialog h2{font-size:25px;letter-spacing:-.055em;line-height:1.15;margin:7px 0}
+.listing-dialog-description{color:#acb29f;font-size:11px;line-height:1.7;white-space:pre-wrap}
+.listing-dialog-details{border-top:1px solid var(--line);display:grid;gap:10px;grid-template-columns:110px 1fr;margin-top:16px;padding-top:14px}
+.listing-dialog-details span{color:var(--muted);font-size:9px}
+.listing-dialog-details b{font:9px var(--mono);overflow-wrap:anywhere}
+.listing-dialog-footer{align-items:center;border-top:1px solid var(--line);display:flex;gap:12px;justify-content:space-between;margin-top:18px;padding-top:15px}
+.listing-dialog-footer>b{font:500 19px var(--mono)}
+.listing-dialog-footer>div{display:flex;flex-wrap:wrap;gap:7px;justify-content:flex-end}
+.offer-description{color:#c1c8b1;font-size:10px;line-height:1.6;margin:13px 0 0}
+.offer-description b{color:var(--lime)}
+.offer-message{background:#0e100d80;border-radius:4px;color:var(--muted);font-size:9px;line-height:1.6;margin:8px 0 0;padding:9px;white-space:pre-wrap}
+.marketplace-note .note-symbol{flex:none}
