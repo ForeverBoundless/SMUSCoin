@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#09090d">
+  <meta name="description" content="A wholly unnecessary SMUSCoin experience.">
+  <title>BEAUTY — SMUSCoin</title>
+  <style>
+    :root{color-scheme:dark;--cyan:#55f6ff;--pink:#ff35c8;--lime:#dfff55}
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0}
+    body{overflow:hidden;background:#08080d;color:#fff;font-family:Impact,"Arial Black",system-ui,sans-serif}
+    .back{position:fixed;z-index:5;top:20px;left:20px;color:#fff;text-decoration:none;font:11px ui-monospace,monospace;letter-spacing:.12em;border:1px solid #ffffff44;background:#08080da8;padding:10px 13px;border-radius:4px;backdrop-filter:blur(10px)}
+    .stage{min-height:100%;display:grid;place-items:center;position:relative;isolation:isolate;padding:80px 20px 120px}
+    .rgb-wash{position:absolute;inset:-25%;z-index:-2;background:conic-gradient(from 0deg,#ff005d,#ffb000,#a4ff00,#00f5ff,#5544ff,#ff00bb,#ff005d);filter:blur(100px);opacity:.42;animation:slow-spin 24s linear infinite}
+    .grid{position:absolute;inset:0;z-index:-1;background-image:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px);background-size:42px 42px;mask-image:radial-gradient(ellipse,black 10%,transparent 80%)}
+    .content{width:min(760px,100%);display:flex;align-items:center;flex-direction:column;gap:22px;text-align:center}
+    .kicker{font:10px ui-monospace,monospace;letter-spacing:.45em;color:#d7d7e6;text-transform:uppercase}
+    .photo-frame{width:min(68vw,430px);aspect-ratio:1;position:relative;padding:7px;border-radius:28px;background:linear-gradient(135deg,#ff2dcb,#39eaff,#b9ff33,#ff2dcb);background-size:300% 300%;animation:rgb-border 10s ease-in-out infinite;box-shadow:0 0 34px #ff2db455,0 0 70px #21e5ff35}
+    .photo-frame:before{content:"";position:absolute;inset:-8px;border-radius:34px;border:2px solid #ffffff40;pointer-events:none}
+    .photo-frame img{width:100%;height:100%;display:block;object-fit:cover;border-radius:22px;filter:saturate(1.45) contrast(1.08);animation:hue-drift 14s linear infinite}
+    h1{font-size:clamp(52px,11vw,112px);line-height:.82;letter-spacing:-.06em;margin:0;text-transform:uppercase;text-shadow:-3px 0 #ff24c8,3px 0 #20ebff,0 8px 30px #000}
+    .subtitle{font:11px ui-monospace,monospace;letter-spacing:.18em;color:#d9d9e9}
+    .controls{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px;margin-top:4px}
+    button{border:0;border-radius:4px;padding:13px 18px;background:linear-gradient(100deg,#ff32cb,#2deaff);color:#09090d;font:900 11px ui-monospace,monospace;letter-spacing:.12em;cursor:pointer;box-shadow:0 0 22px #24dcff33}
+    button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid white;outline-offset:4px}
+    .volume{display:flex;align-items:center;gap:9px;border:1px solid #ffffff38;border-radius:4px;background:#09090dbb;padding:9px 12px;font:10px ui-monospace,monospace}
+    input[type=range]{width:110px;accent-color:#30e8ff}
+    #audioStatus{min-height:14px;color:#c7c7da;font:9px ui-monospace,monospace;letter-spacing:.12em}
+    .note{max-width:480px;color:#9999aa;font:9px/1.6 ui-monospace,monospace}
+    @keyframes slow-spin{to{transform:rotate(360deg)}}
+    @keyframes rgb-border{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+    @keyframes hue-drift{to{filter:hue-rotate(360deg) saturate(1.45) contrast(1.08)}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important}}
+    @media(max-width:520px){.photo-frame{width:min(82vw,360px)}.stage{padding-top:72px}.kicker{letter-spacing:.22em}.subtitle{font-size:9px}}
+  </style>
+</head>
+<body>
+  <a class="back" href="../">← BACK TO SMUSCOIN</a>
+  <main class="stage">
+    <div class="rgb-wash" aria-hidden="true"></div>
+    <div class="grid" aria-hidden="true"></div>
+    <section class="content" aria-label="The beauty experience">
+      <div class="kicker">SMUSCOIN PRESENTS · AN IMPORTANT INTERRUPTION</div>
+      <div class="photo-frame"><img src="../Screenshot%202025-11-21%20150835.png" alt="The SMUSCoin portrait"></div>
+      <h1>ABSOLUTE<br>BEAUTY</h1>
+      <div class="subtitle">MAXIMUM AURA · MINIMUM PURPOSE</div>
+      <div class="controls">
+        <button id="musicButton" type="button">▶ START THE PHONK</button>
+        <label class="volume">VOLUME <input id="volume" type="range" min="0" max="0.28" step="0.01" value="0.15"><span id="volumeValue">15%</span></label>
+      </div>
+      <div id="audioStatus" role="status" aria-live="polite">SOUND OFF · PRESS START TO PLAY</div>
+      <div class="note">Original browser-generated phonk-inspired beat. Audio starts only when you press the button. RGB effects use smooth colour transitions rather than strobe flashes.</div>
+    </section>
+  </main>
+  <script>
+    (() => {
+      const button=document.getElementById("musicButton");
+      const volume=document.getElementById("volume");
+      const volumeValue=document.getElementById("volumeValue");
+      const status=document.getElementById("audioStatus");
+      let context=null,master=null,timer=null,nextTime=0,step=0,noiseBuffer=null;
+      const bpm=150,stepTime=60/bpm/4;
+      function makeNoise(){
+        const buffer=context.createBuffer(1,Math.floor(context.sampleRate*.25),context.sampleRate);
+        const data=buffer.getChannelData(0);
+        for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
+        return buffer;
+      }
+      function envelope(gain,time,peak,decay){
+        gain.gain.setValueAtTime(.0001,time);
+        gain.gain.exponentialRampToValueAtTime(Math.max(.0002,peak),time+.004);
+        gain.gain.exponentialRampToValueAtTime(.0001,time+decay);
+      }
+      function kick(time){
+        const osc=context.createOscillator(),gain=context.createGain();
+        osc.type="sine";osc.frequency.setValueAtTime(145,time);osc.frequency.exponentialRampToValueAtTime(43,time+.16);
+        envelope(gain,time,.9,.2);osc.connect(gain);gain.connect(master);osc.start(time);osc.stop(time+.22);
+      }
+      function bass(time,frequency,duration=.32){
+        const osc=context.createOscillator(),gain=context.createGain(),filter=context.createBiquadFilter();
+        osc.type="triangle";osc.frequency.setValueAtTime(frequency,time);osc.frequency.exponentialRampToValueAtTime(frequency*.96,time+duration);
+        filter.type="lowpass";filter.frequency.setValueAtTime(170,time);
+        envelope(gain,time,.42,duration);osc.connect(filter);filter.connect(gain);gain.connect(master);osc.start(time);osc.stop(time+duration+.02);
+      }
+      function snare(time){
+        const src=context.createBufferSource(),filter=context.createBiquadFilter(),gain=context.createGain();
+        src.buffer=noiseBuffer;filter.type="highpass";filter.frequency.value=1300;
+        envelope(gain,time,.23,.13);src.connect(filter);filter.connect(gain);gain.connect(master);src.start(time);src.stop(time+.15);
+      }
+      function hat(time,accent=false){
+        const src=context.createBufferSource(),filter=context.createBiquadFilter(),gain=context.createGain();
+        src.buffer=noiseBuffer;filter.type="highpass";filter.frequency.value=accent?9000:6500;
+        envelope(gain,time,accent ? .10 : .045,.035);src.connect(filter);filter.connect(gain);gain.connect(master);src.start(time);src.stop(time+.05);
+      }
+      function bell(time,frequency){
+        const a=context.createOscillator(),b=context.createOscillator(),gain=context.createGain();
+        a.type="square";b.type="sine";a.frequency.value=frequency;b.frequency.value=frequency*1.48;
+        envelope(gain,time,.09,.22);a.connect(gain);b.connect(gain);gain.connect(master);
+        a.start(time);b.start(time);a.stop(time+.24);b.stop(time+.24);
+      }
+      function schedule(currentStep,time){
+        const kicks=[0,6,8,14],snares=[4,12],bassline=[55,55,65.41,73.42,49,49,65.41,55,55,55,73.42,65.41,49,49,65.41,73.42];
+        if(kicks.includes(currentStep))kick(time);
+        if(snares.includes(currentStep))snare(time);
+        if(currentStep%2===0)hat(time,currentStep%4===0);
+        if([0,3,6,8,11,14].includes(currentStep))bass(time,bassline[currentStep],currentStep%4===0 ? .38 : .25);
+        if([2,6,10,14].includes(currentStep))bell(time,[440,523.25,392,587.33][Math.floor(currentStep/4)]);
+      }
+      async function start(){
+        const Audio=window.AudioContext||window.webkitAudioContext;
+        if(!Audio){status.textContent="WEB AUDIO IS NOT AVAILABLE IN THIS BROWSER";return;}
+        context=new Audio();
+        master=context.createGain();master.gain.value=Number(volume.value);master.connect(context.destination);
+        noiseBuffer=makeNoise();await context.resume();
+        step=0;nextTime=context.currentTime+.05;
+        timer=window.setInterval(()=>{
+          while(nextTime<context.currentTime+.12){
+            schedule(step,nextTime);nextTime+=stepTime;step=(step+1)%16;
+          }
+        },25);
+        button.textContent="■ STOP THE PHONK";status.textContent="PLAYING · 150 BPM · ORIGINAL SYNTHETIC BEAT";
+      }
+      async function stop(){
+        if(timer!==null){clearInterval(timer);timer=null;}
+        if(context){const old=context;context=null;try{await old.close();}catch(e){}}
+        master=null;button.textContent="▶ START THE PHONK";status.textContent="SOUND OFF · PRESS START TO PLAY";
+      }
+      button.addEventListener("click",()=>{if(context)stop();else start().catch(()=>{status.textContent="AUDIO COULD NOT START · TRY AGAIN";});});
+      volume.addEventListener("input",()=>{
+        const value=Number(volume.value);volumeValue.textContent=Math.round(value*100)+"%";
+        if(master)master.gain.setTargetAtTime(value,context.currentTime,.025);
+      });
+      document.addEventListener("visibilitychange",()=>{if(document.hidden&&context)stop();});
+    })();
+  </script>
+</body>
+</html>
