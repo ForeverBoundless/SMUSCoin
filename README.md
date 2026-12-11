@@ -53,6 +53,10 @@ The top-left portrait links to the beauty page. It uses smooth RGB colour cyclin
 
 For an existing installation, run supabase/migrations/20261211_reliability_fixes.sql once in the Supabase SQL Editor. It repairs missing profiles for existing auth users, adds a safe authenticated profile-repair function, installs the all-account leaderboard RPC, and adds server-side 24-hour market aggregates. Existing profile balances are not changed.
 
+## Profile concurrency hardening
+
+After the reliability update, run `supabase/migrations/20261211_profile_race_hardening.sql` once in the Supabase SQL Editor. It makes the account-trigger and profile-repair paths idempotent under concurrent requests. It does not reset or modify existing profiles or balances.
+
 ## Peer-to-peer digital marketplace
 
 The marketplace lives at `/marketplace/`. Members can publish digital-file listings, purchase them with SB, transfer item ownership, withdraw or relist their own items, and make barter offers that exchange two owned digital assets with an optional SB addition. The database migration is `supabase/migrations/20261211_marketplace.sql`; see [MARKETPLACE.md](MARKETPLACE.md) for the workflow, data model and access rules.
