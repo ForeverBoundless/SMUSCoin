@@ -10,7 +10,8 @@ SMUSCoin is an unofficial, non-tradable parody and paper-trading simulator. User
 - Each new account receives 10,000 fictional SMUS Bucks once.
 - Shared virtual constant-product market pool with 0.5% in-game fee.
 - Buy and sell paper trades; the price moves with trade activity.
-- Price history chart, simulated market cap and volume, portfolio, leaderboard, and public trade tape.
+- Price history chart with 1H/24H/7D/30D/all ranges, simulated market cap, 24-hour high/low/volume/trade count, portfolio performance estimates, per-account trade history, leaderboard, and public trade tape.
+- Slippage tolerance and database-enforced minimum-received protection against unexpected price movement.
 - Atomic database-side trades; browser clients cannot directly change balances, pool reserves, or trade history.
 
 ## Supabase setup
@@ -26,8 +27,13 @@ A separate Supabase project is required. Create a new project for SMUSCoin in th
 
 ## Game model
 
-The virtual pool starts with 100,000 SB and 1,000,000 SMUS, so the initial simulated spot price is 0.1 SB per SMUS. Each trade is processed by the place_smus_trade PostgreSQL function in one transaction. The function locks the market row, validates the signed-in user and balance, updates the pool and profile, and writes a trade and price-history tick.
+The virtual pool starts with 100,000 SB and 1,000,000 SMUS, so the initial simulated spot price is 0.1 SB per SMUS. Each trade is processed by the place_smus_trade PostgreSQL function in one transaction. The function locks the market row, validates the signed-in user and balance, checks the minimum received amount, updates the pool and profile, and writes a trade and price-history tick.
 
 ## Important
 
 All balances, supply, orders, prices, volume, and performance are fictional game data. No deposits, withdrawals, payment, real-world redemption, blockchain, or actual token exist. SMUSCoin is an unofficial parody and is not affiliated with or endorsed by St. Michaels University School.
+
+
+## Updating an existing installation
+
+If you already ran the original `supabase/schema.sql`, run `supabase/migrations/20261211_exchange_enhancements.sql` once in the Supabase SQL Editor. This replaces the trade function with a version that enforces the quote's minimum received amount inside the same database transaction. The front end calls the updated three-argument function.
