@@ -407,7 +407,27 @@ begin
   from public.marketplace_listings
   where id = p_listing_id
   for update;
-  if not found or v_listing.status <> 'active' then
+  if not found then
+    raise exception 'This listing is no longer available for purchase.';
+  end if;
+
+  -- A concurrent request may have completed while this request waited for the listing lock.
+  select * into v_existing
+  from public.marketplace_transactions
+  where buyer_id = v_user and idempotency_key = p_idempotency_key;
+  if found then
+    if v_existing.listing_id <> p_listing_id then
+      raise exception 'This purchase request key was already used for another listing.';
+    end if;
+    return jsonb_build_object(
+      'transaction_id',v_existing.id,
+      'listing_id',v_existing.listing_id,
+      'amount_sb',v_existing.amount_sb,
+      'already_processed',true
+    );
+  end if;
+
+  if v_listing.status <> 'active' then
     raise exception 'This listing is no longer available for purchase.';
   end if;
   if v_listing.seller_id = v_user then
@@ -508,10 +528,16 @@ begin
   end if;
   if v_listing.seller_id = v_user then raise exception 'You cannot make an offer on your own listing.'; end if;
 
+  perform a.id
+  from public.marketplace_assets a
+  where a.id in (v_listing.asset_id,p_offered_asset_id)
+  order by a.id
+  for update;
+
   select * into v_target_asset from public.marketplace_assets
-  where id = v_listing.asset_id for update;
+  where id = v_listing.asset_id;
   select * into v_offer_asset from public.marketplace_assets
-  where id = p_offered_asset_id for update;
+  where id = p_offered_asset_id;
   if v_target_asset.owner_id <> v_listing.seller_id then
     raise exception 'The listed digital item has changed owners.';
   end if;
