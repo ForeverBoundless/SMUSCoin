@@ -254,7 +254,7 @@ async function openListing(listingId) {
   if(!listing) return;
   state.selectedListing=listing;
   const isOwner=listing.seller_id===state.user?.id;
-  const isTradeable=listing.allow_trade&&listing.status!=="offer_only" ? true : listing.allow_trade;
+  const isTradeable=Boolean(listing.allow_trade);
   const statusText=listing.status==="offer_only"?"Offers only":"Available to buy";
   $("listingDialogContent").innerHTML=
     '<div class="listing-dialog-image">'+(safeImage(listing.image_url)?'<img src="'+escapeHtml(safeImage(listing.image_url))+'" alt="'+escapeHtml(listing.image_alt||listing.title)+'">':'<div class="market-listing-image-placeholder">DIGITAL ITEM</div>')+'</div>'+
@@ -275,6 +275,7 @@ async function openListing(listingId) {
 async function beginPurchase(listing) {
   if(!state.user) { window.location.href="../?auth=login"; return; }
   if(!state.profile) { toast("Your SB balance could not be loaded."); return; }
+  state.purchaseKey=null;
   state.selectedListing=listing;
   $("purchaseListingTitle").textContent=listing.title;
   $("purchaseListingPrice").textContent=money(listing.price_sb);
@@ -606,9 +607,8 @@ async function handleSession(session) {
   state.user=user;
   if(changed){state.profile=null;state.myListings=[];state.assets=[];state.assetFiles=[];state.offers=[];}
   try {
-    await loadProfile();
     if(user) await refreshAccountData();
-    else {renderMyListings();renderAssets();renderOffers();}
+    else {state.profile=null;updateAccount();renderMyListings();renderAssets();renderOffers();}
     setStatus(user?"Connected":"Browse only",user?"connected":"");
   } catch(error) {
     state.profile=null;updateAccount();
