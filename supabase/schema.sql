@@ -67,7 +67,7 @@ grant select on public.profiles,public.market_state,public.market_ticks,public.t
 revoke insert,update,delete on public.profiles,public.market_state,public.market_ticks,public.trades from anon,authenticated;
 
 create or replace function public.create_smus_profile()
-returns trigger language plpgsql security definer set search_path=public,pg_temp as $$
+returns trigger language plpgsql security definer set search_path='' as $$
 declare chosen_handle text;
 begin
   chosen_handle:=left(regexp_replace(coalesce(new.raw_user_meta_data->>'handle','trader'),'[^A-Za-z0-9_]','','g'),20);
@@ -85,9 +85,10 @@ $$;
 drop trigger if exists on_auth_user_created_smus on auth.users;
 create trigger on_auth_user_created_smus after insert on auth.users
 for each row execute procedure public.create_smus_profile();
+revoke all on function public.create_smus_profile() from public,anon,authenticated;
 
 create or replace function public.place_smus_trade(p_side text,p_amount numeric)
-returns jsonb language plpgsql security definer set search_path=public,pg_temp as $$
+returns jsonb language plpgsql security definer set search_path='' as $$
 declare
   v_user uuid:=auth.uid();
   v_profile public.profiles%rowtype;
@@ -141,5 +142,5 @@ begin
 end;
 $$;
 
-revoke all on function public.place_smus_trade(text,numeric) from public;
+revoke all on function public.place_smus_trade(text,numeric) from public,anon;
 grant execute on function public.place_smus_trade(text,numeric) to authenticated;
