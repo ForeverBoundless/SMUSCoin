@@ -286,6 +286,9 @@ async function loadMarket() {
   changeEl.className="price-change "+(change>.0001?"positive":change<-.0001?"negative":"neutral");
   changeEl.innerHTML=(change>0?"+":"")+n(change,2)+"% <small>24H</small>";
   $("chartRange").textContent=state.ticks.length?state.range.toUpperCase()+" PRICE HISTORY":"AWAITING FIRST TRADE";
+  $("chartEmpty").textContent=state.ticksError
+    ?"Price history unavailable. Current market pricing is still available."
+    :"No trades yet. The market is waiting for its first imaginary investor.";
   $("chartEmpty").classList.toggle("hidden",state.ticks.length>0);
   const partialFailure=Boolean(state.ticksError||state.tradesError||state.historyError||state.leaderboardError||state.marketStatsError);
   $("marketDataStatus").textContent=(partialFailure?"Market connected · some panels unavailable":"Market data live")+" · "+new Date().toLocaleTimeString();
