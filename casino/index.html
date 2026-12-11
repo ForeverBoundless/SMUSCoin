@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10120f">
+  <meta name="description" content="SmooCoin Casino is a free-play card and dice arcade. No wagers, SB stakes or payouts.">
+  <title>SmooCoin Casino — SMUSCoin</title>
+  <link rel="icon" href="../Screenshot%202025-11-21%20150835.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="./casino.css">
+  <script type="module" src="./casino.js"></script>
+</head>
+<body>
+  <div class="disclosure-bar"><span class="pulse-dot"></span> FREE-PLAY ARCADE <i>·</i> NO WAGERS <i>·</i> NO SB STAKES OR PAYOUTS</div>
+  <header class="topbar">
+    <div class="brand">
+      <a class="brand-photo-link" href="../beauty/" aria-label="Open the beauty page"><img src="../Screenshot%202025-11-21%20150835.png" alt="Open the beauty page"></a>
+      <a class="brand-name" href="../" aria-label="SMUSCoin home"><span>SMUS<span class="brand-accent">COIN</span><small>IMAGINARY MARKETS</small></span></a>
+    </div>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="../#market">Market</a>
+      <a href="../marketplace/">Marketplace</a>
+      <a href="../purchases/">Purchases</a>
+      <a class="active" href="./" aria-current="page">SmooCoin Casino</a>
+      <a href="../#portfolio">Portfolio</a>
+    </nav>
+    <div class="account-nav">
+      <a class="button button-quiet" href="../">SMUSCoin home</a>
+    </div>
+  </header>
+
+  <main class="page-wrap casino-page">
+    <section class="casino-heading">
+      <div>
+        <div class="eyebrow">THE SMOOCOIN ARCADE</div>
+        <h1>SmooCoin <span>Casino</span></h1>
+        <p>Cards, dice and strange little challenges. Play for a score and a bit of bragging rights.</p>
+      </div>
+      <div class="arcade-status"><span class="live-dot"></span> FREE PLAY</div>
+    </section>
+
+    <section class="casino-notice panel">
+      <div class="notice-emblem">!</div>
+      <div><b>Practice games only. Nothing is staked or paid out.</b><p>These games do not accept SB, Smoobox or any other currency as a wager. Scores are for the current browser session and cannot be exchanged for items, balances or prizes.</p></div>
+    </section>
+
+    <section class="daily-challenge panel">
+      <div class="daily-challenge-copy">
+        <div class="eyebrow">TODAY'S RANDOM CHALLENGE</div>
+        <h2 id="dailyChallengeTitle">Loading today's challenge…</h2>
+        <p id="dailyChallengeDescription"></p>
+      </div>
+      <div class="daily-challenge-side"><span id="dailyChallengeGame">ARCADE CHALLENGE</span><button id="playDailyChallenge" class="button button-trade" type="button">Play challenge</button></div>
+    </section>
+
+    <section class="arcade-section">
+      <div class="arcade-section-title"><div><div class="eyebrow">CHOOSE A TABLE</div><h2>Games</h2></div><span class="arcade-count">3 FREE-PLAY GAMES</span></div>
+      <div class="arcade-grid">
+        <article class="arcade-card">
+          <div class="arcade-card-art art-cards"><span>A</span><span>7</span><span>K</span></div>
+          <div class="arcade-card-content">
+            <div class="arcade-game-type">CARD GAME · STANDARD + SMOO RULE</div>
+            <h3>Smoo 21</h3>
+            <p>Get closer to 21 than the dealer without going over. Sevens can shift between one and seven.</p>
+            <details class="how-to-play">
+              <summary>How to play</summary>
+              <ol>
+                <li>Press Deal to receive two cards. The dealer also receives two cards, with one kept hidden until you stand.</li>
+                <li>Choose Hit to draw another card or Stand to end your turn.</li>
+                <li>Aces count as 1 or 11. Jacks, queens and kings count as 10.</li>
+                <li><b>Smoo rule:</b> every seven can count as either 1 or 7. The game chooses the highest total that does not exceed 21.</li>
+                <li>After you stand, the dealer draws until reaching 17. The higher total wins; going over 21 loses the round.</li>
+              </ol>
+              <p>Rounds change only your session record. There are no chips, bets or currency rewards.</p>
+            </details>
+            <button class="button button-trade" data-open-game="twentyone" type="button">Open game</button>
+          </div>
+        </article>
+
+        <article class="arcade-card">
+          <div class="arcade-card-art art-dice"><span>⚄</span><span>⚅</span><span>⚂</span></div>
+          <div class="arcade-card-content">
+            <div class="arcade-game-type">DICE GAME · YAHTZEE-STYLE</div>
+            <h3>Five Dice: Flux</h3>
+            <p>Build the strongest five-die hand in three rolls. A changing Flux face adds a twist.</p>
+            <details class="how-to-play">
+              <summary>How to play</summary>
+              <ol>
+                <li>Start a round to roll five dice. You have up to three rolls in total.</li>
+                <li>Click any die to lock it. Locked dice stay where they are while the others reroll.</li>
+                <li>After the third roll, the hand is scored automatically.</li>
+                <li>Hands score by their strongest pattern: five of a kind, straight, four of a kind, full house, three of a kind or total sum.</li>
+                <li><b>Flux rule:</b> a face is chosen at the start of each round. Rolling three or more dice showing that face adds 15 bonus points.</li>
+              </ol>
+              <p>The points are only a game score; they are not SB and cannot be spent or transferred.</p>
+            </details>
+            <button class="button button-trade" data-open-game="dice" type="button">Open game</button>
+          </div>
+        </article>
+
+        <article class="arcade-card">
+          <div class="arcade-card-art art-memory"><span>✦</span><span>?</span><span>✦</span></div>
+          <div class="arcade-card-content">
+            <div class="arcade-game-type">CARD PUZZLE · MEMORY</div>
+            <h3>Pair Panic</h3>
+            <p>Flip cards two at a time, remember their positions and clear the board in as few moves as possible.</p>
+            <details class="how-to-play">
+              <summary>How to play</summary>
+              <ol>
+                <li>Press New board to shuffle 16 face-down cards. There are eight matching pairs.</li>
+                <li>Choose two cards to reveal them. If the symbols match, they stay face up.</li>
+                <li>If they do not match, they turn face down again after a brief pause.</li>
+                <li>Continue until all eight pairs are found. Your result is the number of moves needed.</li>
+                <li>Try to beat your own previous move count. There is no time limit or stake.</li>
+              </ol>
+            </details>
+            <button class="button button-trade" data-open-game="memory" type="button">Open game</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="gameRoom" class="game-room panel">
+      <div class="game-room-heading">
+        <div><div class="eyebrow">NOW PLAYING</div><h2 id="activeGameTitle">Smoo 21</h2><p id="activeGameSubtitle">A no-stakes card challenge.</p></div>
+        <div class="game-session-score"><span>SESSION SCORE</span><b id="sessionScore">0 W · 0 L · 0 T</b></div>
+      </div>
+      <div id="gameMount" class="game-mount"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><div class="footer-brand">SMUS<span>COIN</span> <i>·</i> VIVAT SMUSCOINITAS</div><div>FREE-PLAY ARCADE <span>© 2026</span></div></footer>
+</body>
+</html>
