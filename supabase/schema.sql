@@ -246,7 +246,7 @@ returns table (
 )
 language sql
 stable
-security definer
+security invoker
 set search_path=''
 as $$
   with market_price as (
@@ -360,7 +360,7 @@ create or replace function public.get_smus_leaderboard(p_limit integer default 1
 returns table(id uuid,handle text,portfolio_value numeric,rank bigint)
 language sql
 stable
-security definer
+security invoker
 set search_path=''
 as $$
   with market_price as (
@@ -388,7 +388,7 @@ create or replace function public.get_smus_market_24h_stats()
 returns table(volume_sb numeric,trade_count bigint,high_price numeric,low_price numeric)
 language sql
 stable
-security definer
+security invoker
 set search_path=''
 as $$
   select
