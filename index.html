@@ -37,7 +37,7 @@
         <div class="chart-ranges" role="group" aria-label="Chart time range">
           <button type="button" data-range="1h">1H</button><button type="button" data-range="24h" class="active">24H</button><button type="button" data-range="7d">7D</button><button type="button" data-range="30d">30D</button><button type="button" data-range="all">ALL</button>
         </div>
-        <div class="chart-wrap"><div class="chart-y-labels"><span id="chartHigh">0.100</span><span id="chartMid">0.100</span><span id="chartLow">0.100</span></div><canvas id="priceChart" aria-label="Simulated SMUS price history chart"></canvas><div id="chartEmpty" class="chart-empty hidden">No trades yet. The market is waiting for its first imaginary investor.</div></div>
+        <div class="chart-wrap"><div class="chart-y-labels"><span id="chartHigh">0.100</span><span id="chartMid">0.100</span><span id="chartLow">0.100</span></div><canvas id="priceChart" aria-label="Simulated SMUS price history chart. Move your pointer across the graph to inspect a timestamp and price." tabindex="0"></canvas><div id="chartTooltip" class="chart-tooltip hidden" role="status" aria-live="polite"></div><div id="chartEmpty" class="chart-empty hidden">No trades yet. The market is waiting for its first imaginary investor.</div></div>
         <div class="chart-footer"><span><i class="legend-dot"></i> SIMULATED PRICE</span><span id="chartRange">ALL AVAILABLE HISTORY</span></div>
       </article>
       <div class="stats-stack">
@@ -62,7 +62,7 @@
         <div class="trade-tabs" role="tablist" aria-label="Trade side"><button id="buyTab" class="trade-tab active buy" type="button" role="tab" aria-selected="true">Buy SMUS</button><button id="sellTab" class="trade-tab" type="button" role="tab" aria-selected="false">Sell SMUS</button></div>
         <form id="tradeForm">
           <label for="tradeAmount" id="amountLabel">You pay</label>
-          <div class="amount-input-wrap"><input id="tradeAmount" type="number" min="0.01" step="0.01" placeholder="0.00" inputmode="decimal" required><span id="amountUnit">SB</span></div>
+          <div class="amount-input-wrap"><input id="tradeAmount" type="number" min="0.00000001" step="0.00000001" placeholder="0.00" inputmode="decimal" required><span id="amountUnit">SB</span><button id="maxTradeButton" class="max-trade-button" type="button" disabled aria-label="Use your full available balance">MAX</button></div><p id="amountWarning" class="impact-warning hidden" role="status"></p>
           <div class="balance-row"><span id="availableLabel">Available SMUSBucks</span><b id="availableBalance">Checking session…</b></div>
           <div class="quote-box">
             <div><span id="quoteReceiveLabel">Estimated received</span><b id="quoteReceive">— SMUS</b></div>
