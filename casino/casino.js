@@ -206,13 +206,14 @@ function flipMemory(index) {
       if(game.cards.every(c=>c.matched)) {
         game.done=true;
         if(state.score.memoryBest===null||game.moves<state.score.memoryBest)state.score.memoryBest=game.moves;
-        setTimeout(()=>{renderMemory();setGameStatus("Board cleared in "+game.moves+" moves.");},100);
+        setTimeout(()=>{if(state.game!=="memory"||state.memory!==game)return;renderMemory();setGameStatus("Board cleared in "+game.moves+" moves.");},100);
       } else {renderMemory();setGameStatus("Pair found. Keep going.");}
       return;
     }
     game.locked=true;
     renderMemory();
     setTimeout(()=>{
+      if(state.game!=="memory"||state.memory!==game)return;
       a.flipped=false;b.flipped=false;game.flipped=[];game.locked=false;
       renderMemory();setGameStatus("No match. Try to remember those positions.");
     },750);
@@ -239,6 +240,12 @@ function loadDailyChallenge() {
 }
 function activateGame(game,scroll=true) {
   state.game=game;
+  document.querySelectorAll(".arcade-card").forEach(card=>{
+    const button=card.querySelector("[data-open-game]");
+    const active=button?.dataset.openGame===game;
+    card.classList.toggle("is-active",active);
+    if(button)button.setAttribute("aria-pressed",String(active));
+  });
   const titles={twentyone:"Smoo 21",dice:"Five Dice: Flux",memory:"Pair Panic"};
   const subtitles={
     twentyone:"A classic 21-style card game with flexible sevens. No wagers.",
