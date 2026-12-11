@@ -58,3 +58,30 @@
 .max-trade-button:disabled{cursor:not-allowed;opacity:.35}
 .amount-warning{margin-top:8px}
 #priceChart:focus-visible{outline:1px solid #74e8ef;outline-offset:3px;border-radius:5px}
+
+
+/* Shared navigation treatment across every SMUSCoin section */
+.topbar{position:relative;z-index:20;background:rgba(16,18,15,.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.main-nav{align-items:center;gap:clamp(11px,1.55vw,23px)}
+.main-nav a{font-size:11px;white-space:nowrap;transition:color .18s ease}
+.main-nav a:focus-visible{border-radius:3px;outline:2px solid var(--lime);outline-offset:5px}
+@media(max-width:850px){
+ .topbar{row-gap:13px}
+ .main-nav{order:3;width:100%;padding:3px 0 1px}
+ .main-nav a{flex:none}
+}
+@media(max-width:560px){
+ .main-nav{gap:17px;overflow-x:auto;overscroll-behavior-x:contain;padding-bottom:6px;scrollbar-width:thin}
+ .main-nav a{font-size:10px}
+}
+/* The immersive page uses the same header, floating over its full-screen canvas. */
+.beauty-topbar{position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:1440px;margin:0;padding:14px 3.5%;background:rgba(8,7,13,.82);border-bottom:1px solid rgba(255,255,255,.14);box-shadow:0 12px 42px rgba(0,0,0,.18);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.beauty-topbar .main-nav a.active{color:var(--cyan)}
+.beauty-topbar .main-nav a:focus-visible{outline-color:var(--cyan)}
+.beauty-topbar .connection-status{color:#d6d9eb}
+.beauty-topbar .connection-status>span{background:var(--lime);box-shadow:0 0 12px var(--lime)}
+.beauty-topbar .connection-status b{color:var(--cyan);font-weight:500}
+.beauty-topbar .button-quiet{border-color:#ffffff40;color:#e7e7f0}
+.beauty-topbar .button-quiet:hover{border-color:var(--cyan);color:var(--cyan)}
+@media(max-width:850px){.beauty-topbar{padding:12px 18px}}
+@media(max-width:560px){.beauty-topbar{padding:10px 14px}.beauty-topbar .account-nav{margin-left:auto}}
