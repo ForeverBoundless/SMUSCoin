@@ -20,7 +20,7 @@ if (configured) {
 const $ = id => document.getElementById(id);
 const n = (v,d=2) => Number(v||0).toLocaleString("en-CA",{minimumFractionDigits:d,maximumFractionDigits:d});
 const money = v => "SB " + n(v,2);
-const state = { user:null, profile:null, profileError:null, market:null, ticks:[], trades:[], history:[], leaders:[], side:"buy", loading:false, range:"24h", leaderboardError:null, marketError:null, ticksError:null, tradesError:null, historyError:null, marketStatsError:null };
+const state = { user:null, profile:null, profileError:null, market:null, ticks:[], trades:[], history:[], leaders:[], side:"buy", loading:false, range:"24h", minimumReceiveRaw:null, leaderboardError:null, marketError:null, ticksError:null, tradesError:null, historyError:null, marketStatsError:null };
 let authGeneration=0;
 let marketLoadGeneration=0;
 let profileLoadPromise=null;
@@ -78,6 +78,7 @@ function updateAccount() {
 function quote() {
   const amount=Number($("tradeAmount").value);
   if(!Number.isFinite(amount)||amount<=0||!state.market){
+    state.minimumReceiveRaw=null;
     $("quoteReceive").textContent="—";$("minimumReceive").textContent="—";$("quoteFee").textContent="—";$("priceImpact").textContent="—";$("impactWarning").classList.add("hidden");return;
   }
   const x=Number(state.market.pool_sb), y=Number(state.market.pool_smus), f=.005;
@@ -98,6 +99,7 @@ function quote() {
     $("minimumReceive").textContent=n(out*(1-tolerance),8)+" SB";
     $("quoteFee").textContent=money(fee);
   }
+  state.minimumReceiveRaw=out*(1-tolerance);
   $("priceImpact").textContent=n(impact,2)+"% approx.";
   $("priceImpact").classList.toggle("impact-high",impact>=5);
   $("impactWarning").classList.toggle("hidden",impact<5);
@@ -364,9 +366,7 @@ async function trade(e) {
   e.preventDefault();if(!state.user||!state.profile||state.loading)return;
   const amount=Number($("tradeAmount").value);
   if(!Number.isFinite(amount)||amount<=0){tradeMsg("Enter an amount greater than zero.",true);return;}
-  const tolerance=Number($("slippageSelect").value||.01);
-  const receiveText=$("minimumReceive").textContent;
-  const minimum=Number(receiveText.replace(/,/g,"").replace(/[^0-9.]/g,""));
+  const minimum=Number(state.minimumReceiveRaw);
   if(!Number.isFinite(minimum)||minimum<=0){tradeMsg("Could not calculate a safe minimum received amount. Refresh and try again.",true);return;}
   state.loading=true;updateAccount();tradeMsg("");
   let result;
@@ -485,6 +485,8 @@ async function init() {
     $("authMessage").textContent=configError
       ? "Invalid Supabase configuration: "+configError.message
       : "Configure supabase-config.js after creating the project and running the database setup script.";
+    $("marketDataStatus").textContent=configError?"Supabase configuration error":"Supabase setup required";
+    $("marketDataStatus").classList.add("error");
     $("tradeSubmit").textContent="Backend setup required";
     $("chartEmpty").classList.remove("hidden");
     drawChart();
@@ -523,7 +525,12 @@ async function init() {
         if(state.user){state.profileError=err;updateAccount();drawHistory();console.warn("Account profile retry failed:",err);}
       }
     }
-    await loadMarket();
+    try{await loadMarket();}
+    catch(err){
+      console.warn("Market refresh failed:",err);
+      $("marketDataStatus").textContent="Market refresh failed: "+(err.message||"unknown error");
+      $("marketDataStatus").classList.add("error");
+    }
   },15000);
 }
 init();
