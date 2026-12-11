@@ -35,6 +35,17 @@ Files are limited to 50 MB each. Images are limited to 10 MB. The listing form s
 
 Run `supabase/migrations/20261211_marketplace.sql` in the SMUSCoin Supabase SQL Editor after the original SMUSCoin schema and existing reliability migrations. This creates the marketplace tables, indexes, RLS policies, Storage buckets and transaction functions. It does not alter existing balances, market reserves, trades or purchases.
 
+## Troubleshooting: table missing from the schema cache
+
+If the page reports `PGRST205` or `Could not find the table 'public.marketplace_listings' in the schema cache`, the Marketplace migration has not been installed in the Supabase project configured by the site, or the Data API cache has not picked up the new table.
+
+1. Open the [SMUSCoin Supabase SQL Editor](https://supabase.com/dashboard/project/yxiwxrxjbuudugcnhxie/sql/new).
+2. Open [the Marketplace migration SQL](https://raw.githubusercontent.com/ForeverBoundless/SMUSCoin/main/supabase/migrations/20261211_marketplace.sql), copy its full contents, paste them into the SQL Editor and run them. Do this after the base schema and reliability migration.
+3. Verify the table exists by running `select to_regclass('public.marketplace_listings');`. It should return `public.marketplace_listings`.
+4. The migration requests a PostgREST schema reload at the end. If the relation exists but the API still reports it missing, run `notify pgrst, 'reload schema';` and check that `public` is included in the project's Data API exposed schemas.
+
+The app displays this setup panel automatically when it receives the missing-table error. The migration must be run by a Supabase project owner or another role with schema-change permissions; the browser cannot create the tables safely.
+
 The browser cannot insert marketplace transactions or change asset owners. Do not grant public clients broader table or Storage permissions than the migration specifies. All functions that move SB or ownership are `SECURITY DEFINER`, validate `auth.uid()`, use a fixed empty search path, and have execution revoked from `PUBLIC` and `anon`.
 
 ## Seller workflow
