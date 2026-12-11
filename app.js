@@ -2,7 +2,21 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const cfg = window.SMUS_SUPABASE_CONFIG || {};
 const configured = Boolean(cfg.url && cfg.anonKey && !cfg.url.includes("YOUR_") && !cfg.anonKey.includes("YOUR_"));
-const sb = configured ? createClient(cfg.url, cfg.anonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }) : null;
+let sb = null;
+let configError = null;
+if (configured) {
+  try {
+    const projectUrl = new URL(cfg.url);
+    if (projectUrl.protocol !== "https:" || !projectUrl.hostname.endsWith(".supabase.co")) {
+      throw new Error("Use the HTTPS URL from your Supabase project's API settings.");
+    }
+    sb = createClient(cfg.url, cfg.anonKey, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+    });
+  } catch (error) {
+    configError = error;
+  }
+}
 const $ = id => document.getElementById(id);
 const n = (v,d=2) => Number(v||0).toLocaleString("en-CA",{minimumFractionDigits:d,maximumFractionDigits:d});
 const money = v => "SB " + n(v,2);
@@ -181,11 +195,18 @@ async function init() {
   $("accountButton").addEventListener("click",()=>$("portfolio").scrollIntoView({behavior:"smooth"}));
   $("guestButton").addEventListener("click",()=>showAuth(false));
   window.addEventListener("resize",drawChart);
-  if(!configured){
-    status("Backend setup required","error");$("backendNotice").classList.remove("hidden");
-    $("authSubmit").disabled=true;$("authSubmit").textContent="Supabase setup required";
-    $("authMessage").textContent="Configure supabase-config.js after running the database setup script.";
-    $("tradeSubmit").textContent="Backend setup required";$("chartEmpty").classList.remove("hidden");drawChart();return;
+  if(!sb){
+    status(configError ? "Configuration error" : "Backend setup required","error");
+    $("backendNotice").classList.remove("hidden");
+    $("authSubmit").disabled=true;
+    $("authSubmit").textContent="Supabase setup required";
+    $("authMessage").textContent=configError
+      ? "Invalid Supabase configuration: "+configError.message
+      : "Configure supabase-config.js after creating the project and running the database setup script.";
+    $("tradeSubmit").textContent="Backend setup required";
+    $("chartEmpty").classList.remove("hidden");
+    drawChart();
+    return;
   }
   status("Connecting","");
   try{
