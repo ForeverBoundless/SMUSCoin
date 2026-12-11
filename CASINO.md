@@ -1,6 +1,6 @@
-# SmooCoin Casino
+# SMUSCoin Casino
 
-SmooCoin Casino is a separate free-play arcade at `/casino/`. It includes card and dice games with written rules. There are no wagers, no SB or Smoobox stakes, no currency payouts and no redeemable prizes. Scores are held only for the current browser session.
+SMUSCoin Casino is a separate free-play arcade at `/casino/`. It includes card and dice games with written rules. There are no wagers, no SMUSBucks stakes, no currency payouts and no redeemable prizes. Scores are held only for the current browser session.
 
 ## Smoo 21
 
