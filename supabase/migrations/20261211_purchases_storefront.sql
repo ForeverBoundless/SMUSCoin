@@ -32,6 +32,32 @@ create index if not exists products_catalogue_order_idx
 create index if not exists products_category_idx
   on public.products(category) where status = 'published';
 
+comment on column public.products.popularity_score is
+  'Editorial catalogue ranking input (0–1000); buyer_count is the measured unique-buyer total.';
+comment on column public.products.buyer_count is
+  'Maintained by a database trigger; counts distinct users with at least one completed purchase.';
+
+create or replace function public.set_smus_product_updated_at()
+returns trigger
+language plpgsql
+set search_path = ''
+as $
+begin
+  new.updated_at := now();
+  if new.status = 'published' and old.status is distinct from 'published' and new.published_at is null then
+    new.published_at := now();
+  end if;
+  return new;
+end;
+$;
+
+drop trigger if exists set_smus_product_updated_at on public.products;
+create trigger set_smus_product_updated_at
+  before update on public.products
+  for each row execute function public.set_smus_product_updated_at();
+
+revoke all on function public.set_smus_product_updated_at() from public, anon, authenticated;
+
 create table if not exists public.purchases (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete restrict,
