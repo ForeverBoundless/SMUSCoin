@@ -161,7 +161,7 @@ function updatePerformance() {
     if(t.side==="buy"){units+=qty;cost+=cash;}
     else if(units>0){
       const average=cost/units,closed=Math.min(qty,units);
-      realized+=(cash-fee)-average*closed;
+      realized+=cash-average*closed;
       cost-=average*closed;units-=closed;
     }
   }
@@ -203,7 +203,7 @@ async function trade(e) {
   if(!Number.isFinite(amount)||amount<=0){tradeMsg("Enter an amount greater than zero.",true);return;}
   const tolerance=Number($("slippageSelect").value||.01);
   const receiveText=$("minimumReceive").textContent;
-  const minimum=Number(receiveText.replace(/[^0-9.]/g,""));
+  const minimum=Number(receiveText.replace(/,/g,"").replace(/[^0-9.]/g,""));
   if(!Number.isFinite(minimum)||minimum<=0){tradeMsg("Could not calculate a safe minimum received amount. Refresh and try again.",true);return;}
   state.loading=true;updateAccount();tradeMsg("");
   const {data,error}=await sb.rpc("place_smus_trade",{p_side:state.side,p_amount:amount,p_min_receive:minimum});
