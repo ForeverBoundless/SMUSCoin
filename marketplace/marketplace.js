@@ -52,6 +52,25 @@ function money(value) {
 function setMessage(id, message, error = false) {
   const el = $(id); el.textContent = message || ""; el.classList.toggle("error", Boolean(error));
 }
+function isMissingMarketplaceTable(error) {
+  const message=String(error?.message||"");
+  return error?.code==="PGRST205" ||
+    /Could not find the table ['"]?public\.marketplace_listings['"]? in the schema cache/i.test(message);
+}
+function showMarketplaceLoadError(error) {
+  const setup=$("marketSchemaSetup");
+  if(isMissingMarketplaceTable(error)) {
+    setup.classList.remove("hidden");
+    setMessage("browseMessage","Marketplace data tables have not been installed in this Supabase project.",true);
+    $("browseEmpty").classList.add("hidden");
+    $("loadMoreListings").classList.add("hidden");
+    setStatus("Database setup needed","error");
+    return;
+  }
+  setup.classList.add("hidden");
+  setMessage("browseMessage",error?.message||"Could not load the marketplace.",true);
+  $("browseEmpty").classList.add("hidden");
+}
 function toast(message) {
   const el = $("marketToast"); el.textContent = message; el.classList.add("show");
   clearTimeout(toast.timer); toast.timer = setTimeout(() => el.classList.remove("show"), 2800);
@@ -153,6 +172,7 @@ async function loadListings(reset = false) {
     const {data,error,count}=await query;
     if(generation!==state.listingGeneration)return;
     if(error) throw error;
+    $("marketSchemaSetup").classList.add("hidden");
     state.listings=reset?(data||[]):state.listings.concat(data||[]);
     state.offset=offset+(data||[]).length;
     state.total=count||0;
@@ -163,8 +183,7 @@ async function loadListings(reset = false) {
     $("loadMoreListings").textContent="Load more";
   } catch(error) {
     if(generation!==state.listingGeneration)return;
-    setMessage("browseMessage",error.message||"Could not load the marketplace.",true);
-    $("browseEmpty").classList.add("hidden");
+    showMarketplaceLoadError(error);
     $("loadMoreListings").classList.add("hidden");
   } finally {
     if(generation===state.listingGeneration){
