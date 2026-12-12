@@ -10,6 +10,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../styles.css">
+  <script src="../supabase-config.js"></script>
+  <script type="module" src="../account-header.js"></script>
   <style>
     :root{
       color-scheme:dark;
@@ -183,8 +185,11 @@
       <a href="../#leaderboard">Leaderboard</a>
     </nav>
     <div class="account-nav">
+      <span class="auth-state-label" data-auth-status aria-live="polite">CHECKING SESSION</span>
       <span class="connection-status"><span></span> <b id="audioState">RANDOM MODE</b></span>
-      <a class="button button-quiet" href="../?auth=login">Sign in</a>
+      <a class="button button-quiet" data-auth-sign-in href="../?auth=login">Sign in</a>
+      <button class="button button-quiet hidden" data-auth-sign-out data-shared-sign-out type="button">Sign out</button>
+      <a class="account-button hidden" data-auth-user href="../#portfolio"><span data-auth-initial>?</span><b data-auth-handle>Account</b></a>
     </div>
   </header>
 
