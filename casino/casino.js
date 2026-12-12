@@ -19,7 +19,7 @@ function freshStats(){
     memory:{completed:0,best:{easy:null,standard:null,expert:null}},
     baccarat:{player:0,banker:0,ties:0,rounds:0},
     poker:{wins:0,losses:0,ties:0,hands:0},
-    craps:{wins:0,losses:0,rounds:0}
+    craps:{wins:0,losses:0,pushes:0,rounds:0}
   };
 }
 const state={
@@ -75,7 +75,7 @@ function updateRecord(){
     line=s.completed+" CLEARED · BEST "+(best===null?"—":best+" MOVES");
   }
   if(game==="baccarat")line="PLAYER "+s.player+" · BANKER "+s.banker+" · TIES "+s.ties;
-  if(game==="craps")line=s.wins+" W · "+s.losses+" L · "+s.rounds+" ROUNDS";
+  if(game==="craps")line=s.wins+" W · "+s.losses+" L · "+s.pushes+" PUSH · "+s.rounds+" ROUNDS";
   $("sessionScore").textContent=line;
 }
 function updateGameHeader(game){
@@ -565,7 +565,8 @@ function rollCraps(){
   g.history=g.history.slice(0,8);
   if(g.phase==="comeout"){
     if(total===7||total===11)finishCraps("wins","Natural "+total+". The come-out roll wins.");
-    else if(total===2||total===3||total===12)finishCraps("losses",total+" on the come-out. Craps; the round ends.");
+    else if(total===2||total===3)finishCraps("losses",total+" on the come-out. The pass-line round loses.");
+    else if(total===12)finishCraps("pushes","12 on the come-out. The pass-line result is a push.");
     else{
       g.point=total;g.phase="point";
       renderCraps();status("Point is "+total+". Keep rolling until you hit "+total+" or roll a 7.");
@@ -591,7 +592,7 @@ function renderCraps(){
         '<div class="craps-die '+(g.die1?"rolled":"")+'">'+(g.die1?DIE_GLYPHS[g.die1]:"—")+'</div>'+
         '<div class="craps-die '+(g.die2?"rolled":"")+'">'+(g.die2?DIE_GLYPHS[g.die2]:"—")+'</div></div>'+
         '<div class="craps-total">'+(g.lastTotal===null?"READY TO ROLL":String(g.lastTotal))+'</div>'+
-        '<div class="craps-result-label">'+(g.result?(g.result==="wins"?"ROUND WON":"ROUND LOST"):g.phase==="point"?"POINT "+g.point+" · ROLL AGAIN":"COME-OUT ROLL")+'</div>'+
+        '<div class="craps-result-label">'+(g.result?(g.result==="wins"?"ROUND WON":g.result==="pushes"?"PUSH":"ROUND LOST"):g.phase==="point"?"POINT "+g.point+" · ROLL AGAIN":"COME-OUT ROLL")+'</div>'+
       '</div>'+
       '<div class="craps-history"><div class="scoreboard-heading"><b>ROLL HISTORY</b><span>THIS SHOOTER</span></div>'+
         (g.history.length?'<div class="craps-history-row">'+g.history.map((r,i)=>'<div><small>#'+(g.rolls-i)+'</small><b>'+DIE_GLYPHS[r.die1]+' '+DIE_GLYPHS[r.die2]+'</b><strong>'+r.total+'</strong><em>'+(r.phase==="comeout"?"COME-OUT":"POINT")+'</em></div>').join("")+'</div>':'<p>No rolls yet. Your results will appear here.</p>')+
@@ -599,7 +600,7 @@ function renderCraps(){
     '</div>'+
     '<div class="game-control-deck"><div class="control-context"><small>SHOOTER CONTROLS</small><b>'+(complete?"Shooter round complete":g.phase==="point"?"Point is "+g.point:"Come-out roll")+'</b></div>'+
       '<div class="game-actions">'+(complete?'<button id="newCrapsButton" class="button button-trade" type="button">New shooter</button>':'<button id="rollCrapsButton" class="button button-trade" type="button">Roll dice <span>→</span></button><button id="newCrapsButton" class="button button-quiet" type="button">New shooter</button>')+'</div></div>'+
-    '<div class="game-rule-strip"><b>PASS-LINE RULES</b><span>Come-out 7/11 wins; 2/3/12 loses. Otherwise that total becomes the point. Hit the point before a 7 to win. No stake is placed and no payout exists.</span></div>';
+    '<div class="game-rule-strip"><b>PASS-LINE RULES</b><span>Come-out 7/11 wins; 2/3 loses; 12 pushes. Otherwise that total becomes the point. Hit the point before a 7 to win. No stake is placed and no payout exists.</span></div>';
   const roll=$("rollCrapsButton");
   if(roll)roll.addEventListener("click",rollCraps);
   $("newCrapsButton").addEventListener("click",initCraps);
