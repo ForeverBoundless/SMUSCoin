@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10120f">
-  <meta name="description" content="SMUSCoin Casino is a free-play card and dice arcade. No wagers or stakes in SMUSCoin or SMUSBucks.">
+  <meta name="description" content="SMUSCoin Casino: card and dice games played with fictional SMUSBucks, or free for practice.">
   <title>SMUSCoin Casino — SMUSCoin</title>
   <link rel="icon" href="../Screenshot%202025-11-21%20150835.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,7 +17,7 @@
   <script type="module" src="./casino.js"></script>
 </head>
 <body>
-  <div class="disclosure-bar"><span class="pulse-dot"></span> FREE-PLAY ARCADE <i>·</i> NO WAGERS <i>·</i> NO SB STAKES OR PAYOUTS</div>
+  <div class="disclosure-bar"><span class="pulse-dot"></span> FICTIONAL SMUSBUCKS <i>·</i> NO REAL MONEY <i>·</i> FREE PRACTICE AVAILABLE</div>
   <header class="topbar">
     <div class="brand">
       <a class="brand-photo-link" href="../beauty/" aria-label="Open the beauty page"><img src="../Screenshot%202025-11-21%20150835.png" alt="Open the beauty page"></a>
@@ -45,14 +45,14 @@
       <div>
         <div class="eyebrow">SMUSCOIN · THE AFTER-HOURS ARCADE</div>
         <h1>SMUSCoin <span>Casino</span></h1>
-        <p>Six complete table games with proper rules, turn controls and session records. Pick a table and play without stakes.</p><div class="casino-hero-tags"><span>CARDS</span><span>DICE</span><span>MEMORY</span><span>FREE PLAY</span></div>
+        <p>Six complete table games with proper rules, turn controls and session records. Pick a table, then bet SMUSBucks or practise for free.</p><div class="casino-hero-tags"><span>CARDS</span><span>DICE</span><span>MEMORY</span><span>SB TABLES</span></div>
       </div>
-      <div class="arcade-status"><span class="live-dot"></span><span>OPEN TABLES</span><b>FREE PLAY</b></div>
+      <div class="arcade-status"><span class="live-dot"></span><span>OPEN TABLES</span><b>SB OR FREE</b></div>
     </section>
 
     <section class="casino-notice panel">
       <div class="notice-emblem">!</div>
-      <div><b>Session games only. No currency is involved.</b><p>These are self-contained practice games. They do not accept SMUSCoin or SMUSBucks stakes, award balances, or offer prizes. Scores stay in this browser session.</p></div>
+      <div><b>Fictional SMUSBucks only. No real money.</b><p>Sign in to bet SB at five tables. Bets and payouts change the same balance you trade with, and every table has a small house edge. SB cannot be bought or cashed out. Table records stay in this browser session.</p></div>
     </section>
 
     <section class="daily-challenge panel">
@@ -142,11 +142,12 @@
             <p>Build the strongest five-die pattern in three rolls. Lock dice, chase straights and use the changing Flux face.</p>
             <div class="game-card-facts"><span>5 DICE</span><span>3 ROLLS</span><span>HAND SCORING</span></div>
             <details class="how-to-play"><summary>How to play</summary><ol>
-              <li>Five dice are rolled automatically at the start. This is roll 1 of a maximum of 3.</li>
+              <li>Five dice are rolled at the start of each round. This is roll 1 of a maximum of 3.</li>
               <li>Tap any dice you want to hold. On each reroll, only unheld dice are rolled again. You can reroll up to twice.</li>
               <li>Score the hand early, or score after your third roll. You cannot reroll after the third roll.</li>
               <li>The highest-priority pattern counts: five of a kind, large straight, four of a kind, full house, small straight, three of a kind, two pairs, one pair, then chance (the sum of the dice).</li>
               <li>Each round picks one Flux face. Three or more dice showing that face add 15 bonus points to the hand score.</li>
+              <li>When betting, you get back: five of a kind 5×, large straight 2×, four of a kind 1.5×, full house 1×, small straight 0.5×, anything lower nothing. The Flux face adds 0.5× to a paying hand, and your third roll scores automatically.</li>
             </ol></details>
             <button class="button button-trade" data-open-game="dice" type="button" aria-pressed="false">Take a seat <span>→</span></button>
           </div>
@@ -277,7 +278,7 @@
               <li>Any other total (4, 5, 6, 8, 9 or 10) becomes the point.</li>
               <li>Keep rolling the two dice. Roll the point again before a 7 to win.</li>
               <li>If a 7 appears before the point, it is a seven-out and the round is lost. Other totals leave the point in play.</li>
-              <li>The table shows the point, current roll and recent history. It is a rules practice only: no stake or payout exists.</li>
+              <li>The table shows the point, current roll and recent history. When betting, your stake is placed with the first roll.</li>
             </ol></details>
             <button class="button button-trade" data-open-game="craps" type="button" aria-pressed="false">Take a seat <span>→</span></button>
           </div>
@@ -290,19 +291,29 @@
         <div class="game-room-title">
           <div class="eyebrow"><span class="table-live-dot"></span> TABLE IN SESSION <span id="activeGameCode">TABLE 01</span></div>
           <h2 id="activeGameTitle">SMUS 21</h2>
-          <p id="activeGameSubtitle">A complete blackjack-style game with no stakes.</p>
+          <p id="activeGameSubtitle">A complete blackjack-style game.</p>
         </div>
         <div class="game-session-score">
           <div><span>THIS TABLE'S RECORD</span><b id="sessionScore">0 W · 0 L · 0 T</b></div>
           <button id="resetSessionButton" class="reset-session-button" type="button">Reset session stats</button>
         </div>
       </div>
+      <div class="bet-bar">
+        <div class="bet-modes" role="group" aria-label="Play mode">
+          <button id="betFreeMode" type="button" aria-pressed="true">Practice</button>
+          <button id="betSbMode" type="button" aria-pressed="false" disabled>Bet SB</button>
+        </div>
+        <label id="betAmountField" class="bet-field hidden" for="betAmount">BET (SB)<input id="betAmount" type="number" min="1" max="1000" step="1" value="10" inputmode="decimal"></label>
+        <label id="betSideField" class="bet-field hidden" for="betSide">ON<select id="betSide"><option value="player">Player</option><option value="banker">Banker</option><option value="ties">Tie</option></select></label>
+        <div class="bet-balance"><span>BALANCE</span><b id="betBalance">—</b></div>
+        <p id="betNote" role="status"></p>
+      </div>
       <div class="game-status" id="gameStatus" role="status" aria-live="polite">Choose a table to begin.</div>
       <div id="gameMount" class="game-mount"></div>
-      <div class="game-room-footer"><span>SESSION-ONLY SCOREKEEPING</span><span>NO CHIPS · NO WAGERS · NO SMUSCOIN / SMUSBUCKS</span></div>
+      <div class="game-room-footer"><span>SESSION-ONLY SCOREKEEPING</span><span>FICTIONAL SB · NO REAL-MONEY VALUE</span></div>
     </section>
   </main>
 
-  <footer class="site-footer"><div class="footer-brand">SMUS<span>COIN</span> <i>·</i> VIVAT SMUSCOINITAS</div><div>FREE-PLAY ARCADE <span>© 2026</span></div></footer>
+  <footer class="site-footer"><div class="footer-brand">SMUS<span>COIN</span> <i>·</i> VIVAT SMUSCOINITAS</div><div>SMUSCOIN CASINO <span>© 2026</span></div></footer>
 </body>
 </html>

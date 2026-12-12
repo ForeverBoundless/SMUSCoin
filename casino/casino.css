@@ -671,3 +671,18 @@
  .game-actions .button{font-size:11px}
  .baccarat-round-info{font-size:8px}
 }
+
+/* Bet bar */
+.bet-bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding:14px 25px;border-bottom:1px solid rgba(160,184,221,.12)}
+.bet-modes{display:flex;border:1px solid rgba(165,190,221,.25);border-radius:9px;padding:3px}
+.bet-modes button{border:0;border-radius:6px;background:transparent;color:#cad9e9;font:700 12px var(--mono);padding:8px 13px}
+.bet-modes button[aria-pressed="true"]{background:linear-gradient(105deg,#bba6ff,#86dfe8);color:#151728}
+.bet-modes button:disabled{opacity:.4;cursor:not-allowed}
+.bet-field{display:flex;align-items:center;gap:8px;margin:0;font-size:11px}
+.bet-field input,.bet-field select{border:1px solid rgba(157,191,220,.25);border-radius:7px;background:#111b29;color:#d8e7f3;font:14px var(--mono);padding:8px 10px}
+.bet-field input{width:100px}
+.bet-balance{display:flex;flex-direction:column;margin-left:auto;text-align:right}
+.bet-balance span{color:var(--muted);font:9px var(--mono);letter-spacing:.1em}
+.bet-balance b{font:600 16px var(--mono);color:#dff36a}
+.bet-bar p{flex-basis:100%;margin:0;color:#9fb0c4;font-size:12px;line-height:1.55}
+@media(max-width:740px){.bet-bar{padding:12px 15px}}
