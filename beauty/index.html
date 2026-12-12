@@ -23,7 +23,7 @@
     .beauty-ambient{position:fixed;z-index:0;inset:-28%;pointer-events:none;opacity:.62;filter:blur(56px);background:conic-gradient(from 5deg,#ff005e,#ffb000,#dfff00,#00f5ff,#4a49ff,#ff00bb,#ff005e);animation:beauty-ambient-spin 27s linear infinite;will-change:transform}
     .beauty-grid{position:fixed;z-index:1;inset:-40%;pointer-events:none;opacity:.16;background-image:linear-gradient(#ffffff20 1px,transparent 1px),linear-gradient(90deg,#ffffff20 1px,transparent 1px);background-size:38px 38px;transform:perspective(620px) rotateX(63deg) rotateZ(-12deg) scale(1.5);mask-image:radial-gradient(ellipse at center,#000 20%,transparent 72%);animation:beauty-grid-drift 26s linear infinite;will-change:transform}
     .beauty-beat-glow{position:fixed;z-index:2;inset:-15%;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(ellipse at 50% 48%,transparent 14%,#ff2bcd35 62%,#5cecff45);opacity:var(--beauty-pulse,.2);transition:opacity .06s linear}
-    #particleField{position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
+    #particleField{position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
     .beauty-stage{position:relative;z-index:3;display:grid;place-items:center;flex:1;min-height:0;width:100%;padding:clamp(12px,3vw,36px);isolation:isolate;overflow:hidden}
     .beauty-stage:before,.beauty-stage:after{content:"";position:absolute;inset:5%;pointer-events:none;border:1px solid #ffffff10;clip-path:polygon(0 0,15% 0,15% 1px,1px 1px,1px 15%,0 15%,0 0,100% 0,100% 15%,calc(100% - 1px) 15%,calc(100% - 1px) 1px,85% 1px,85% 0);opacity:.7}
     .beauty-stage:after{inset:9%;transform:rotate(180deg);opacity:.38}
