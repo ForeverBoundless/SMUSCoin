@@ -1,22 +1,6 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { supabase as sb, supabaseError as configError, supabaseConfigured as configured } from "./supabase-client.js";
+import "./account-header.js";
 
-const cfg = window.SMUS_SUPABASE_CONFIG || {};
-const configured = Boolean(cfg.url && cfg.anonKey && !cfg.url.includes("YOUR_") && !cfg.anonKey.includes("YOUR_"));
-let sb = null;
-let configError = null;
-if (configured) {
-  try {
-    const projectUrl = new URL(cfg.url);
-    if (projectUrl.protocol !== "https:" || !projectUrl.hostname.endsWith(".supabase.co")) {
-      throw new Error("Use the HTTPS URL from your Supabase project's API settings.");
-    }
-    sb = createClient(cfg.url, cfg.anonKey, {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-    });
-  } catch (error) {
-    configError = error;
-  }
-}
 const $ = id => document.getElementById(id);
 const n = (v,d=2) => Number(v||0).toLocaleString("en-CA",{minimumFractionDigits:d,maximumFractionDigits:d});
 const money = v => "SB " + n(v,2);
