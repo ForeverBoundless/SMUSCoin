@@ -33,9 +33,10 @@
     </nav>
     <div class="account-nav">
       <span id="marketConnectionStatus" class="connection-status"><span></span> Connecting</span>
-      <a id="marketSignInButton" class="button button-quiet" href="../?auth=login">Sign in</a>
-      <button id="marketSignOutButton" class="button button-quiet hidden" type="button">Sign out</button>
-      <a id="marketAccountButton" class="account-button hidden" href="../#portfolio"><span id="marketAccountInitial">?</span><b id="marketAccountHandle">Account</b></a>
+      <span class="auth-state-label" data-auth-status aria-live="polite">CHECKING SESSION</span>
+      <a id="marketSignInButton" class="button button-quiet" data-auth-sign-in href="../?auth=login">Sign in</a>
+      <button id="marketSignOutButton" class="button button-quiet hidden" data-auth-sign-out type="button">Sign out</button>
+      <a id="marketAccountButton" class="account-button hidden" data-auth-user href="../#portfolio"><span id="marketAccountInitial" data-auth-initial>?</span><b id="marketAccountHandle" data-auth-handle>Account</b></a>
     </div>
   </header>
 
