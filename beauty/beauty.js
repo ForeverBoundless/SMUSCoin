@@ -6,7 +6,9 @@
   const beatGlow = document.getElementById("beatGlow");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const colours = ["#ff43cb", "#70f6ff", "#dfff5a", "#ffb25c", "#986dff", "#ffffff"];
-  const bellScale = [440, 466.16, 523.25, 587.33, 659.25, 698.46, 783.99, 880, 932.33, 1046.5];
+  // F-minor cowbell notes and a repeating 16-step motif give the loop a darker drift-phonk identity.
+  const bellScale = [698.46, 830.61, 932.33, 1046.5, 1244.51, 1396.91];
+  const cowbellPattern = [0, 0, 3, 2, 4, 3, 1, 0, 4, 3, 2, 5, 3, 2, 1, 0];
   const bassNotes = [29, 29, 31, 29, 32, 29, 34, 32, 27, 29, 32, 31, 34, 32, 29, 27];
 
   let width = 0, height = 0, dpr = 1;
@@ -129,7 +131,7 @@
   function makeDistortion() {
     const shaper = audio.createWaveShaper();
     const curve = new Float32Array(4096);
-    const amount = 17;
+    const amount = 25;
     for (let i = 0; i < curve.length; i++) {
       const x = i * 2 / (curve.length - 1) - 1;
       curve[i] = (1 + amount) * x / (1 + amount * Math.abs(x));
@@ -167,7 +169,7 @@
     const bassShelf = audio.createBiquadFilter();
     bassShelf.type = "lowshelf";
     bassShelf.frequency.value = 112;
-    bassShelf.gain.value = 6.5;
+    bassShelf.gain.value = 8.5;
 
     const shaper = makeDistortion();
     const compressor = audio.createDynamicsCompressor();
@@ -177,7 +179,7 @@
     compressor.attack.value = 0.004;
     compressor.release.value = 0.18;
     analyser = audio.createAnalyser(); analyser.fftSize = 128; analyser.smoothingTimeConstant = 0.8;
-    const output = audio.createGain(); output.gain.value = 0.38;
+    const output = audio.createGain(); output.gain.value = 0.34;
 
     mix.connect(bassShelf);
     bassShelf.connect(shaper);
@@ -230,11 +232,11 @@
     const gain = audio.createGain();
     const filter = audio.createBiquadFilter();
     oscillator.type = "sine";
-    oscillator.frequency.setValueAtTime(172, time);
-    oscillator.frequency.exponentialRampToValueAtTime(33, time + 0.23);
+    oscillator.frequency.setValueAtTime(190, time);
+    oscillator.frequency.exponentialRampToValueAtTime(32, time + 0.2);
     filter.type = "lowpass";
-    filter.frequency.value = 145;
-    envelope(gain, time, 0.92 * accent, 0.29, 0.0015);
+    filter.frequency.value = 160;
+    envelope(gain, time, 1.04 * accent, 0.27, 0.0015);
     oscillator.connect(filter);
     filter.connect(gain);
     // Keep the kick/sub mono and dry so the low end stays tight and cheap to render.
@@ -266,10 +268,10 @@
     }
 
     gritFilter.type = "lowpass";
-    gritFilter.frequency.setValueAtTime(185, time);
+    gritFilter.frequency.setValueAtTime(300, time);
     gritFilter.Q.value = 1.25;
     envelope(subGain, time, 0.96 * accent, duration, 0.008);
-    envelope(gritGain, time, 0.19 * accent, Math.min(0.24, duration), 0.004);
+    envelope(gritGain, time, 0.26 * accent, Math.min(0.24, duration), 0.004);
 
     sub.connect(subGain);
     grit.connect(gritFilter);
@@ -284,10 +286,10 @@
   }
 
   function snare(time, accent = 1, pan = 0) {
-    noise(time, .42 * accent, .19, "bandpass", 1900, pan, .72);
-    noise(time + .014, .2 * accent, .14, "highpass", 4800, pan * -.65, .6);
-    tone(time, 185, .15, .22 * accent, "triangle", pan, 700);
-    noise(time + .034, .16 * accent, .13, "bandpass", 1300, pan * .5, .9);
+    noise(time, .49 * accent, .18, "bandpass", 2050, pan, .82);
+    noise(time + .012, .24 * accent, .13, "highpass", 5100, pan * -.65, .65);
+    tone(time, 178, .14, .24 * accent, "triangle", pan, 760);
+    noise(time + .03, .19 * accent, .12, "bandpass", 1450, pan * .5, 1);
     visualPulse = Math.max(visualPulse, .72 * accent);
     if (accent > .9) shockwave(.6);
   }
@@ -300,12 +302,15 @@
     const a = audio.createOscillator(), b = audio.createOscillator();
     const filter = audio.createBiquadFilter(), gain = audio.createGain(), stereo = audio.createStereoPanner();
     a.type = "square"; b.type = "square";
-    a.frequency.setValueAtTime(frequency, time); b.frequency.setValueAtTime(frequency * 1.503, time);
-    filter.type = "bandpass"; filter.frequency.setValueAtTime(1550 + frequency * .24, time); filter.Q.value = 1.2;
+    a.detune.setValueAtTime(-5, time); b.detune.setValueAtTime(8, time);
+    a.frequency.setValueAtTime(frequency, time); b.frequency.setValueAtTime(frequency * 1.487, time);
+    filter.type = "bandpass"; filter.frequency.setValueAtTime(1750 + frequency * .29, time); filter.Q.value = 2.05;
     stereo.pan.setValueAtTime(pan, time);
-    envelope(gain, time, .19 * accent, .2, .0015);
-    a.connect(filter); b.connect(filter); filter.connect(gain); gain.connect(stereo); routeVoice(stereo);
-    a.start(time); b.start(time); a.stop(time + .23); b.stop(time + .23);
+    envelope(gain, time, .25 * accent, .16, .0012);
+    a.connect(filter); b.connect(filter); filter.connect(gain); gain.connect(stereo);
+    // Keep the cowbell sharp and forward; only a little reverb softens the edges.
+    stereo.connect(dryBus); stereo.connect(reverbInput);
+    a.start(time); b.start(time); a.stop(time + .19); b.stop(time + .19);
   }
 
   function scratch(time, accent = 1) {
@@ -333,24 +338,29 @@
   }
 
   function scheduleStep(s, time, currentBar) {
-    const kicks = currentBar % 4 === 3 ? [0,3,6,8,10,13,14] : [0,3,7,8,11,14];
-    if (kicks.includes(s)) kick(time, s === 0 || s === 8 ? 1 : .74 + Math.random() * .18);
+    const kicks = currentBar % 4 === 3 ? [0,3,6,8,10,12,14,15] : [0,3,6,8,11,14];
+    if (kicks.includes(s)) kick(time, s === 0 || s === 8 ? 1.08 : .82 + Math.random() * .16);
     if (s === 4 || s === 12) snare(time, s === 4 ? 1 : .88 + Math.random() * .12, s === 4 ? -.08 : .08);
     if (s === 15 && currentBar % 2 === 1) snare(time, .48, .2);
 
     if (s % 2 === 0) hat(time, .72 + Math.random() * .35, s === 6 || s === 14, (Math.random() - .5) * 1.4);
-    else if (Math.random() < .28) hat(time, .38, false, (Math.random() - .5) * 1.8);
+    else if (Math.random() < .42) hat(time, .46, false, (Math.random() - .5) * 1.8);
 
-    if ([0,6,8,11,14].includes(s)) {
+    if ([0,3,6,8,11,14].includes(s)) {
       const midi = bassNotes[(currentBar * 3 + s) % bassNotes.length];
       const next = bassNotes[(currentBar * 3 + s + 2) % bassNotes.length];
-      bass(time, midi, s === 6 || s === 14 ? .31 : .46, Math.random() < .72 ? next : null, s === 0 || s === 8 ? 1 : .78);
+      bass(time, midi, s === 3 || s === 6 || s === 14 ? .31 : .46, Math.random() < .78 ? next : null, s === 0 || s === 8 ? 1 : .84);
     }
 
+    // Repeating minor-key cowbell phrases replace the old random-note melody.
     const bells = currentBar % 2 === 0 ? [0,2,3,6,8,10,11,14] : [0,2,5,6,8,11,13,14,15];
-    if (bells.includes(s) && Math.random() < .9) {
-      const degree = (s * 3 + currentBar * 2 + Math.floor(Math.random() * 3)) % bellScale.length;
-      cowbell(time, bellScale[degree] * (Math.random() < .16 ? 2 : 1), s % 4 === 0 ? 1 : .72, Math.sin(s * .85) * .82);
+    if (bells.includes(s)) {
+      const degree = cowbellPattern[(s + currentBar * 2) % cowbellPattern.length];
+      const accent = s % 4 === 0 ? 1.12 : .88;
+      cowbell(time, bellScale[degree], accent, Math.sin(s * .85) * .62);
+      if ([3,11,15].includes(s) && currentBar % 2 === 1) {
+        cowbell(time + .065, bellScale[(degree + 2) % bellScale.length], .44, -Math.sin(s * .85) * .48);
+      }
     }
 
     if (s === 7 && currentBar % 2 === 0) hatRoll(time + .012, 4);
