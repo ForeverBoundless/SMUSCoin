@@ -499,3 +499,121 @@
  .playing-card,.craps-die{animation:none!important}
  .die-button,.memory-card,.poker-hold-card{transition:none!important}
 }
+
+
+/* Readability pass: keep explanatory text comfortably legible on every table. */
+.arcade-card-art{height:168px;border-radius:16px 16px 0 0}
+.arcade-card-content{padding:20px;gap:2px}
+.arcade-game-type{font:600 10px/1.5 var(--mono);letter-spacing:.12em}
+.arcade-card h3{font-size:23px;line-height:1.2;margin:9px 0}
+.arcade-card-content>p{font-size:14px;line-height:1.65;min-height:0}
+.game-card-facts{gap:7px;margin-top:14px}
+.game-card-facts span{font:500 9px/1.35 var(--mono);letter-spacing:.08em;padding:6px 8px}
+.how-to-play{margin-top:16px;padding-top:13px}
+.how-to-play summary{font-size:15px;line-height:1.45;font-weight:650}
+.how-to-play ol{font-size:13px;line-height:1.75;padding-left:21px;margin:11px 0 15px}
+.how-to-play li{margin:0 0 8px;padding-left:2px}
+.arcade-card-content>.button{font-size:13px;padding:13px 15px;margin-top:12px}
+.arcade-card-content>.button span{font-size:18px}
+
+.casino-notice b{font-size:14px}
+.casino-notice p{font-size:13px;line-height:1.65}
+.daily-challenge .eyebrow,.daily-challenge-side>span{font-size:10px}
+.daily-challenge h2{font-size:24px}
+.daily-challenge p{font-size:13px;line-height:1.65}
+.daily-challenge-side .button{font-size:13px;padding:13px 16px}
+.arcade-section-title h2{font-size:clamp(27px,3vw,35px)}
+.arcade-count{font-size:11px}
+
+.game-room-title .eyebrow{font-size:10px}
+.game-room-title .eyebrow span:last-child{font-size:9px}
+.game-room-heading h2{font-size:clamp(28px,3vw,36px)}
+.game-room-heading p{font-size:13px;line-height:1.6}
+.game-session-score span{font:600 10px/1.4 var(--mono);letter-spacing:.1em}
+.game-session-score b{font:600 14px/1.4 var(--mono)}
+.reset-session-button{font:10px/1.5 var(--mono)}
+.game-status{font-size:13px;line-height:1.65;min-height:45px}
+.table-topline{font-size:10px;line-height:1.5;padding:13px 17px}
+.seat-heading small,.poker-seat-heading small,.baccarat-seat-head small{font-size:10px}
+.seat-heading h3,.poker-seat-heading h3,.baccarat-seat-head h3{font-size:20px}
+.seat-total,.baccarat-seat-head>b{font-size:15px}
+.card-corner{font-size:18px}
+.card-corner small{font-size:12px}
+.card-center{font-size:34px}
+.card-bottom{font-size:10px}
+.playing-card.hidden-card small{font-size:9px}
+.empty-card-slot{font-size:11px;line-height:1.5}
+.seat-caption{font-size:10px}
+.table-divider small{font-size:10px}
+.table-bottomline{font-size:10px}
+.game-control-deck{padding:15px 17px}
+.control-context small{font:600 10px/1.4 var(--mono)}
+.control-context b{font-size:14px}
+.game-actions .button{font-size:13px;padding:12px 16px}
+.game-rule-strip>b{font-size:10px}
+.game-rule-strip>span{font-size:13px;line-height:1.65}
+.game-room-footer{font-size:9px;line-height:1.5;letter-spacing:.1em}
+
+.dice-table-info small,.memory-dashboard small,.craps-dashboard small{font-size:10px}
+.dice-table-info>div span{font-size:12px;line-height:1.5}
+.die-button>small{font-size:10px;letter-spacing:.08em}
+.dice-hold-hint{font-size:11px;line-height:1.5}
+.scoreboard-heading>b{font-size:10px}
+.scoreboard-heading>span{font-size:9px}
+.scoreboard-grid>span{font-size:10px;line-height:1.5;padding:9px}
+.memory-dashboard b{font-size:19px}
+.memory-card>small{font-size:9px}
+.memory-complete b,.memory-complete span{font-size:10px}
+.memory-difficulty-label{font-size:10px}
+.game-select{font-size:12px}
+.baccarat-center-label{font-size:10px}
+.result-chip{font-size:11px}
+.baccarat-seat-foot span{font-size:9px}
+.baccarat-seat-foot b{font-size:10px}
+.baccarat-vs{font-size:10px}
+.baccarat-round-info{font-size:10px;line-height:1.5}
+.poker-seat-heading>b{font-size:10px}
+.poker-separator{font-size:10px}
+.poker-hold-card.is-held:after{font-size:9px}
+.poker-instruction{font-size:11px;line-height:1.6}
+.poker-showdown b,.poker-showdown span{font-size:11px}
+.craps-dashboard small{font-size:10px}
+.craps-result-label{font-size:10px}
+.craps-history>p{font-size:11px}
+.craps-history-row small,.craps-history-row em{font-size:9px}
+.craps-history-row strong{font-size:13px}
+
+@media(max-width:740px){
+  .arcade-card-content>p{font-size:13px}
+  .how-to-play summary{font-size:14px}
+  .how-to-play ol{font-size:12.5px;line-height:1.7}
+  .table-topline{font-size:9px}
+  .game-status{font-size:12px}
+  .game-room-heading p{font-size:12px}
+  .game-actions .button{font-size:12px}
+}
+@media(max-width:560px){
+  .arcade-card-art{height:100%;min-height:170px;flex-direction:column;gap:8px}
+  .arcade-card-content{padding:15px;gap:2px}
+  .arcade-card h3{font-size:20px}
+  .arcade-card-content>p{font-size:13px;line-height:1.6}
+  .arcade-game-type{font-size:9px}
+  .game-card-facts span{font-size:8px}
+  .how-to-play summary{font-size:14px}
+  .how-to-play ol{font-size:12.5px;line-height:1.65;padding-left:20px}
+  .arcade-card-content>.button{font-size:12px}
+  .table-topline{font-size:8px;letter-spacing:.08em}
+  .game-room-footer{font-size:8px}
+  .game-rule-strip>span{font-size:12px}
+  .baccarat-round-info{font-size:9px}
+  .game-actions .button{font-size:12px}
+}
+@media(max-width:440px){
+  .arcade-card{grid-template-columns:92px minmax(0,1fr)}
+  .arcade-card-art{min-height:165px}
+  .arcade-card-content{padding:13px}
+  .arcade-card-content>p{font-size:12.5px}
+  .how-to-play ol{font-size:12px}
+  .game-mount{padding:12px}
+  .game-room-heading{padding:15px}
+}
