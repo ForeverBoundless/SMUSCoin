@@ -25,14 +25,14 @@
       <a href="../#market">Market</a>
       <a href="../marketplace/">Marketplace</a>
       <a class="active" href="./" aria-current="page">SMUSCoin Casino</a>
-      <a href="../beauty/">Beauty</a>
       <a href="../#portfolio">Portfolio</a>
       <a href="../#activity">Activity</a>
       <a href="../#history">History</a>
       <a href="../#leaderboard">Leaderboard</a>
     </nav>
     <div class="account-nav">
-      <a class="button button-quiet" href="../">SMUSCoin home</a>
+      <span class="connection-status"><span></span> FREE PLAY</span>
+      <a class="button button-quiet" href="../?auth=login">Sign in</a>
     </div>
   </header>
 
@@ -67,7 +67,31 @@
       </div>
       <div class="arcade-grid">
         <article class="arcade-card is-active" data-game-card="twentyone">
-          <div class="arcade-card-art art-cards"><span>A</span><span>7</span><span>K</span><b>01</b></div>
+          <div class="arcade-card-art art-cards" aria-hidden="true">
+            <svg viewBox="0 0 280 160" role="img" aria-label="">
+              <defs>
+                <linearGradient id="a21-card" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fffdf4"/><stop offset="1" stop-color="#e8d9ed"/></linearGradient>
+                <linearGradient id="a21-accent" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffd0e8"/><stop offset="1" stop-color="#b9b5ff"/></linearGradient>
+              </defs>
+              <ellipse cx="141" cy="145" rx="91" ry="8" fill="#050711" opacity=".45"/>
+              <g transform="translate(66 34) rotate(-15 34 48)">
+                <rect width="67" height="94" rx="9" fill="url(#a21-card)" stroke="#fff" stroke-opacity=".55"/>
+                <text x="10" y="24" fill="#b34568" font-size="19" font-family="Georgia" font-weight="bold">A</text>
+                <text x="32" y="66" fill="#b34568" font-size="35" text-anchor="middle" font-family="Georgia">♠</text>
+              </g>
+              <g transform="translate(107 22) rotate(2 34 48)">
+                <rect width="67" height="94" rx="9" fill="url(#a21-accent)" stroke="#fff" stroke-opacity=".8"/>
+                <text x="10" y="24" fill="#4d2d68" font-size="19" font-family="Georgia" font-weight="bold">7</text>
+                <text x="33" y="66" fill="#4d2d68" font-size="35" text-anchor="middle" font-family="Georgia">♦</text>
+              </g>
+              <g transform="translate(150 34) rotate(15 34 48)">
+                <rect width="67" height="94" rx="9" fill="url(#a21-card)" stroke="#fff" stroke-opacity=".55"/>
+                <text x="10" y="24" fill="#294e69" font-size="19" font-family="Georgia" font-weight="bold">K</text>
+                <text x="33" y="66" fill="#294e69" font-size="35" text-anchor="middle" font-family="Georgia">♣</text>
+              </g>
+              <path d="M28 125h224" stroke="#f8c5e4" stroke-opacity=".35" stroke-width="1"/>
+              <circle cx="28" cy="125" r="2" fill="#f8c5e4"/><circle cx="252" cy="125" r="2" fill="#f8c5e4"/>
+            </svg><b>01</b></div>
           <div class="arcade-card-content">
             <div class="arcade-game-type">BLACKJACK VARIANT · 1 PLAYER</div>
             <h3>SMUS 21</h3>
@@ -85,7 +109,29 @@
         </article>
 
         <article class="arcade-card" data-game-card="dice">
-          <div class="arcade-card-art art-dice"><span>⚄</span><span>⚅</span><span>⚂</span><b>02</b></div>
+          <div class="arcade-card-art art-dice" aria-hidden="true">
+            <svg viewBox="0 0 280 160" role="img" aria-label="">
+              <defs>
+                <linearGradient id="flux-top" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f6ffff"/><stop offset="1" stop-color="#a7dfe8"/></linearGradient>
+                <linearGradient id="flux-side" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b7a8f4"/><stop offset="1" stop-color="#667bbf"/></linearGradient>
+              </defs>
+              <ellipse cx="144" cy="141" rx="91" ry="9" fill="#06111d" opacity=".5"/>
+              <g transform="translate(39 58) rotate(-13 43 43)">
+                <rect x="4" y="9" width="76" height="76" rx="15" fill="#5577a1" opacity=".7"/>
+                <rect width="76" height="76" rx="15" fill="url(#flux-top)" stroke="#fff" stroke-opacity=".8"/>
+                <g fill="#233d59"><circle cx="21" cy="21" r="5"/><circle cx="55" cy="21" r="5"/><circle cx="38" cy="38" r="5"/><circle cx="21" cy="55" r="5"/><circle cx="55" cy="55" r="5"/></g>
+              </g>
+              <g transform="translate(103 27) rotate(8 43 43)">
+                <rect x="5" y="8" width="80" height="80" rx="16" fill="#425c91" opacity=".72"/>
+                <rect width="80" height="80" rx="16" fill="url(#flux-side)" stroke="#e6e1ff" stroke-opacity=".85"/>
+                <g fill="#fff"><circle cx="22" cy="22" r="5"/><circle cx="58" cy="22" r="5"/><circle cx="22" cy="58" r="5"/><circle cx="58" cy="58" r="5"/></g>
+              </g>
+              <g transform="translate(171 58) rotate(15 38 38)">
+                <rect x="4" y="7" width="72" height="72" rx="15" fill="#926e42" opacity=".62"/>
+                <rect width="72" height="72" rx="15" fill="#f4d29d" stroke="#fff4dd" stroke-opacity=".9"/>
+                <g fill="#4d3b36"><circle cx="19" cy="19" r="5"/><circle cx="53" cy="19" r="5"/><circle cx="36" cy="36" r="5"/><circle cx="19" cy="53" r="5"/><circle cx="53" cy="53" r="5"/></g>
+              </g>
+            </svg><b>02</b></div>
           <div class="arcade-card-content">
             <div class="arcade-game-type">FIVE-DICE SCORE GAME · 1 PLAYER</div>
             <h3>Five Dice: Flux</h3>
@@ -103,7 +149,24 @@
         </article>
 
         <article class="arcade-card" data-game-card="memory">
-          <div class="arcade-card-art art-memory"><span>✦</span><span>?</span><span>✦</span><b>03</b></div>
+          <div class="arcade-card-art art-memory" aria-hidden="true">
+            <svg viewBox="0 0 280 160" role="img" aria-label="">
+              <defs><linearGradient id="pair-back" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fbe3b8"/><stop offset="1" stop-color="#d6a7e9"/></linearGradient></defs>
+              <g transform="translate(55 32) rotate(-10 39 49)">
+                <rect width="76" height="96" rx="11" fill="#2a2641" stroke="#f2bd87" stroke-opacity=".8" stroke-width="2"/>
+                <path d="M13 13h50v70H13z" fill="none" stroke="#eec38e" stroke-opacity=".5"/>
+                <path d="M38 25l6 13 14 2-10 10 2 14-12-7-12 7 2-14-10-10 14-2z" fill="none" stroke="#f6d9b4" stroke-width="2"/>
+              </g>
+              <g transform="translate(105 23) rotate(2 39 49)">
+                <rect width="76" height="96" rx="11" fill="url(#pair-back)" stroke="#fff0d7" stroke-width="2"/>
+                <text x="38" y="65" fill="#684565" font-size="48" text-anchor="middle" font-family="Georgia">✦</text>
+              </g>
+              <g transform="translate(155 32) rotate(11 39 49)">
+                <rect width="76" height="96" rx="11" fill="#28253e" stroke="#d8b3ef" stroke-opacity=".8" stroke-width="2"/>
+                <path d="M13 13h50v70H13z" fill="none" stroke="#d8b3ef" stroke-opacity=".5"/>
+                <text x="38" y="65" fill="#d8b3ef" font-size="39" text-anchor="middle" font-family="Georgia">?</text>
+              </g>
+            </svg><b>03</b></div>
           <div class="arcade-card-content">
             <div class="arcade-game-type">MEMORY PUZZLE · 1 PLAYER</div>
             <h3>Pair Panic</h3>
@@ -120,7 +183,26 @@
         </article>
 
         <article class="arcade-card" data-game-card="baccarat">
-          <div class="arcade-card-art art-baccarat"><span>♠</span><i>VS</i><span>♥</span><b>04</b></div>
+          <div class="arcade-card-art art-baccarat" aria-hidden="true">
+            <svg viewBox="0 0 280 160" role="img" aria-label="">
+              <defs>
+                <linearGradient id="bac-blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e6f5ff"/><stop offset="1" stop-color="#98c6ef"/></linearGradient>
+                <linearGradient id="bac-red" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe8ef"/><stop offset="1" stop-color="#eea7bd"/></linearGradient>
+              </defs>
+              <ellipse cx="139" cy="144" rx="90" ry="8" fill="#080e1a" opacity=".48"/>
+              <g transform="translate(55 30) rotate(-14 40 50)">
+                <rect width="80" height="100" rx="10" fill="url(#bac-blue)" stroke="#fff" stroke-opacity=".8"/>
+                <text x="13" y="27" fill="#245b91" font-size="21" font-family="Georgia" font-weight="bold">P</text>
+                <text x="40" y="73" fill="#245b91" font-size="42" text-anchor="middle" font-family="Georgia">♠</text>
+              </g>
+              <g transform="translate(145 30) rotate(14 40 50)">
+                <rect width="80" height="100" rx="10" fill="url(#bac-red)" stroke="#fff" stroke-opacity=".8"/>
+                <text x="13" y="27" fill="#a63e60" font-size="21" font-family="Georgia" font-weight="bold">B</text>
+                <text x="40" y="73" fill="#a63e60" font-size="42" text-anchor="middle" font-family="Georgia">♥</text>
+              </g>
+              <circle cx="140" cy="82" r="18" fill="#15243b" stroke="#dcecff" stroke-opacity=".75"/>
+              <text x="140" y="86" fill="#fff" font-size="9" text-anchor="middle" font-family="monospace">VS</text>
+            </svg><b>04</b></div>
           <div class="arcade-card-content">
             <div class="arcade-game-type">PUNTO BANCO · AUTOMATED DEAL</div>
             <h3>Baccarat</h3>
@@ -138,7 +220,16 @@
         </article>
 
         <article class="arcade-card" data-game-card="poker">
-          <div class="arcade-card-art art-poker"><span>Q</span><span>♣</span><span>A</span><b>05</b></div>
+          <div class="arcade-card-art art-poker" aria-hidden="true">
+            <svg viewBox="0 0 280 160" role="img" aria-label="">
+              <defs><linearGradient id="draw-card" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fffdf6"/><stop offset="1" stop-color="#d8e4ec"/></linearGradient></defs>
+              <ellipse cx="140" cy="144" rx="105" ry="8" fill="#080c1a" opacity=".55"/>
+              <g transform="translate(33 50) rotate(-23 32 43)"><rect width="64" height="89" rx="8" fill="url(#draw-card)"/><text x="10" y="23" fill="#ac4265" font-size="18" font-family="Georgia">10</text><text x="32" y="65" fill="#ac4265" font-size="35" text-anchor="middle" font-family="Georgia">♦</text></g>
+              <g transform="translate(78 30) rotate(-11 32 43)"><rect width="64" height="89" rx="8" fill="url(#draw-card)"/><text x="10" y="23" fill="#203f60" font-size="18" font-family="Georgia">J</text><text x="32" y="65" fill="#203f60" font-size="35" text-anchor="middle" font-family="Georgia">♠</text></g>
+              <g transform="translate(108 20)"><rect width="64" height="89" rx="8" fill="#f2ddff" stroke="#fff" stroke-opacity=".8"/><text x="10" y="23" fill="#523575" font-size="18" font-family="Georgia">Q</text><text x="32" y="65" fill="#523575" font-size="35" text-anchor="middle" font-family="Georgia">♣</text></g>
+              <g transform="translate(145 30) rotate(11 32 43)"><rect width="64" height="89" rx="8" fill="url(#draw-card)"/><text x="10" y="23" fill="#ac4265" font-size="18" font-family="Georgia">K</text><text x="32" y="65" fill="#ac4265" font-size="35" text-anchor="middle" font-family="Georgia">♥</text></g>
+              <g transform="translate(184 50) rotate(23 32 43)"><rect width="64" height="89" rx="8" fill="url(#draw-card)"/><text x="10" y="23" fill="#203f60" font-size="18" font-family="Georgia">A</text><text x="32" y="65" fill="#203f60" font-size="35" text-anchor="middle" font-family="Georgia">♠</text></g>
+            </svg><b>05</b></div>
           <div class="arcade-card-content">
             <div class="arcade-game-type">FIVE-CARD DRAW · DEALER SHOWDOWN</div>
             <h3>Five-Card Draw</h3>
@@ -156,7 +247,22 @@
         </article>
 
         <article class="arcade-card" data-game-card="craps">
-          <div class="arcade-card-art art-craps"><span>⚂</span><span>⚄</span><b>06</b></div>
+          <div class="arcade-card-art art-craps" aria-hidden="true">
+            <svg viewBox="0 0 280 160" role="img" aria-label="">
+              <defs><linearGradient id="craps-die" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fffaf0"/><stop offset="1" stop-color="#dfd4bf"/></linearGradient></defs>
+              <path d="M20 125Q140 12 260 125" fill="none" stroke="#f2d5a5" stroke-opacity=".35" stroke-width="2"/>
+              <path d="M28 139Q140 36 252 139" fill="none" stroke="#f2d5a5" stroke-opacity=".2" stroke-width="1"/>
+              <g transform="translate(61 38) rotate(-16 43 43)">
+                <rect x="5" y="7" width="86" height="86" rx="16" fill="#a66e4b" opacity=".62"/>
+                <rect width="86" height="86" rx="16" fill="url(#craps-die)" stroke="#fff" stroke-width="2"/>
+                <g fill="#344d50"><circle cx="23" cy="23" r="6"/><circle cx="63" cy="23" r="6"/><circle cx="43" cy="43" r="6"/><circle cx="23" cy="63" r="6"/><circle cx="63" cy="63" r="6"/></g>
+              </g>
+              <g transform="translate(145 33) rotate(14 43 43)">
+                <rect x="5" y="7" width="86" height="86" rx="16" fill="#a66e4b" opacity=".62"/>
+                <rect width="86" height="86" rx="16" fill="#aee5e6" stroke="#e4ffff" stroke-width="2"/>
+                <g fill="#294f61"><circle cx="23" cy="23" r="6"/><circle cx="63" cy="23" r="6"/><circle cx="23" cy="63" r="6"/><circle cx="63" cy="63" r="6"/></g>
+              </g>
+            </svg><b>06</b></div>
           <div class="arcade-card-content">
             <div class="arcade-game-type">CLASSIC DICE · PASS-LINE RULES</div>
             <h3>Craps</h3>
