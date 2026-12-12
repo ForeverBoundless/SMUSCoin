@@ -70,15 +70,15 @@
           <div class="arcade-card-art art-cards"><span>A</span><span>7</span><span>K</span><b>01</b></div>
           <div class="arcade-card-content">
             <div class="arcade-game-type">BLACKJACK VARIANT · 1 PLAYER</div>
-            <h3>Smoo 21</h3>
-            <p>Play a full hand against the dealer. Hit, stand or double down, with flexible aces and the house's seven rule.</p>
-            <div class="game-card-facts"><span>2–21</span><span>DEALER AI</span><span>3 ACTIONS</span></div>
-            <details class="how-to-play"><summary>Table rules</summary><ol>
-              <li>Both sides receive two cards. One dealer card stays hidden until you stand.</li>
-              <li>Aces count as 1 or 11. Face cards count as 10. Sevens can count as 1 or 7.</li>
-              <li>Hit to draw, stand to end your turn, or double down on your first two cards for exactly one draw.</li>
-              <li>The dealer hits below 17 and on soft 17. Closest to 21 wins without going over.</li>
-              <li>A two-card 21 is a natural. It beats an ordinary 21.</li>
+            <h3>SMUS 21</h3>
+            <p>Play a complete hand against the dealer. Hit or stand, using flexible aces and the custom SMUS seven rule.</p>
+            <div class="game-card-facts"><span>2–21</span><span>DEALER AI</span><span>HIT / STAND</span></div>
+            <details class="how-to-play"><summary>How to play</summary><ol>
+              <li>Each side is dealt two cards from a freshly shuffled 52-card deck. One dealer card stays face down during your turn.</li>
+              <li>Aces count as 1 or 11. Sevens count as 1 or 7. Face cards count as 10. The flexible values apply to both hands.</li>
+              <li>Choose <b>Hit</b> to draw one card or <b>Stand</b> to end your turn. Your turn ends automatically if you go over 21 or reach 21.</li>
+              <li>After you stand, the dealer reveals the hidden card and draws on totals below 17 and on a soft 17.</li>
+              <li>A two-card 21 is a natural. It beats a 21 made with more cards; if both sides have a natural, the hand is a tie. Otherwise, the higher total wins without going over 21.</li>
             </ol></details>
             <button class="button button-trade" data-open-game="twentyone" type="button" aria-pressed="true">Take a seat <span>→</span></button>
           </div>
@@ -91,12 +91,12 @@
             <h3>Five Dice: Flux</h3>
             <p>Build the strongest five-die pattern in three rolls. Lock dice, chase straights and use the changing Flux face.</p>
             <div class="game-card-facts"><span>5 DICE</span><span>3 ROLLS</span><span>HAND SCORING</span></div>
-            <details class="how-to-play"><summary>Table rules</summary><ol>
-              <li>Each round starts with five dice. You have up to three rolls.</li>
-              <li>Select dice to hold them. Unheld dice are rerolled together.</li>
-              <li>You may score early or use all three rolls.</li>
-              <li>Five of a kind, straights, four of a kind, full houses, three of a kind, pairs and chance have different scores.</li>
-              <li>Three or more dice showing the Flux face add 15 points.</li>
+            <details class="how-to-play"><summary>How to play</summary><ol>
+              <li>Five dice are rolled automatically at the start. This is roll 1 of a maximum of 3.</li>
+              <li>Tap any dice you want to hold. On each reroll, only unheld dice are rolled again. You can reroll up to twice.</li>
+              <li>Score the hand early, or score after your third roll. You cannot reroll after the third roll.</li>
+              <li>The highest-priority pattern counts: five of a kind, large straight, four of a kind, full house, small straight, three of a kind, two pairs, one pair, then chance (the sum of the dice).</li>
+              <li>Each round picks one Flux face. Three or more dice showing that face add 15 bonus points to the hand score.</li>
             </ol></details>
             <button class="button button-trade" data-open-game="dice" type="button" aria-pressed="false">Take a seat <span>→</span></button>
           </div>
@@ -109,11 +109,11 @@
             <h3>Pair Panic</h3>
             <p>A proper matching table with three board sizes, a live clock, move tracking and a personal best.</p>
             <div class="game-card-facts"><span>3 SIZES</span><span>LIVE TIMER</span><span>PERSONAL BEST</span></div>
-            <details class="how-to-play"><summary>Table rules</summary><ol>
-              <li>Choose Easy, Standard or Expert, then start a shuffled board.</li>
-              <li>Flip two cards. A matching pair stays face up; a mismatch turns back over.</li>
-              <li>Every two-card attempt counts as one move.</li>
-              <li>Clear the full board in the fewest moves and shortest time possible.</li>
+            <details class="how-to-play"><summary>How to play</summary><ol>
+              <li>Choose Easy (12 cards), Standard (16 cards) or Expert (20 cards) from the difficulty menu. Changing the difficulty starts a newly shuffled board; <b>New board</b> reshuffles the selected size.</li>
+              <li>Flip two face-down cards. If their symbols match, both stay face up. If they do not match, they turn face down again after a short pause.</li>
+              <li>Each two-card attempt counts as one move. The timer starts when you flip your first card.</li>
+              <li>Clear every pair. The timer records your time, while your personal best for each difficulty is based on the fewest moves.</li>
             </ol></details>
             <button class="button button-trade" data-open-game="memory" type="button" aria-pressed="false">Take a seat <span>→</span></button>
           </div>
@@ -126,12 +126,12 @@
             <h3>Baccarat</h3>
             <p>Follow a complete Punto Banco round. The player and banker third-card rules are handled automatically.</p>
             <div class="game-card-facts"><span>2 HANDS</span><span>THIRD-CARD RULES</span><span>0–9 TOTALS</span></div>
-            <details class="how-to-play"><summary>Table rules</summary><ol>
-              <li>Two cards are dealt to Player and Banker. Aces count as 1; tens and face cards count as 0.</li>
-              <li>Only the final digit of each hand total counts.</li>
-              <li>A natural 8 or 9 ends the draw.</li>
-              <li>Otherwise, Player draws on 0–5 and stands on 6–7. Banker follows the standard third-card table.</li>
-              <li>The higher final total wins. A tie is recorded separately.</li>
+            <details class="how-to-play"><summary>How to play</summary><ol>
+              <li>Two cards are dealt to Player and Banker. Aces count as 1, 2–9 count at face value, and 10/J/Q/K count as 0.</li>
+              <li>Only the final digit of each hand total counts. For example, a total of 16 is scored as 6.</li>
+              <li>If either initial hand totals 8 or 9 (a natural), no more cards are drawn.</li>
+              <li>Otherwise, Player draws on 0–5 and stands on 6–7. Banker then draws or stands according to the standard Punto Banco third-card table, which depends on Banker's total and, when relevant, Player's third card.</li>
+              <li>The higher final total wins. Equal totals are a tie. All cards are dealt and the drawing rules applied automatically.</li>
             </ol></details>
             <button class="button button-trade" data-open-game="baccarat" type="button" aria-pressed="false">Take a seat <span>→</span></button>
           </div>
@@ -144,12 +144,12 @@
             <h3>Five-Card Draw</h3>
             <p>Choose which cards to hold, draw replacements and compare your best five-card hand with the dealer.</p>
             <div class="game-card-facts"><span>52-CARD DECK</span><span>ONE DRAW</span><span>HAND RANKING</span></div>
-            <details class="how-to-play"><summary>Table rules</summary><ol>
-              <li>Both sides are dealt five cards from one shuffled deck.</li>
-              <li>Select any cards you want to hold. The rest are replaced once.</li>
-              <li>The dealer uses a simple hand-strength strategy and draws from the same deck.</li>
-              <li>Hands rank from high card to pair, two pair, three of a kind, straight, flush, full house, four of a kind and straight flush.</li>
-              <li>Kickers break ties. The stronger hand wins the round.</li>
+            <details class="how-to-play"><summary>How to play</summary><ol>
+              <li>You and the dealer each receive five cards from the same shuffled 52-card deck. The dealer's cards stay hidden while you choose.</li>
+              <li>Click each card you want to keep; it will lift and show a HOLD marker. Unselected cards are discarded and replaced once.</li>
+              <li>Choose <b>Draw replacements</b> to replace your unheld cards and reveal the dealer's hand. The dealer follows a simple strategy based on made hands, pairs, four-card flush draws and high cards.</li>
+              <li>Hand order from strongest to weakest: straight flush (including a royal flush), four of a kind, full house, flush, straight, three of a kind, two pair, one pair, high card. Aces can be high or low in a straight.</li>
+              <li>The stronger hand wins. When hands have the same category, their ranks and kickers are compared; identical hands tie.</li>
             </ol></details>
             <button class="button button-trade" data-open-game="poker" type="button" aria-pressed="false">Take a seat <span>→</span></button>
           </div>
@@ -162,12 +162,12 @@
             <h3>Craps</h3>
             <p>Run a complete shooter round with come-out rolls, point establishment, point hits and seven-outs.</p>
             <div class="game-card-facts"><span>2 DICE</span><span>POINT PHASE</span><span>ROLL HISTORY</span></div>
-            <details class="how-to-play"><summary>Table rules</summary><ol>
-              <li>Roll two dice for the come-out. A 7 or 11 wins; 2, 3 or 12 ends the round as a loss.</li>
-              <li>Any other total becomes the point: 4, 5, 6, 8, 9 or 10.</li>
-              <li>Keep rolling. Hit the point before a 7 to win the round.</li>
-              <li>A 7 before the point is a seven-out and ends the round as a loss.</li>
-              <li>All outcomes are recorded as a practice score only. No pass-line stake is placed.</li>
+            <details class="how-to-play"><summary>How to play</summary><ol>
+              <li>Roll two dice for the come-out roll. A total of 7 or 11 wins the round; 2, 3 or 12 loses it.</li>
+              <li>Any other total (4, 5, 6, 8, 9 or 10) becomes the point.</li>
+              <li>Keep rolling the two dice. Roll the point again before a 7 to win.</li>
+              <li>If a 7 appears before the point, it is a seven-out and the round is lost. Other totals leave the point in play.</li>
+              <li>The table shows the point, current roll and recent history. It is a rules practice only: no stake or payout exists.</li>
             </ol></details>
             <button class="button button-trade" data-open-game="craps" type="button" aria-pressed="false">Take a seat <span>→</span></button>
           </div>
@@ -179,7 +179,7 @@
       <div class="game-room-heading">
         <div class="game-room-title">
           <div class="eyebrow"><span class="table-live-dot"></span> TABLE IN SESSION <span id="activeGameCode">TABLE 01</span></div>
-          <h2 id="activeGameTitle">Smoo 21</h2>
+          <h2 id="activeGameTitle">SMUS 21</h2>
           <p id="activeGameSubtitle">A complete blackjack-style game with no stakes.</p>
         </div>
         <div class="game-session-score">
