@@ -63,4 +63,4 @@ The marketplace lives at `/marketplace/`. Members can publish digital-file listi
 
 ## SMUSCoin Casino
 
-SMUSCoin Casino lives at `/casino/` as a free-play arcade with Smoo 21, Five Dice: Flux and Pair Panic. It does not accept wagers, SB stakes or SMUSBucks stakes, and does not pay out currency or prizes. Game scores are only for the current browser session. See [CASINO.md](CASINO.md) for rules.
+SMUSCoin Casino lives at `/casino/` as a six-table free-play arcade: Smoo 21, Five Dice: Flux, Pair Panic, Baccarat, Five-Card Draw and Craps. Each game has its own round flow, controls, rules and session record. There are no wagers, chips, SMUSBucks stakes, currency payouts or prizes. Scores reset with the browser session. See [CASINO.md](CASINO.md) for the rules.
