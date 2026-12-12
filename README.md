@@ -2,67 +2,85 @@
 
 Vivat SMUSCoinitas.
 
-SMUSCoin is an unofficial, non-tradable parody and paper-trading simulator. Users trade fictional SMUS against fictional SMUSBucks (SB). It is not a cryptocurrency, does not connect to a blockchain, and has no real-money value. SMUSCoin (SMUS) is the simulated token; SMUSBucks (SB) are the existing account balance used for trading and marketplace purchases. The marketplace does not create a second currency or balance.
+SMUSCoin is an unofficial SMUS-themed paper market and browser arcade. It lets members trade a fictional asset called **SMUS** using a fictional account balance called **SMUSBucks (SB)**.
+
+SMUS and SB have no real-world monetary value. The project is not a cryptocurrency: it has no blockchain, external wallets, deposits, withdrawals, cash-outs or real-money payments. SMUSCoin is a parody project and is not affiliated with, endorsed by or operated by St. Michaels University School.
 
 ## Features
 
+### Paper exchange
+
 - Supabase email/password accounts with public trader handles.
-- Each new account receives 10,000 fictional SMUSBucks once.
-- Shared virtual constant-product market pool with 0.5% in-game fee.
-- Buy and sell paper trades; the price moves with trade activity.
-- Price history chart with 1H/24H/7D/30D/all ranges, simulated market cap, 24-hour high/low/volume/trade count, portfolio performance estimates, per-account trade history, a server-ranked all-account leaderboard, and public trade tape.
-- Slippage tolerance and database-enforced minimum-received protection against unexpected price movement.
-- Atomic database-side trades; browser clients cannot directly change balances, pool reserves, or trade history.
+- New accounts receive **10,000 fictional SB** once.
+- A shared constant-product market pool. It starts with 100,000 SB and 1,000,000 SMUS, giving an initial simulated price of 0.1 SB per SMUS.
+- Buy and sell trades with a 0.5% in-game trading fee.
+- Slippage tolerance and database-enforced minimum-received protection.
+- Price chart with 1H, 24H, 7D, 30D and all-time ranges.
+- Simulated market cap, 24-hour high/low, volume and trade count.
+- Portfolio estimates, individual trade history, public trade activity and a server-ranked leaderboard.
 
-## Supabase setup
+### Digital marketplace
 
-A separate Supabase project is required. Create a new project for SMUSCoin in the Supabase dashboard.
+The marketplace at `/marketplace/` supports downloadable digital files only. Members can create listings, buy listed items with SB, transfer ownership, withdraw or relist their own items, and make barter offers that exchange two digital assets with an optional SB addition.
 
-1. Open SQL Editor and create a new query.
-2. Paste and run the complete file at supabase/schema.sql.
-3. Open Project Settings, API, and copy the Project URL and public anon/publishable key.
-4. Put those two values in supabase-config.js, replacing the placeholders. Only the public anon/publishable key belongs there. Never use the service_role key in browser code.
-5. In Authentication, URL Configuration, add the deployed GitHub Pages URL to the allowed redirect URLs, for example https://foreverboundless.github.io/SMUSCoin/** and the custom domain if configured.
-6. If email confirmation is enabled, users must confirm their email before signing in.
+Marketplace files are kept in private Supabase Storage. Access follows the asset's current owner. The marketplace does not support physical goods, real-money payments, refunds or dispute resolution.
 
-## Game model
+See [MARKETPLACE.md](MARKETPLACE.md) for its workflow, database model, file-access rules and setup.
 
-The virtual pool starts with 100,000 SB and 1,000,000 SMUS, so the initial simulated spot price is 0.1 SB per SMUS. Each trade is processed by the place_smus_trade PostgreSQL function in one transaction. The function locks the market row, validates the signed-in user and balance, checks the minimum received amount, updates the pool and profile, and writes a trade and price-history tick.
+### Browser arcade
 
-## Important
+The arcade at `/casino/` contains six games:
 
-All balances, supply, orders, prices, volume, and performance are fictional game data. No deposits, withdrawals, payment, real-world redemption, blockchain, or actual token exist. SMUSCoin is an unofficial parody and is not affiliated with or endorsed by St. Michaels University School.
+- SMUS 21
+- Five Dice: Flux
+- Pair Panic
+- Baccarat
+- Five-Card Draw
+- Craps
 
+The games have separate rules, controls and session records. Pair Panic is a skill-based matching puzzle. The arcade uses fictional SMUSBucks only; it does not accept money or offer cash-out. Session records reset when the page is reloaded.
 
-## Updating an existing installation
+See [CASINO.md](CASINO.md) for the rules and game details.
 
-If you already ran the original `supabase/schema.sql`, run `supabase/migrations/20261211_exchange_enhancements.sql` once in the Supabase SQL Editor. This replaces the trade function with a version that enforces the quote's minimum received amount inside the same database transaction. The front end calls the updated three-argument function.
+### Beauty page
 
+The top-left portrait links to `/beauty/`, a visual Easter egg with smooth RGB colour cycling and an original browser-generated beat. Audio starts only after the visitor presses Start. The page includes volume control, a capped output level and reduced-motion support.
 
-## Leaderboard update
+## Technology
 
-For an existing installation, run supabase/migrations/20261211_leaderboard.sql once in the Supabase SQL Editor. It creates a database function that values every account at the current simulated market price, ranks all accounts, and returns the top 10. Until the migration is applied, the app uses a temporary client-side fallback over up to 1,000 profiles.
+The front end is built with HTML, CSS and JavaScript. Supabase provides authentication, PostgreSQL data and file storage.
 
+Database functions handle trade settlement and marketplace purchases or barters. These operations validate the signed-in user and update balances and ownership on the server; browser code cannot directly edit balances, market reserves, trade history or asset ownership. Casino game state and outcomes are also handled by database functions.
 
-## Beauty page
+## Setup
 
-The top-left portrait links to the beauty page. It uses smooth RGB colour cycling and an original browser-generated beat. Audio stays off until the visitor presses Start; volume is adjustable, the output gain is capped, and the page respects reduced-motion preferences.
+A separate Supabase project is required.
 
+1. Create a new project in the Supabase dashboard.
+2. Open **SQL Editor** and run the complete [`supabase/schema.sql`](supabase/schema.sql) file.
+3. Run the additional migrations listed below, in order, to enable the account-reliability updates, marketplace and arcade integration.
+4. Open **Project Settings → API** and copy the Project URL and public anon/publishable key.
+5. Put those values in `supabase-config.js`, replacing the placeholders. Only the public anon/publishable key belongs in browser code. **Never put the `service_role` key in this repository or any client-side file.**
+6. In **Authentication → URL Configuration**, add the deployed site URL to the allowed redirect URLs. For a GitHub Pages deployment, this may look like `https://foreverboundless.github.io/SMUSCoin/**`; add the custom domain as well if one is configured.
+7. If email confirmation is enabled, users must confirm their email address before signing in.
 
-## Existing database reliability update
+### Migrations
 
-For an existing installation, run supabase/migrations/20261211_reliability_fixes.sql once in the Supabase SQL Editor. It repairs missing profiles for existing auth users, adds a safe authenticated profile-repair function, installs the all-account leaderboard RPC, and adds server-side 24-hour market aggregates. Existing profile balances are not changed.
+For a fresh project using the current `schema.sql`, run these migrations after the base schema:
 
-## Profile concurrency hardening
+| Migration | Purpose |
+|---|---|
+| `20261211_reliability_fixes.sql` | Repairs missing account profiles, adds a safe profile-repair function, installs the server-ranked leaderboard and adds 24-hour market aggregates. |
+| `20261211_profile_race_hardening.sql` | Makes profile creation and repair safe under concurrent requests. Run after the reliability migration. |
+| `20261211_marketplace.sql` | Creates the digital marketplace tables, access policies, Storage buckets and purchase/barter functions. |
+| `20261212_casino_betting.sql` | Adds the database-backed casino round and settlement functions. |
 
-After the reliability update, run `supabase/migrations/20261211_profile_race_hardening.sql` once in the Supabase SQL Editor. It makes the account-trigger and profile-repair paths idempotent under concurrent requests. It does not reset or modify existing profiles or balances.
+The current `schema.sql` already includes the minimum-received trade protection and server-ranked leaderboard. The migrations `20261211_exchange_enhancements.sql` and `20261211_leaderboard.sql` are upgrade files for older installations that do not yet have those changes. Apply them to an older installation before the reliability and profile-hardening migrations if needed.
 
-## Peer-to-peer digital marketplace
+For an existing installation, apply only migrations it has not already received. Do not reset the database or replace existing profile balances as part of an upgrade. The profile-reliability migrations are designed to preserve existing balances.
 
-The marketplace lives at `/marketplace/`. Members can publish digital-file listings, purchase them with SB, transfer item ownership, withdraw or relist their own items, and make barter offers that exchange two owned digital assets with an optional SB addition. The database migration is `supabase/migrations/20261211_marketplace.sql`; see [MARKETPLACE.md](MARKETPLACE.md) for the workflow, data model and access rules.
+## Market model
 
-## SMUSCoin Casino
+The virtual pool starts with 100,000 SB and 1,000,000 SMUS. Each trade is processed by the PostgreSQL function `place_smus_trade` in one database transaction. The function locks the relevant market and profile rows, validates the account and available balance, checks the minimum amount received, updates the pool and account, and records the trade and price-history tick.
 
-SMUSCoin Casino lives at `/casino/` with six tables: SMUS 21, Five Dice: Flux, Pair Panic, Baccarat, Five-Card Draw and Craps. Each game has its own round flow, controls, rules and session record. Signed-in players can bet fictional SB at five tables (Pair Panic is skill-based and takes no bets); everyone can practise for free. Table records reset with the browser session.
-
-To switch betting on, run `supabase/migrations/20261212_casino_betting.sql` once in the Supabase SQL Editor. See [CASINO.md](CASINO.md) for the rules.
+All balances, supply, orders, prices, volume and performance figures are fictional game data. They cannot be exchanged for money or redeemed outside the application.
