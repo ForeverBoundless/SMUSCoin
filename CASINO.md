@@ -1,6 +1,24 @@
 # SMUSCoin Casino
 
-SMUSCoin Casino lives at /casino/ as a six-table, free-play arcade. Each game has its own table layout, complete round controls, written rules and a session-only record. There are no wagers, chips, stakes, SB or SMUSBucks transfers, currency payouts or redeemable prizes.
+SMUSCoin Casino lives at /casino/ with six tables. Each game has its own table layout, complete round controls, written rules and a session-only record.
+
+## Betting SMUSBucks
+
+Signed-in players can bet fictional SB (1 to 1,000 per round, two decimals at most) at five tables, using the same balance as trading and the marketplace. Practice mode stakes nothing. SB has no real-money value and cannot be bought or cashed out.
+
+| Table | Payout | House edge with best play |
+|---|---|---|
+| SMUS 21 | win 1:1, natural 3:2, tie returned | about 0.9% |
+| Five Dice: Flux | total returned: five of a kind 5×, large straight 2×, four of a kind 1.5×, full house 1×, small straight 0.5×, else 0; Flux adds 0.5× to a paying hand | about 4% |
+| Baccarat | Player 1:1, Banker 0.95:1, Tie 8:1; a tie returns Player/Banker bets | about 1% (Tie bet about 14%) |
+| Five-Card Draw | win 0.95:1, tie returned | about 2% |
+| Craps | win 0.95:1, 12 on the come-out returned | about 1.1% |
+
+Pair Panic takes no bets: it is a skill puzzle that a script with perfect recall would always beat.
+
+The database shuffles, rolls, applies the rules and pays in one transaction per move; the browser cannot read hidden cards or set results. The stake is taken when the round starts, and an unfinished round (one per table) resumes on the next visit.
+
+Setup: run `supabase/migrations/20261212_casino_betting.sql` once in the Supabase SQL Editor.
 
 ## SMUS 21
 
@@ -12,7 +30,7 @@ A blackjack-style game against a dealer. It uses a custom SMUS rule for sevens a
 - After you stand, the dealer reveals the hidden card and draws on totals below 17 and on a soft 17.
 - A two-card 21 is a natural. It beats a 21 made with more cards; two naturals tie. Otherwise, the higher total wins without going over 21.
 
-Wins, losses and ties affect only the temporary session record. There is no double down, wager or payout.
+Wins, losses and ties are tallied in the session record. There is no double down.
 
 ## Five Dice: Flux
 
@@ -24,7 +42,7 @@ A five-dice hand-building game.
 - Pattern priority and base values: five of a kind (100), large straight (75), four of a kind (60), full house (45), small straight (35), three of a kind (25), two pairs (18), one pair (10), then chance (the sum of all five dice).
 - **Flux rule:** a face is chosen at random each round. Three or more dice showing it add 15 bonus points.
 
-Points are session-only. They cannot be transferred, exchanged or redeemed.
+Points are session-only and apply to the record; when betting, the multipliers above decide the payout and the third roll scores automatically.
 
 ## Pair Panic
 
@@ -37,7 +55,7 @@ A matching-card puzzle with three board sizes.
 
 ## Baccarat
 
-A complete Punto Banco round with automatic drawing rules. There are no Player or Banker bets.
+A complete Punto Banco round with automatic drawing rules.
 
 - Two cards are dealt to Player and Banker.
 - Aces count as 1, 2–9 count at face value, and 10s and face cards count as 0. Only the final digit of a hand total counts.
@@ -45,7 +63,7 @@ A complete Punto Banco round with automatic drawing rules. There are no Player o
 - Otherwise Player draws on 0–5 and stands on 6–7. Banker then follows the standard third-card matrix based on its total and, when applicable, Player's third-card value. If Player stands, Banker draws on 0–5.
 - The higher final total wins; equal totals are recorded as a tie.
 
-The table records Player, Banker and tie results only.
+The table records Player, Banker and tie results.
 
 ## Five-Card Draw
 
@@ -57,13 +75,13 @@ A complete five-card draw showdown against a simple dealer strategy.
 - Hands rank from strongest to weakest: straight flush (including a royal flush), four of a kind, full house, flush, straight, three of a kind, two pair, one pair and high card. Aces can be high or low in a straight.
 - The stronger hand wins. Ranks and kickers break ties within a hand category; identical hand values tie.
 
-The table records wins, losses and ties only. No poker chips or wagers are used.
+The table records wins, losses and ties.
 
 ## Craps
 
-A pass-line rules simulation with no stake placed.
+Pass-line rules.
 
-- Roll two dice for the come-out. A 7 or 11 wins; 2, 3 or 12 loses.
+- Roll two dice for the come-out. A 7 or 11 wins; 2 or 3 loses; 12 is a push.
 - Any other total becomes the point: 4, 5, 6, 8, 9 or 10.
 - Keep rolling. Hitting the point before a 7 wins the round.
 - A 7 before the point is a seven-out and loses the round.
@@ -71,8 +89,8 @@ A pass-line rules simulation with no stake placed.
 
 ## Daily challenge
 
-A rotating prompt can direct players to any of the six games. It has no entry cost and completing it does not award currency, items or prizes.
+A rotating prompt can direct players to any of the six games. Completing it awards no bonus.
 
 ## Session records
 
-Records are stored in page memory only and reset when the page is reloaded. The reset control clears all six game records without changing any SMUSCoin or SMUSBucks account data.
+Records are stored in page memory only and reset when the page is reloaded. The reset control clears all six game records without changing any balance.
