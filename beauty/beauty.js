@@ -24,7 +24,7 @@
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const count = reduceMotion ? 0 : Math.min(150, Math.max(64, Math.round(width * height / 10000)));
+    const count = reduceMotion ? 0 : Math.min(130, Math.max(56, Math.round(width * height / 12000)));
     particles = Array.from({ length: count }, () => {
       const angle = Math.random() * Math.PI * 2;
       const speed = 0.25 + Math.random() * 1.45;
@@ -40,7 +40,7 @@
   let lastVisualFrame = 0;
   function draw(timestamp = 0) {
     if (!ctx || reduceMotion) return;
-    if (timestamp - lastVisualFrame < 33) {
+    if (timestamp - lastVisualFrame < 16) {
       requestAnimationFrame(draw);
       return;
     }
