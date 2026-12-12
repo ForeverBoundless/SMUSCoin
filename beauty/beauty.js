@@ -7,7 +7,7 @@
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const colours = ["#ff43cb", "#70f6ff", "#dfff5a", "#ffb25c", "#986dff", "#ffffff"];
   const bellScale = [440, 466.16, 523.25, 587.33, 659.25, 698.46, 783.99, 880, 932.33, 1046.5];
-  const bassNotes = [33, 33, 34, 33, 36, 33, 38, 36, 31, 33, 36, 34, 38, 36, 33, 31];
+  const bassNotes = [29, 29, 31, 29, 32, 29, 34, 32, 27, 29, 32, 31, 34, 32, 29, 27];
 
   let width = 0, height = 0, dpr = 1;
   let particles = [], shockwaves = [], visualPulse = 0.16;
@@ -20,11 +20,11 @@
     if (!canvas || !ctx) return;
     width = window.innerWidth;
     height = window.innerHeight;
-    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    dpr = Math.min(window.devicePixelRatio || 1, 1);
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const count = reduceMotion ? 0 : Math.min(460, Math.max(90, Math.round(width * height / 2600)));
+    const count = reduceMotion ? 0 : Math.min(150, Math.max(64, Math.round(width * height / 10000)));
     particles = Array.from({ length: count }, () => {
       const angle = Math.random() * Math.PI * 2;
       const speed = 0.25 + Math.random() * 1.45;
@@ -34,97 +34,77 @@
 
   function shockwave(power = 1) {
     shockwaves.push({x:width*(.38+Math.random()*.24),y:height*(.38+Math.random()*.24),radius:12,life:1,power,colour:colours[Math.floor(Math.random()*colours.length)]});
-    if (shockwaves.length > 18) shockwaves.shift();
+    if (shockwaves.length > 7) shockwaves.shift();
   }
 
-  function draw() {
+  let lastVisualFrame = 0;
+  function draw(timestamp = 0) {
     if (!ctx || reduceMotion) return;
-    ctx.fillStyle = "rgba(8, 7, 13, 0.21)";
+    if (timestamp - lastVisualFrame < 33) {
+      requestAnimationFrame(draw);
+      return;
+    }
+    lastVisualFrame = timestamp;
+
+    // One inexpensive canvas pass: no per-particle blur, shadow, rotate or save/restore.
+    ctx.globalCompositeOperation = "source-over";
+    ctx.fillStyle = "rgba(8, 7, 13, 0.3)";
     ctx.fillRect(0, 0, width, height);
     ctx.globalCompositeOperation = "lighter";
-    const energy = 0.2 + visualPulse * 1.8;
 
-    for (const p of particles) {
-      p.x += p.vx * (.6 + energy * 1.35);
-      p.y += p.vy * (.6 + energy * 1.35);
-      p.phase += .018 + energy * .025;
-      p.rotation += p.spin * (.7 + energy);
-      if (p.x < -24) p.x = width + 24;
-      if (p.x > width + 24) p.x = -24;
-      if (p.y < -24) p.y = height + 24;
-      if (p.y > height + 24) p.y = -24;
-      const alpha = .2 + .52 * (.5 + .5 * Math.sin(p.phase));
-      ctx.save();
-      ctx.translate(p.x, p.y);
-      ctx.rotate(p.rotation);
-      ctx.globalAlpha = alpha;
+    const energy = 0.35 + visualPulse * 1.1;
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      p.x += p.vx * energy;
+      p.y += p.vy * energy;
+      p.phase += 0.024 + energy * 0.012;
+      if (p.x < -16) p.x = width + 16;
+      else if (p.x > width + 16) p.x = -16;
+      if (p.y < -16) p.y = height + 16;
+      else if (p.y > height + 16) p.y = -16;
+
+      ctx.globalAlpha = 0.25 + 0.42 * (0.5 + 0.5 * Math.sin(p.phase));
       ctx.fillStyle = p.colour;
-      ctx.strokeStyle = p.colour;
-      ctx.shadowBlur = 10 + energy * 17;
-      ctx.shadowColor = p.colour;
+      const size = p.size * (1 + visualPulse * 0.7);
       if (p.shape === "square") {
-        const side = p.size * (1 + visualPulse * 1.7);
-        ctx.fillRect(-side/2, -side/2, side, side);
+        ctx.fillRect(p.x, p.y, size * 1.5, size * 1.5);
       } else {
         ctx.beginPath();
-        ctx.arc(0, 0, p.size * (1 + visualPulse * 1.2), 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, size, 0, Math.PI * 2);
         ctx.fill();
       }
-      ctx.globalAlpha = alpha * .32;
-      ctx.lineWidth = .6 + p.size * .35;
-      ctx.beginPath();
-      ctx.moveTo(-p.vx * 8, -p.vy * 8);
-      ctx.lineTo(0, 0);
-      ctx.stroke();
-      ctx.restore();
     }
 
+    // A small number of clean expanding rings replaces the expensive glow pass.
+    ctx.lineWidth = 1.15;
     for (let i = shockwaves.length - 1; i >= 0; i--) {
       const wave = shockwaves[i];
-      wave.radius += 4 + wave.power * 13;
-      wave.life -= .022;
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, wave.life) * .55;
+      wave.radius += 5 + wave.power * 8;
+      wave.life -= 0.035;
+      if (wave.life <= 0) {
+        shockwaves.splice(i, 1);
+        continue;
+      }
+      ctx.globalAlpha = wave.life * 0.36;
       ctx.strokeStyle = wave.colour;
-      ctx.shadowBlur = 24;
-      ctx.shadowColor = wave.colour;
-      ctx.lineWidth = 1 + wave.life * 3;
       ctx.beginPath();
       ctx.arc(wave.x, wave.y, wave.radius, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.restore();
-      if (wave.life <= 0) shockwaves.splice(i, 1);
     }
-
-    if (visualPulse > .42) {
-      ctx.save();
-      ctx.globalAlpha = .025 + visualPulse * .06;
-      ctx.strokeStyle = "#a5faff";
-      ctx.lineWidth = .7;
-      for (let i = 0; i < particles.length; i += 8) {
-        const a = particles[i];
-        for (let j = i + 3; j < Math.min(i + 20, particles.length); j += 4) {
-          const b = particles[j], dx = a.x - b.x, dy = a.y - b.y;
-          if (dx * dx + dy * dy < 72 * 72) {
-            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); break;
-          }
-        }
-      }
-      ctx.restore();
-    }
+    ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = "source-over";
 
     if (analyser && playing) {
       if (!analyserData) analyserData = new Uint8Array(analyser.frequencyBinCount);
       analyser.getByteFrequencyData(analyserData);
-      const bands = Math.min(18, analyserData.length);
       let sum = 0;
+      const bands = Math.min(12, analyserData.length);
       for (let i = 0; i < bands; i++) sum += analyserData[i];
-      visualPulse = Math.min(1, visualPulse * .72 + (sum / (bands * 255)) * .62);
+      visualPulse = Math.min(1, visualPulse * 0.76 + (sum / (bands * 255)) * 0.52);
     } else {
-      visualPulse *= .94;
+      visualPulse *= 0.94;
     }
-    if (beatGlow) beatGlow.style.setProperty("--beauty-pulse", String(.1 + visualPulse * .72));
+    if (beatGlow) beatGlow.style.setProperty("--beauty-pulse", String(0.1 + visualPulse * 0.68));
     requestAnimationFrame(draw);
   }
 
@@ -164,31 +144,47 @@
     if (!AudioContextCtor) throw new Error("Web Audio is unavailable.");
     audio = new AudioContextCtor({ latencyHint: "interactive" });
     noiseBuffer = makeNoiseBuffer();
-    dryBus = audio.createGain(); dryBus.gain.value = .86;
-    reverbInput = audio.createGain(); reverbInput.gain.value = .42;
-    delayInput = audio.createGain(); delayInput.gain.value = .2;
+    dryBus = audio.createGain(); dryBus.gain.value = 0.9;
+    reverbInput = audio.createGain(); reverbInput.gain.value = 0.34;
+    delayInput = audio.createGain(); delayInput.gain.value = 0.16;
 
-    const convolver = audio.createConvolver(); convolver.buffer = makeImpulse();
-    const reverbReturn = audio.createGain(); reverbReturn.gain.value = .42;
+    // Keep the spacious tail, but use a shorter impulse to reduce DSP overhead.
+    const convolver = audio.createConvolver(); convolver.buffer = makeImpulse(1.5, 2.7);
+    const reverbReturn = audio.createGain(); reverbReturn.gain.value = 0.34;
     reverbInput.connect(convolver); convolver.connect(reverbReturn);
 
-    const delay = audio.createDelay(1.2); delay.delayTime.value = .205;
-    const feedbackFilter = audio.createBiquadFilter(); feedbackFilter.type = "lowpass"; feedbackFilter.frequency.value = 3800;
-    const feedback = audio.createGain(); feedback.gain.value = .24;
-    const delayReturn = audio.createGain(); delayReturn.gain.value = .23;
+    const delay = audio.createDelay(1.2); delay.delayTime.value = 0.205;
+    const feedbackFilter = audio.createBiquadFilter(); feedbackFilter.type = "lowpass"; feedbackFilter.frequency.value = 3600;
+    const feedback = audio.createGain(); feedback.gain.value = 0.2;
+    const delayReturn = audio.createGain(); delayReturn.gain.value = 0.2;
     delayInput.connect(delay); delay.connect(feedbackFilter); feedbackFilter.connect(feedback); feedback.connect(delay);
     delay.connect(delayReturn);
 
-    const mix = audio.createGain(); mix.gain.value = .95;
+    const mix = audio.createGain(); mix.gain.value = 0.92;
     dryBus.connect(mix); reverbReturn.connect(mix); delayReturn.connect(mix);
+
+    // A controlled low shelf adds weight to the 808s without simply turning up the master.
+    const bassShelf = audio.createBiquadFilter();
+    bassShelf.type = "lowshelf";
+    bassShelf.frequency.value = 112;
+    bassShelf.gain.value = 6.5;
+
     const shaper = makeDistortion();
     const compressor = audio.createDynamicsCompressor();
-    compressor.threshold.value = -21; compressor.knee.value = 14; compressor.ratio.value = 14;
-    compressor.attack.value = .003; compressor.release.value = .16;
-    analyser = audio.createAnalyser(); analyser.fftSize = 256; analyser.smoothingTimeConstant = .76;
-    const output = audio.createGain(); output.gain.value = .48;
-    mix.connect(shaper); shaper.connect(compressor); compressor.connect(analyser);
-    analyser.connect(output); output.connect(audio.destination);
+    compressor.threshold.value = -19;
+    compressor.knee.value = 12;
+    compressor.ratio.value = 12;
+    compressor.attack.value = 0.004;
+    compressor.release.value = 0.18;
+    analyser = audio.createAnalyser(); analyser.fftSize = 128; analyser.smoothingTimeConstant = 0.8;
+    const output = audio.createGain(); output.gain.value = 0.38;
+
+    mix.connect(bassShelf);
+    bassShelf.connect(shaper);
+    shaper.connect(compressor);
+    compressor.connect(analyser);
+    analyser.connect(output);
+    output.connect(audio.destination);
   }
 
   function routeVoice(node) {
@@ -230,35 +226,61 @@
   const midiHz = note => 440 * Math.pow(2, (note - 69) / 12);
 
   function kick(time, accent = 1) {
-    const oscillator = audio.createOscillator(), gain = audio.createGain(), filter = audio.createBiquadFilter();
+    const oscillator = audio.createOscillator();
+    const gain = audio.createGain();
+    const filter = audio.createBiquadFilter();
     oscillator.type = "sine";
-    oscillator.frequency.setValueAtTime(158, time);
-    oscillator.frequency.exponentialRampToValueAtTime(39, time + .19);
-    filter.type = "lowpass"; filter.frequency.value = 180;
-    envelope(gain, time, .82 * accent, .245, .0015);
-    oscillator.connect(filter); filter.connect(gain); routeVoice(gain);
-    oscillator.start(time); oscillator.stop(time + .28);
-    noise(time, .12 * accent, .022, "highpass", 2400, (Math.random() - .5) * .18, .5);
-    visualPulse = Math.max(visualPulse, .95 * accent);
+    oscillator.frequency.setValueAtTime(172, time);
+    oscillator.frequency.exponentialRampToValueAtTime(33, time + 0.23);
+    filter.type = "lowpass";
+    filter.frequency.value = 145;
+    envelope(gain, time, 0.92 * accent, 0.29, 0.0015);
+    oscillator.connect(filter);
+    filter.connect(gain);
+    // Keep the kick/sub mono and dry so the low end stays tight and cheap to render.
+    gain.connect(dryBus);
+    oscillator.start(time);
+    oscillator.stop(time + 0.32);
+    noise(time, 0.1 * accent, 0.02, "highpass", 2500, 0, 0.5);
+    visualPulse = Math.max(visualPulse, 0.98 * accent);
     shockwave(accent);
   }
 
-  function bass(time, midiNote, duration = .43, glideTo = null, accent = 1) {
-    const sub = audio.createOscillator(), grit = audio.createOscillator();
-    const filter = audio.createBiquadFilter(), gain = audio.createGain(), stereo = audio.createStereoPanner();
+  function bass(time, midiNote, duration = 0.46, glideTo = null, accent = 1) {
+    const sub = audio.createOscillator();
+    const grit = audio.createOscillator();
+    const gritFilter = audio.createBiquadFilter();
+    const subGain = audio.createGain();
+    const gritGain = audio.createGain();
     const startHz = midiHz(midiNote);
-    sub.type = "sine"; grit.type = "sawtooth";
-    sub.frequency.setValueAtTime(startHz, time); grit.frequency.setValueAtTime(startHz * 2, time);
+
+    sub.type = "sine";
+    grit.type = "sawtooth";
+    sub.frequency.setValueAtTime(startHz, time);
+    grit.frequency.setValueAtTime(startHz * 2, time);
     if (glideTo !== null) {
       const target = midiHz(glideTo);
-      sub.frequency.exponentialRampToValueAtTime(target, time + Math.min(.22, duration * .55));
-      grit.frequency.exponentialRampToValueAtTime(target * 2, time + Math.min(.22, duration * .55));
+      const glideTime = time + Math.min(0.24, duration * 0.58);
+      sub.frequency.exponentialRampToValueAtTime(target, glideTime);
+      grit.frequency.exponentialRampToValueAtTime(target * 2, glideTime);
     }
-    filter.type = "lowpass"; filter.frequency.setValueAtTime(155, time); filter.Q.value = 1.1;
-    stereo.pan.setValueAtTime((Math.random() - .5) * .24, time);
-    envelope(gain, time, .78 * accent, duration, .008);
-    sub.connect(gain); grit.connect(filter); filter.connect(gain); gain.connect(stereo); routeVoice(stereo);
-    sub.start(time); grit.start(time); sub.stop(time + duration + .05); grit.stop(time + duration + .05);
+
+    gritFilter.type = "lowpass";
+    gritFilter.frequency.setValueAtTime(185, time);
+    gritFilter.Q.value = 1.25;
+    envelope(subGain, time, 0.96 * accent, duration, 0.008);
+    envelope(gritGain, time, 0.19 * accent, Math.min(0.24, duration), 0.004);
+
+    sub.connect(subGain);
+    grit.connect(gritFilter);
+    gritFilter.connect(gritGain);
+    subGain.connect(dryBus);
+    gritGain.connect(dryBus);
+
+    sub.start(time);
+    grit.start(time);
+    sub.stop(time + duration + 0.05);
+    grit.stop(time + duration + 0.05);
   }
 
   function snare(time, accent = 1, pan = 0) {
