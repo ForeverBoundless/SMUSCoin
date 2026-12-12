@@ -86,3 +86,12 @@
 /* Beauty keeps the common navigation styling while floating above its full-screen background. */
 .beauty-topbar{position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:1440px;margin:0}
 .beauty-topbar .account-nav{margin-left:auto}
+
+
+/* Shared account state in the top-right navigation on every page. */
+.auth-state-label{color:var(--muted);font:500 8px/1.4 var(--mono);letter-spacing:.08em;white-space:nowrap}
+.auth-state-label.is-signed-in{color:#81d878}
+.auth-state-label.is-signed-out{color:var(--muted)}
+.auth-state-label.is-error{color:var(--red)}
+.account-nav .button:disabled{cursor:wait;opacity:.6}
+@media(max-width:560px){.auth-state-label{font-size:7px}}
