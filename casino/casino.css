@@ -617,3 +617,57 @@
   .game-mount{padding:12px}
   .game-room-heading{padding:15px}
 }
+
+
+/* Consistent arcade layout and dedicated artwork */
+.arcade-grid{align-items:stretch;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.arcade-card{display:flex;min-width:0;min-height:100%;flex-direction:column;overflow:hidden}
+.arcade-card-art{position:relative;display:grid;flex:none;height:174px;place-items:center;overflow:hidden;padding:8px}
+.arcade-card-art:before{z-index:0}
+.arcade-card-art svg{position:relative;z-index:1;display:block;width:min(100%,310px);height:154px;overflow:visible;filter:drop-shadow(0 9px 18px rgba(0,0,0,.25))}
+.arcade-card-art>b{z-index:2}
+.arcade-card-content{display:flex;flex:1;flex-direction:column;gap:0;padding:19px}
+.arcade-game-type{font:600 9px/1.5 var(--mono);letter-spacing:.11em}
+.arcade-card h3{font-size:21px;line-height:1.2;margin:8px 0}
+.arcade-card-content>p{min-height:70px;font-size:12px;line-height:1.65}
+.game-card-facts{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
+.game-card-facts span{font:500 8px/1.4 var(--mono);letter-spacing:.06em;padding:6px 8px}
+.how-to-play{margin-top:15px;padding-top:12px}
+.how-to-play summary{font-size:12px;line-height:1.5}
+.how-to-play ol{font-size:11.5px;line-height:1.7;padding-left:20px;margin:10px 0 13px}
+.how-to-play li{margin:0 0 7px;padding-left:2px}
+.arcade-card-content>.button{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding:12px 14px;font-size:11px;line-height:1.4}
+.arcade-card-content>.button span{font-size:16px}
+.game-room-heading p{font-size:12px;line-height:1.6}
+.game-status{font-size:12px;line-height:1.6}
+.table-topline{font-size:9px;line-height:1.5}
+.game-actions .button{font-size:11px;padding:11px 14px}
+.game-room-footer{font-size:9px;line-height:1.5}
+@media(max-width:1050px){
+ .arcade-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:680px){
+ .arcade-grid{grid-template-columns:1fr}
+ .arcade-card{display:flex;flex-direction:column}
+ .arcade-card-art{height:154px;min-height:154px;flex-direction:row}
+ .arcade-card-art svg{width:min(100%,300px);height:140px}
+ .arcade-card-content{padding:18px}
+ .arcade-card-content>p{min-height:0;font-size:12px}
+ .how-to-play summary{font-size:12px}
+ .how-to-play ol{font-size:11.5px;line-height:1.7}
+ .game-room-heading p{font-size:12px}
+ .game-actions .button{font-size:11px;padding:10px 13px}
+ .baccarat-round-info{font-size:8px;line-height:1.5}
+}
+@media(max-width:440px){
+ .arcade-card-art{height:145px;min-height:145px}
+ .arcade-card-art svg{height:132px}
+ .arcade-card-content{padding:16px}
+ .arcade-card h3{font-size:20px}
+ .arcade-card-content>p{font-size:12px;line-height:1.6}
+ .game-card-facts span{font-size:8px}
+ .how-to-play ol{font-size:11px;line-height:1.65}
+ .arcade-card-content>.button{font-size:11px}
+ .game-actions .button{font-size:11px}
+ .baccarat-round-info{font-size:8px}
+}
