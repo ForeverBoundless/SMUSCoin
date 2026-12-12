@@ -20,14 +20,14 @@
     body{display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:0;overflow:hidden;background:var(--beauty-bg);color:#fff;isolation:isolate}
     .disclosure-bar{position:relative;z-index:10;flex:0 0 auto}
     .topbar{flex:0 0 auto}
-    .beauty-ambient{position:fixed;z-index:0;inset:-45%;pointer-events:none;opacity:.78;filter:blur(92px);background:conic-gradient(from 5deg,#ff005e,#ffb000,#dfff00,#00f5ff,#4a49ff,#ff00bb,#ff005e);animation:beauty-ambient-spin 17s linear infinite,beauty-hue-cycle 13s linear infinite}
-    .beauty-grid{position:fixed;z-index:1;inset:-40%;pointer-events:none;opacity:.24;background-image:linear-gradient(#ffffff20 1px,transparent 1px),linear-gradient(90deg,#ffffff20 1px,transparent 1px);background-size:38px 38px;transform:perspective(620px) rotateX(63deg) rotateZ(-12deg) scale(1.5);mask-image:radial-gradient(ellipse at center,#000 20%,transparent 72%);animation:beauty-grid-drift 13s linear infinite}
+    .beauty-ambient{position:fixed;z-index:0;inset:-28%;pointer-events:none;opacity:.62;filter:blur(56px);background:conic-gradient(from 5deg,#ff005e,#ffb000,#dfff00,#00f5ff,#4a49ff,#ff00bb,#ff005e);animation:beauty-ambient-spin 27s linear infinite;will-change:transform}
+    .beauty-grid{position:fixed;z-index:1;inset:-40%;pointer-events:none;opacity:.16;background-image:linear-gradient(#ffffff20 1px,transparent 1px),linear-gradient(90deg,#ffffff20 1px,transparent 1px);background-size:38px 38px;transform:perspective(620px) rotateX(63deg) rotateZ(-12deg) scale(1.5);mask-image:radial-gradient(ellipse at center,#000 20%,transparent 72%);animation:beauty-grid-drift 26s linear infinite;will-change:transform}
     .beauty-beat-glow{position:fixed;z-index:2;inset:-15%;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(ellipse at 50% 48%,transparent 14%,#ff2bcd35 62%,#5cecff45);opacity:var(--beauty-pulse,.2);transition:opacity .06s linear}
     #particleField{position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
     .beauty-stage{position:relative;z-index:3;display:grid;place-items:center;flex:1;min-height:0;width:100%;padding:clamp(12px,3vw,36px);isolation:isolate;overflow:hidden}
     .beauty-stage:before,.beauty-stage:after{content:"";position:absolute;inset:5%;pointer-events:none;border:1px solid #ffffff10;clip-path:polygon(0 0,15% 0,15% 1px,1px 1px,1px 15%,0 15%,0 0,100% 0,100% 15%,calc(100% - 1px) 15%,calc(100% - 1px) 1px,85% 1px,85% 0);opacity:.7}
     .beauty-stage:after{inset:9%;transform:rotate(180deg);opacity:.38}
-    .beauty-visual{position:relative;width:min(72vmin,76vw,520px);aspect-ratio:1;display:grid;place-items:center;filter:drop-shadow(0 0 30px #ff2db47b) drop-shadow(0 0 70px #22e5ff55);animation:beauty-float 2.8s steps(2,end) infinite}
+    .beauty-visual{position:relative;width:min(72vmin,76vw,520px);aspect-ratio:1;display:grid;place-items:center;animation:beauty-float 2.8s steps(2,end) infinite;will-change:transform}
     .beauty-visual:before,.beauty-visual:after{content:"";position:absolute;inset:-7%;border:2px solid transparent;border-radius:27%;background:linear-gradient(110deg,var(--pink),var(--cyan),var(--lime),var(--violet),var(--pink)) border-box;mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);mask-composite:exclude;animation:beauty-ring 4s linear infinite}
     .beauty-visual:after{inset:-13%;border-width:1px;opacity:.55;animation-duration:7s;animation-direction:reverse}
     .beauty-orbit{position:absolute;inset:-23%;border:1px dashed #ffffff45;border-radius:50%;transform:rotateX(68deg) rotateZ(0deg);animation:beauty-orbit 6.5s linear infinite;pointer-events:none}
@@ -36,19 +36,19 @@
     .beauty-orbit--inner{inset:-17%;border-style:solid;border-color:#ff43cb55;animation-duration:3.8s;animation-direction:reverse;transform:rotateX(72deg) rotateY(24deg)}
     .beauty-orbit--inner:before{width:7px;height:7px;top:50%;left:-3px;background:var(--lime);box-shadow:0 0 20px 7px #dfff5a9c}
     .beauty-orbit--inner:after{width:6px;height:6px;right:-2px;bottom:48%;background:var(--violet);box-shadow:0 0 20px 7px #986dff9c}
-    .beauty-image-shell{position:absolute;inset:0;padding:8px;border-radius:20%;background:linear-gradient(135deg,var(--pink),var(--cyan),var(--lime),var(--violet),var(--pink));background-size:350% 350%;animation:beauty-border-flow 2s ease-in-out infinite;box-shadow:0 0 38px #ff43cb70,inset 0 0 22px #fff8}
+    .beauty-image-shell{position:absolute;inset:0;padding:8px;border-radius:20%;background:linear-gradient(135deg,var(--pink),var(--cyan),var(--lime),var(--violet),var(--pink));box-shadow:0 0 28px #ff43cb50,inset 0 0 14px #fff8}
     .beauty-image-shell:after{content:"";position:absolute;inset:8px;border:1px solid #ffffffa0;border-radius:calc(20% - 5px);pointer-events:none;mix-blend-mode:screen}
-    .beauty-image-shell img{display:block;width:100%;height:100%;object-fit:cover;border-radius:calc(20% - 5px);filter:saturate(2.15) contrast(1.28) hue-rotate(0deg);animation:beauty-image-spin 9s linear infinite,beauty-image-flash 1.4s steps(2,end) infinite;transform-origin:center}
+    .beauty-image-shell img{display:block;width:100%;height:100%;object-fit:cover;border-radius:calc(20% - 5px);filter:saturate(1.85) contrast(1.16);animation:beauty-image-spin 9s linear infinite;transform-origin:center;will-change:transform}
     .beauty-scanlines{position:fixed;inset:0;z-index:7;pointer-events:none;opacity:.12;background:repeating-linear-gradient(0deg,transparent 0 2px,#fff 3px,transparent 4px);mix-blend-mode:screen}
     .beauty-vignette{position:fixed;inset:0;z-index:6;pointer-events:none;box-shadow:inset 0 0 190px 70px #030208}
     @keyframes beauty-ambient-spin{to{transform:rotate(360deg)}}
-    @keyframes beauty-hue-cycle{to{filter:blur(92px) hue-rotate(360deg)}}
-    @keyframes beauty-grid-drift{to{background-position:76px 76px}}
+    
+    @keyframes beauty-grid-drift{to{transform:perspective(620px) translate3d(40px,40px,0) rotateX(63deg) rotateZ(-12deg) scale(1.5)}}
     @keyframes beauty-ring{to{transform:rotate(360deg)}}
     @keyframes beauty-orbit{to{transform:rotateX(68deg) rotateZ(360deg)}}
     @keyframes beauty-border-flow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
     @keyframes beauty-image-spin{0%{transform:perspective(1000px) rotateX(-10deg) rotateY(-8deg) rotateZ(0deg) scale(.94)}25%{transform:perspective(1000px) rotateX(12deg) rotateY(10deg) rotateZ(90deg) scale(1.02)}50%{transform:perspective(1000px) rotateX(-8deg) rotateY(12deg) rotateZ(180deg) scale(.96)}75%{transform:perspective(1000px) rotateX(10deg) rotateY(-12deg) rotateZ(270deg) scale(1.03)}100%{transform:perspective(1000px) rotateX(-10deg) rotateY(-8deg) rotateZ(360deg) scale(.94)}}
-    @keyframes beauty-image-flash{0%,100%{filter:saturate(2.1) contrast(1.28) hue-rotate(0deg)}50%{filter:saturate(3) contrast(1.55) hue-rotate(180deg)}}
+    
     @keyframes beauty-float{0%,100%{transform:translate3d(0,0,0) rotate(-2deg) scale(.97)}50%{transform:translate3d(0,-8px,0) rotate(2deg) scale(1.025)}}
     @media(max-width:560px){.beauty-stage{padding:18px}.beauty-visual{width:min(74vw,58vh,390px)}.beauty-orbit{inset:-20%}}
     @media(max-height:600px){.beauty-visual{width:min(64vh,58vw,420px)}.beauty-orbit{inset:-19%}}
