@@ -5,7 +5,7 @@ const SUITS=["♠","♥","♦","♣"];
 const SYMBOLS=["✦","☾","◆","☀","♜","♢","✿","⬡","✺","✧"];
 const DIE_GLYPHS=["","⚀","⚁","⚂","⚃","⚄","⚅"];
 const GAME_META={
-  twentyone:{title:"Smoo 21",subtitle:"Blackjack-style play with flexible aces, the house seven rule and a dealer that hits soft 17.",code:"TABLE 01"},
+  twentyone:{title:"SMUS 21",subtitle:"Blackjack-style play with flexible aces, the house seven rule and a dealer that hits soft 17.",code:"TABLE 01"},
   dice:{title:"Five Dice: Flux",subtitle:"A five-dice hand builder. Lock dice, use three rolls and score the strongest pattern.",code:"TABLE 02"},
   memory:{title:"Pair Panic",subtitle:"A timed matching-card puzzle with three board sizes, move tracking and personal bests.",code:"TABLE 03"},
   baccarat:{title:"Baccarat",subtitle:"A complete Punto Banco round with the standard Player and Banker third-card rules.",code:"TABLE 04"},
@@ -183,7 +183,7 @@ function renderTwentyOne(){
   const dealerScore=hide?(g.dealer.length?cardLabel(g.dealer[0])+" showing":"—"):bestTwentyOne(g.dealer).total;
   $("gameMount").innerHTML=
     '<div class="table-shell blackjack-table">'+
-      '<div class="table-topline"><span>SMOO 21 <i>·</i> TABLE 01</span><span>DEALER HITS SOFT 17</span><span class="table-open-label">● OPEN</span></div>'+
+      '<div class="table-topline"><span>SMUS 21 <i>·</i> TABLE 01</span><span>DEALER HITS SOFT 17</span><span class="table-open-label">● OPEN</span></div>'+
       '<div class="blackjack-seat dealer-seat"><div class="seat-heading"><div><small>HOUSE</small><h3>Dealer</h3></div><b class="seat-total">'+dealerScore+'</b></div>'+
         '<div class="card-row dealer-cards">'+(g.dealer.length?g.dealer.map((c,i)=>cardFace(c,hide&&i===1)).join(""):'<div class="empty-card-slot">Waiting for the deal</div>')+'</div>'+
         '<div class="seat-caption">'+(hide?"One card is hidden":g.dealer.length?"Final dealer hand":"Dealer hand")+'</div></div>'+
@@ -609,7 +609,7 @@ function renderCraps(){
 /* DAILY CHALLENGE AND PAGE CONTROLS */
 function challenges(){
   return [
-    {game:"twentyone",title:"Build a natural 21",description:"Deal a two-card 21 in Smoo 21.",label:"SMOO 21"},
+    {game:"twentyone",title:"Build a natural 21",description:"Deal a two-card 21 in SMUS 21.",label:"SMUS 21"},
     {game:"dice",title:"Find a straight",description:"Score a small or large straight in one Five Dice: Flux round.",label:"FIVE DICE: FLUX"},
     {game:"memory",title:"Clear an expert board",description:"Match all ten pairs on the 20-card expert board.",label:"PAIR PANIC"},
     {game:"baccarat",title:"See a natural hand",description:"Deal a Baccarat coup that ends on a natural 8 or 9.",label:"BACCARAT"},
