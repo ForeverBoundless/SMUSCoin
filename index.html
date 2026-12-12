@@ -21,9 +21,10 @@
     <nav class="main-nav" aria-label="Main navigation"><a class="active" href="#market" aria-current="page">Market</a><a href="./marketplace/">Marketplace</a><a href="./casino/">SMUSCoin Casino</a><a href="#portfolio">Portfolio</a><a href="#activity">Activity</a><a href="#history">History</a><a href="#leaderboard">Leaderboard</a></nav>
     <div class="account-nav">
       <span id="connectionStatus" class="connection-status"><span></span> Connecting</span>
-      <button id="signInButton" class="button button-quiet" type="button">Sign in</button>
-      <button id="signOutButton" class="button button-quiet hidden" type="button">Sign out</button>
-      <button id="accountButton" class="account-button hidden" type="button"><span id="accountInitial">?</span><b id="accountHandle">Account</b></button>
+      <span class="auth-state-label" data-auth-status aria-live="polite">CHECKING SESSION</span>
+      <button id="signInButton" class="button button-quiet" data-auth-sign-in type="button">Sign in</button>
+      <button id="signOutButton" class="button button-quiet hidden" data-auth-sign-out type="button">Sign out</button>
+      <button id="accountButton" class="account-button hidden" data-auth-user type="button"><span id="accountInitial" data-auth-initial>?</span><b id="accountHandle" data-auth-handle>Account</b></button>
     </div>
   </header>
 
