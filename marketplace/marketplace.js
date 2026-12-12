@@ -1,17 +1,5 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-
-const config = window.SMUS_SUPABASE_CONFIG || {};
-let supabase = null;
-try {
-  if (!config.url || !config.anonKey) throw new Error("Supabase has not been configured.");
-  const projectUrl = new URL(config.url);
-  if (projectUrl.protocol !== "https:" || !projectUrl.hostname.endsWith(".supabase.co")) throw new Error("Use the HTTPS URL from your Supabase project settings.");
-  supabase = createClient(config.url, config.anonKey, {
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-  });
-} catch (error) {
-  console.error("Marketplace setup:", error);
-}
+import { supabase } from "../supabase-client.js";
+import "../account-header.js";
 
 const $ = id => document.getElementById(id);
 const PAGE_SIZE = 24;
@@ -102,8 +90,9 @@ function updateAccount() {
   $("marketSignInButton").classList.toggle("hidden",signedIn);
   $("marketSignOutButton").classList.toggle("hidden",!signedIn);
   $("marketAccountButton").classList.toggle("hidden",!signedIn);
-  $("marketAccountHandle").textContent = state.profile?.handle || "Account";
-  $("marketAccountInitial").textContent = (state.profile?.handle || "?").slice(0,1).toUpperCase();
+  const handle = state.profile?.handle || state.user?.user_metadata?.handle || state.user?.email?.split("@")[0] || "Account";
+  $("marketAccountHandle").textContent = handle;
+  $("marketAccountInitial").textContent = handle.slice(0,1).toUpperCase();
   $("marketWallet").textContent = state.profile ? money(state.profile.cash_balance) : (signedIn ? "Loading…" : "Sign in");
   $("createListingButton").disabled = !signedIn || !state.profile;
 }
