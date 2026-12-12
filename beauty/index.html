@@ -4,175 +4,67 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#08070d">
-  <meta name="description" content="A gloriously unnecessary audiovisual interruption from SMUSCoin.">
-  <title>BEAUTY — SMUSCoin</title>
+  <meta name="description" content="A full-screen audiovisual interruption from SMUSCoin.">
+  <title>SMUSCoin — Beauty</title>
+  <link rel="icon" href="../Screenshot%202025-11-21%20150835.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../styles.css">
   <script src="../supabase-config.js"></script>
   <script type="module" src="../account-header.js"></script>
+  <script type="module" src="./beauty.js"></script>
   <style>
-    :root{
-      color-scheme:dark;
-      --cyan:#70f6ff;--pink:#ff43cb;--lime:#dfff5a;--violet:#986dff;--orange:#ffb25c;
-      --bg:#08070d;--mono:ui-monospace,"Cascadia Mono",Consolas,monospace;
-    }
-    *{box-sizing:border-box}
+    :root{color-scheme:dark;--beauty-bg:#08070d;--cyan:#70f6ff;--pink:#ff43cb;--lime:#dfff5a;--violet:#986dff}
     html,body{width:100%;height:100%;margin:0}
-    body{overflow:hidden;background:var(--bg);color:#fff;font-family:Impact,"Arial Black",system-ui,sans-serif;isolation:isolate}
-    a{color:inherit;text-decoration:none}
-    button,input{font:inherit}
-    button{cursor:pointer}
-    .ambient{
-      position:fixed;z-index:-5;inset:-48%;pointer-events:none;opacity:.68;filter:blur(95px);
-      background:conic-gradient(from 5deg,#ff005e,#ffb000,#dfff00,#00f5ff,#4a49ff,#ff00bb,#ff005e);
-      animation:ambient-spin 24s linear infinite,hue-cycle 19s linear infinite;
-    }
-    .ambient:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 10%,#07060d 73%);opacity:.7}
-    .grid-plane{
-      position:fixed;z-index:-4;inset:-40%;pointer-events:none;opacity:.2;
-      background-image:linear-gradient(#ffffff12 1px,transparent 1px),linear-gradient(90deg,#ffffff12 1px,transparent 1px);
-      background-size:42px 42px;transform:perspective(620px) rotateX(63deg) rotateZ(-12deg) scale(1.5);
-      mask-image:radial-gradient(ellipse at center,#000 20%,transparent 72%);
-      animation:grid-drift 22s linear infinite;
-    }
-    #particleField{position:fixed;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none}
-    .scanlines{
-      position:fixed;inset:0;z-index:8;pointer-events:none;opacity:.1;
-      background:repeating-linear-gradient(0deg,transparent 0 3px,#fff 4px,transparent 5px);
-      mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);
-    }
-    .vignette{position:fixed;inset:0;z-index:7;pointer-events:none;box-shadow:inset 0 0 180px 65px #030208}
-    .beat-glow{
-      position:fixed;inset:-15%;z-index:-1;pointer-events:none;mix-blend-mode:screen;
-      background:radial-gradient(ellipse at 50% 48%,transparent 18%,#ff2bcd17 67%,#5cecff22);
-      opacity:var(--pulse,.25);transition:opacity .08s linear;
-    }
-    .topline{
-      position:fixed;z-index:12;top:18px;left:20px;right:20px;
-      display:flex;align-items:center;justify-content:space-between;gap:12px;pointer-events:none;
-    }
-    .back,.signal{
-      pointer-events:auto;border:1px solid #ffffff45;border-radius:99px;background:#08070dc9;
-      backdrop-filter:blur(14px);box-shadow:0 0 24px #ff28d522;
-      color:#fff;font:9px var(--mono);letter-spacing:.12em;padding:10px 14px;
-    }
-    .back{transition:background .2s,color .2s,border-color .2s}
-    .back:hover{background:#fff;color:#08070d;border-color:#fff}
-    .signal{display:flex;align-items:center;gap:8px;color:#c7d1e4}
-    .signal-dot{width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 13px var(--lime)}
-    .signal b{color:var(--cyan);font-weight:500}
-    .stage{
-      position:relative;display:grid;place-items:center;width:100%;height:100%;min-height:560px;
-      padding:112px 20px 150px;isolation:isolate;
-    }
-    .hero{width:min(100%,920px);display:flex;align-items:center;flex-direction:column;gap:13px;text-align:center}
-    .kicker{color:#f5eaff;font:9px var(--mono);letter-spacing:.36em;text-transform:uppercase;text-shadow:0 0 18px var(--pink)}
-    .portrait-frame{
-      position:relative;width:min(42vh,min(62vw,365px));aspect-ratio:1;margin:9px 0 8px;perspective:1000px;
-      filter:drop-shadow(0 0 25px #ff2db46b) drop-shadow(0 0 50px #22e5ff45);
-    }
-    .portrait-frame:before,.portrait-frame:after{
-      content:"";position:absolute;inset:-15px;border:2px solid transparent;border-radius:25px;
-      background:linear-gradient(110deg,var(--pink),var(--cyan),var(--lime),var(--violet),var(--pink)) border-box;
-      mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);mask-composite:exclude;
-      animation:ring-spin 8s linear infinite;
-    }
-    .portrait-frame:after{inset:-27px;border-width:1px;opacity:.45;animation-duration:13s;animation-direction:reverse}
-    .portrait-card{
-      position:absolute;inset:0;padding:7px;border-radius:19px;
-      background:linear-gradient(135deg,var(--pink),var(--cyan),var(--lime),var(--violet),var(--pink));
-      background-size:300% 300%;animation:border-flow 3.5s ease-in-out infinite,card-float 7s ease-in-out infinite;
-    }
-    .portrait-card img{
-      display:block;width:100%;height:100%;object-fit:cover;border-radius:14px;
-      filter:saturate(1.8) contrast(1.16);animation:portrait-hue 11s linear infinite;
-    }
-    .orbit{
-      position:absolute;inset:-38px;border:1px dashed #ffffff36;border-radius:50%;
-      transform:rotateX(68deg) rotateZ(0deg);animation:orbit-spin 12s linear infinite;pointer-events:none;
-    }
-    .orbit:before,.orbit:after{content:"";position:absolute;width:9px;height:9px;border-radius:50%;background:var(--cyan);box-shadow:0 0 15px var(--cyan);top:12%;left:17%}
-    .orbit:after{width:6px;height:6px;background:var(--pink);box-shadow:0 0 15px var(--pink);top:auto;left:auto;right:10%;bottom:18%}
-    .orbit-copy{position:absolute;left:50%;bottom:-43px;transform:translateX(-50%);white-space:nowrap;color:#fff;font:8px var(--mono);letter-spacing:.23em;text-shadow:0 0 12px var(--cyan)}
-    h1{
-      margin:8px 0 0;font-size:clamp(57px,10vw,118px);line-height:.76;letter-spacing:-.085em;text-transform:uppercase;
-      text-shadow:-4px 0 var(--pink),4px 0 var(--cyan),0 12px 32px #000;
-      animation:title-jitter .52s ease-in-out infinite alternate;
-    }
-    .subtitle{color:#f8eeff;font:10px var(--mono);letter-spacing:.25em;text-shadow:0 0 16px var(--pink)}
-    .hero-stats{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin-top:3px}
-    .hero-stats span{
-      border:1px solid #ffffff31;border-radius:99px;background:#08070d9c;color:#d8e9ff;
-      font:7px var(--mono);letter-spacing:.12em;padding:7px 10px;
-    }
-    .float-label{
-      position:fixed;z-index:5;color:#ffffffb0;font:8px var(--mono);letter-spacing:.16em;
-      text-shadow:0 0 14px var(--cyan);pointer-events:none;white-space:nowrap;
-    }
-    .float-a{left:5%;top:31%;transform:rotate(-12deg)}
-    .float-b{right:5%;top:38%;transform:rotate(9deg);color:#ffc7e9}
-    .float-c{left:10%;bottom:25%;transform:rotate(7deg);color:#eaff9b}
-    .float-d{right:9%;bottom:27%;transform:rotate(-8deg)}
-    .ticker{
-      position:fixed;z-index:10;bottom:114px;left:0;right:0;overflow:hidden;white-space:nowrap;
-      color:#fff;font:9px var(--mono);letter-spacing:.22em;text-shadow:0 0 14px var(--cyan);pointer-events:none;
-    }
-    .ticker span{display:inline-block;padding-left:100%;animation:ticker-run 22s linear infinite}
-    .sound-incident{
-      position:fixed;z-index:15;bottom:18px;left:50%;transform:translateX(-50%);
-      display:flex;align-items:center;gap:13px;width:min(510px,calc(100% - 28px));padding:13px 16px;
-      border:1px solid #ffffff38;border-radius:14px;background:#090912db;
-      box-shadow:0 15px 55px #000b,0 0 30px #ff30c526;backdrop-filter:blur(18px);
-    }
-    .incident-dot{width:9px;height:9px;flex:none;border-radius:50%;background:var(--lime);box-shadow:0 0 16px var(--lime);animation:incident-blink .8s steps(2,end) infinite}
-    .incident-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
-    .incident-copy small{color:#ffffff80;font:7px var(--mono);letter-spacing:.17em}
-    .incident-copy b{overflow:hidden;color:#fff;font:600 10px var(--mono);letter-spacing:.08em;text-overflow:ellipsis;white-space:nowrap}
-    .incident-code{border-left:1px solid #ffffff2b;padding-left:13px;color:var(--cyan);font:9px var(--mono);letter-spacing:.14em}
-    @keyframes incident-blink{50%{opacity:.25;transform:scale(.72)}}
-    @keyframes ambient-spin{to{transform:rotate(360deg)}}
-    @keyframes hue-cycle{to{filter:blur(95px) hue-rotate(360deg)}}
-    @keyframes grid-drift{to{background-position:84px 84px}}
-    @keyframes ring-spin{to{transform:rotate(360deg)}}
-    @keyframes orbit-spin{to{transform:rotateX(68deg) rotateZ(360deg)}}
-    @keyframes border-flow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
-    @keyframes card-float{0%,100%{transform:rotateY(-5deg) rotateZ(-2deg) scale(.98)}50%{transform:rotateY(6deg) rotateZ(2deg) scale(1.015)}}
-    @keyframes portrait-hue{to{filter:hue-rotate(360deg) saturate(1.8) contrast(1.16)}}
-    @keyframes title-jitter{0%{transform:translateX(-2px) rotate(-1deg) scale(.99)}100%{transform:translateX(2px) rotate(1deg) scale(1.015)}}
-    @keyframes ticker-run{to{transform:translateX(-100%)}}
-    @media(max-width:700px){
-      .topline{top:10px;left:10px;right:10px}.back,.signal{font-size:7px;padding:8px 10px}
-      .stage{padding:142px 16px 150px}.portrait-frame{width:min(34vh,65vw)}
-      .kicker{font-size:7px;letter-spacing:.19em}.subtitle{font-size:8px;letter-spacing:.14em}
-      h1{font-size:clamp(52px,14vw,82px)}.float-label{font-size:6px;opacity:.7}
-      .sound-incident{bottom:10px;padding:11px 12px;gap:10px}
-      .incident-copy b{font-size:8px}.incident-code{font-size:8px}
-      .ticker{bottom:91px;font-size:7px}.ticker-mark{display:none}
-    }
-    @media(max-height:650px) and (min-width:701px){
-      .stage{padding-top:55px;padding-bottom:125px}.hero{gap:8px}.portrait-frame{width:min(31vh,48vw)}h1{font-size:clamp(52px,8vw,80px)}
-      .ticker{bottom:84px}.sound-incident{bottom:10px;padding:9px 12px}.float-label{opacity:.6}
-    }
-    @media(prefers-reduced-motion:reduce){
-      *,*:before,*:after{animation:none!important;scroll-behavior:auto!important}
-      .ambient,.grid-plane,.beat-glow,.orbit,#particleField{display:none!important}
-      .portrait-card img{filter:saturate(1.2) contrast(1.05)}
-    }
+    body{display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:0;overflow:hidden;background:var(--beauty-bg);color:#fff;isolation:isolate}
+    .beauty-ambient{position:fixed;z-index:0;inset:-45%;pointer-events:none;opacity:.78;filter:blur(92px);background:conic-gradient(from 5deg,#ff005e,#ffb000,#dfff00,#00f5ff,#4a49ff,#ff00bb,#ff005e);animation:beauty-ambient-spin 17s linear infinite,beauty-hue-cycle 13s linear infinite}
+    .beauty-grid{position:fixed;z-index:1;inset:-40%;pointer-events:none;opacity:.24;background-image:linear-gradient(#ffffff20 1px,transparent 1px),linear-gradient(90deg,#ffffff20 1px,transparent 1px);background-size:38px 38px;transform:perspective(620px) rotateX(63deg) rotateZ(-12deg) scale(1.5);mask-image:radial-gradient(ellipse at center,#000 20%,transparent 72%);animation:beauty-grid-drift 13s linear infinite}
+    .beauty-beat-glow{position:fixed;z-index:2;inset:-15%;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(ellipse at 50% 48%,transparent 14%,#ff2bcd35 62%,#5cecff45);opacity:var(--beauty-pulse,.2);transition:opacity .06s linear}
+    #particleField{position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
+    .beauty-stage{position:relative;z-index:3;display:grid;place-items:center;flex:1;min-height:0;width:100%;padding:clamp(12px,3vw,36px);isolation:isolate;overflow:hidden}
+    .beauty-stage:before,.beauty-stage:after{content:"";position:absolute;inset:5%;pointer-events:none;border:1px solid #ffffff10;clip-path:polygon(0 0,15% 0,15% 1px,1px 1px,1px 15%,0 15%,0 0,100% 0,100% 15%,calc(100% - 1px) 15%,calc(100% - 1px) 1px,85% 1px,85% 0);opacity:.7}
+    .beauty-stage:after{inset:9%;transform:rotate(180deg);opacity:.38}
+    .beauty-visual{position:relative;width:min(72vmin,76vw,520px);aspect-ratio:1;display:grid;place-items:center;filter:drop-shadow(0 0 30px #ff2db47b) drop-shadow(0 0 70px #22e5ff55);animation:beauty-float 2.8s steps(2,end) infinite}
+    .beauty-visual:before,.beauty-visual:after{content:"";position:absolute;inset:-7%;border:2px solid transparent;border-radius:27%;background:linear-gradient(110deg,var(--pink),var(--cyan),var(--lime),var(--violet),var(--pink)) border-box;mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);mask-composite:exclude;animation:beauty-ring 4s linear infinite}
+    .beauty-visual:after{inset:-13%;border-width:1px;opacity:.55;animation-duration:7s;animation-direction:reverse}
+    .beauty-orbit{position:absolute;inset:-23%;border:1px dashed #ffffff45;border-radius:50%;transform:rotateX(68deg) rotateZ(0deg);animation:beauty-orbit 6.5s linear infinite;pointer-events:none}
+    .beauty-orbit:before,.beauty-orbit:after{content:"";position:absolute;width:13px;height:13px;border-radius:50%;top:12%;left:17%;background:var(--cyan);box-shadow:0 0 24px 8px #70f6ff9c,0 0 54px #70f6ff70}
+    .beauty-orbit:after{width:9px;height:9px;top:auto;left:auto;right:10%;bottom:18%;background:var(--pink);box-shadow:0 0 22px 7px #ff43cb9c,0 0 48px #ff43cb70}
+    .beauty-orbit--inner{inset:-17%;border-style:solid;border-color:#ff43cb55;animation-duration:3.8s;animation-direction:reverse;transform:rotateX(72deg) rotateY(24deg)}
+    .beauty-orbit--inner:before{width:7px;height:7px;top:50%;left:-3px;background:var(--lime);box-shadow:0 0 20px 7px #dfff5a9c}
+    .beauty-orbit--inner:after{width:6px;height:6px;right:-2px;bottom:48%;background:var(--violet);box-shadow:0 0 20px 7px #986dff9c}
+    .beauty-image-shell{position:absolute;inset:0;padding:8px;border-radius:20%;background:linear-gradient(135deg,var(--pink),var(--cyan),var(--lime),var(--violet),var(--pink));background-size:350% 350%;animation:beauty-border-flow 2s ease-in-out infinite;box-shadow:0 0 38px #ff43cb70,inset 0 0 22px #fff8}
+    .beauty-image-shell:after{content:"";position:absolute;inset:8px;border:1px solid #ffffffa0;border-radius:calc(20% - 5px);pointer-events:none;mix-blend-mode:screen}
+    .beauty-image-shell img{display:block;width:100%;height:100%;object-fit:cover;border-radius:calc(20% - 5px);filter:saturate(2.15) contrast(1.28) hue-rotate(0deg);animation:beauty-image-spin 9s linear infinite,beauty-image-flash 1.4s steps(2,end) infinite;transform-origin:center}
+    .beauty-scanlines{position:fixed;inset:0;z-index:7;pointer-events:none;opacity:.12;background:repeating-linear-gradient(0deg,transparent 0 2px,#fff 3px,transparent 4px);mix-blend-mode:screen}
+    .beauty-vignette{position:fixed;inset:0;z-index:6;pointer-events:none;box-shadow:inset 0 0 190px 70px #030208}
+    @keyframes beauty-ambient-spin{to{transform:rotate(360deg)}}
+    @keyframes beauty-hue-cycle{to{filter:blur(92px) hue-rotate(360deg)}}
+    @keyframes beauty-grid-drift{to{background-position:76px 76px}}
+    @keyframes beauty-ring{to{transform:rotate(360deg)}}
+    @keyframes beauty-orbit{to{transform:rotateX(68deg) rotateZ(360deg)}}
+    @keyframes beauty-border-flow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+    @keyframes beauty-image-spin{0%{transform:perspective(1000px) rotateX(-10deg) rotateY(-8deg) rotateZ(0deg) scale(.94)}25%{transform:perspective(1000px) rotateX(12deg) rotateY(10deg) rotateZ(90deg) scale(1.02)}50%{transform:perspective(1000px) rotateX(-8deg) rotateY(12deg) rotateZ(180deg) scale(.96)}75%{transform:perspective(1000px) rotateX(10deg) rotateY(-12deg) rotateZ(270deg) scale(1.03)}100%{transform:perspective(1000px) rotateX(-10deg) rotateY(-8deg) rotateZ(360deg) scale(.94)}}
+    @keyframes beauty-image-flash{0%,100%{filter:saturate(2.1) contrast(1.28) hue-rotate(0deg)}50%{filter:saturate(3) contrast(1.55) hue-rotate(180deg)}}
+    @keyframes beauty-float{0%,100%{transform:translate3d(0,0,0) rotate(-2deg) scale(.97)}50%{transform:translate3d(0,-8px,0) rotate(2deg) scale(1.025)}}
+    @media(max-width:560px){.beauty-stage{padding:18px}.beauty-visual{width:min(74vw,58vh,390px)}.beauty-orbit{inset:-20%}}
+    @media(max-height:600px){.beauty-visual{width:min(64vh,58vw,420px)}.beauty-orbit{inset:-19%}}
+    @media(prefers-reduced-motion:reduce){.beauty-ambient,.beauty-grid,.beauty-beat-glow,.beauty-orbit,#particleField{display:none!important}.beauty-visual,.beauty-visual:before,.beauty-visual:after,.beauty-image-shell,.beauty-image-shell img{animation:none!important}.beauty-image-shell img{filter:saturate(1.3) contrast(1.08)}}
   </style>
 </head>
 <body>
-  <div class="ambient" aria-hidden="true"></div>
-  <div class="grid-plane" aria-hidden="true"></div>
+  <div class="beauty-ambient" aria-hidden="true"></div>
+  <div class="beauty-grid" aria-hidden="true"></div>
+  <div class="beauty-beat-glow" id="beatGlow" aria-hidden="true"></div>
   <canvas id="particleField" aria-hidden="true"></canvas>
-  <div class="beat-glow" id="beatGlow" aria-hidden="true"></div>
-  <div class="scanlines" aria-hidden="true"></div>
-  <div class="vignette" aria-hidden="true"></div>
+  <div class="beauty-scanlines" aria-hidden="true"></div>
+  <div class="beauty-vignette" aria-hidden="true"></div>
 
-  <header class="topbar beauty-topbar">
+  <div class="disclosure-bar"><span class="pulse-dot"></span> PAPER MARKET ONLY <i>·</i> NO REAL CRYPTO <i>·</i> NO REAL MONEY <i>·</i> FOR ENTERTAINMENT</div>
+  <header class="topbar">
     <div class="brand">
-      <a class="brand-photo-link" href="../" aria-label="SMUSCoin home"><img src="../Screenshot%202025-11-21%20150835.png" alt="SMUSCoin"></a>
+      <a class="brand-photo-link" href="../beauty/" aria-label="Open the beauty page"><img src="../Screenshot%202025-11-21%20150835.png" alt="Open the beauty page"></a>
       <a class="brand-name" href="../" aria-label="SMUSCoin home"><span>SMUS<span class="brand-accent">COIN</span><small>IMAGINARY MARKETS</small></span></a>
     </div>
     <nav class="main-nav" aria-label="Main navigation">
@@ -186,318 +78,18 @@
     </nav>
     <div class="account-nav">
       <span class="auth-state-label" data-auth-status aria-live="polite">CHECKING SESSION</span>
-      <span class="connection-status"><span></span> <b id="audioState">RANDOM MODE</b></span>
       <a class="button button-quiet" data-auth-sign-in href="../?auth=login">Sign in</a>
       <button class="button button-quiet hidden" data-auth-sign-out data-shared-sign-out type="button">Sign out</button>
       <a class="account-button hidden" data-auth-user href="../#portfolio"><span data-auth-initial>?</span><b data-auth-handle>Account</b></a>
     </div>
   </header>
 
-  <main class="stage">
-    <section class="hero" aria-label="The beauty experience">
-      <div class="kicker">SMUSCOIN PRESENTS · AN IMPORTANT INTERRUPTION</div>
-      <div class="portrait-frame">
-        <div class="orbit" aria-hidden="true"></div>
-        <div class="portrait-card"><img src="../Screenshot%202025-11-21%20150835.png" alt="The SMUSCoin portrait"></div>
-        <div class="orbit-copy">✦ CERTIFIED BEAUTY ✦ UNNECESSARY BY DESIGN ✦</div>
-      </div>
-      <h1>ABSOLUTE<br>BEAUTY</h1>
-      <div class="subtitle">MAXIMUM AURA · MINIMUM PURPOSE · NO EXPLANATION</div>
-      <div class="hero-stats"><span>UNREQUESTED OUTPUT</span><span>NO USER INPUT ACCEPTED</span><span>100% SYNTHESIZED</span></div>
-    </section>
+  <main class="beauty-stage" aria-label="Full-screen audiovisual visualizer">
+    <div class="beauty-visual">
+      <div class="beauty-orbit" aria-hidden="true"></div>
+      <div class="beauty-orbit beauty-orbit--inner" aria-hidden="true"></div>
+      <div class="beauty-image-shell"><img src="../Screenshot%202025-11-21%20150835.png" alt="SMUSCoin"></div>
+    </div>
   </main>
-
-  <div class="float-label float-a">AURA INDEX: UNQUANTIFIABLE</div>
-  <div class="float-label float-b">COWBELL RESERVES ↑</div>
-  <div class="float-label float-c">NO FUNDAMENTAL PURPOSE</div>
-  <div class="float-label float-d">VIVAT SMUSCOINITAS</div>
-
-  <div class="ticker" aria-hidden="true"><span>✦ COWBELL ECONOMY ✦ 808 DIPLOMACY ✦ AURA RESERVES AT AN ALL-TIME HIGH ✦ SMUSCOIN TO THE CAFETERIA ✦ STEREO MAYHEM ✦ COWBELL ECONOMY ✦ 808 DIPLOMACY ✦ </span></div>
-
-  <div class="sound-incident" aria-live="polite" aria-atomic="true">
-    <span class="incident-dot" aria-hidden="true"></span>
-    <div class="incident-copy"><small>UNREQUESTED AUDIO EVENT</small><b id="sceneLabel">CHOOSING SOMETHING UNNECESSARY…</b></div>
-    <span class="incident-code" id="incidentCode">000</span>
-  </div>
-
-  <script>
-    (() => {
-      "use strict";
-      const $ = id => document.getElementById(id);
-      const canvas = $("particleField");
-      const ctx = canvas.getContext("2d");
-      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const colours = ["#ff43cb","#70f6ff","#dfff5a","#ffb25c","#986dff","#ffffff"];
-      let width=0,height=0,dpr=1,particles=[],pulse=.2;
-      let audio=null,master=null,analyser=null,analyserData=null,noiseBuffer=null;
-      let timer=null,nextAt=0,step=0,playing=false,starting=false;
-      let currentScene=null,sceneEndsAt=0,lastScene="";
-      const notePool=[55,55,65.41,73.42,82.41,98,110,130.81,146.83,164.81,196,220,261.63,293.66,329.63];
-      const scenes=[
-        {id:"disco",label:"COWBELL ECONOMY DISCO",bpm:174},
-        {id:"march",label:"THE PRINCIPAL'S FANFARE",bpm:132},
-        {id:"glitch",label:"DIAL-UP FROM ANOTHER DIMENSION",bpm:188},
-        {id:"alarm",label:"SYNTHESIZER EMERGENCY",bpm:160},
-        {id:"waltz",label:"UNNECESSARY ROYAL PROCESSION",bpm:144},
-        {id:"arcade",label:"CAFETERIA ARCADE INCIDENT",bpm:156},
-        {id:"funk",label:"SUSPICIOUSLY CONFIDENT FUNK",bpm:116},
-        {id:"chaos",label:"AUDIO DEPARTMENT HAS LEFT THE BUILDING",bpm:180}
-      ];
-
-      function resize(){
-        width=window.innerWidth;height=window.innerHeight;dpr=Math.min(window.devicePixelRatio||1,1.5);
-        canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
-        ctx.setTransform(dpr,0,0,dpr,0,0);
-        const count=reducedMotion?0:Math.min(240,Math.round(width*height/4800));
-        particles=Array.from({length:count},(_,i)=>({
-          x:Math.random()*width,y:Math.random()*height,
-          vx:(Math.random()-.5)*(.6+Math.random()*1.8),vy:(Math.random()-.5)*(.6+Math.random()*1.8),
-          size:Math.random()*2.8+1,phase:Math.random()*Math.PI*2,
-          colour:colours[Math.floor(Math.random()*colours.length)],
-          glyph:Math.random()<.36?["✦","✧","♬","$","✷","⚡","◈","∞"][Math.floor(Math.random()*8)]:null,
-          rotation:Math.random()*Math.PI*2,spin:(Math.random()-.5)*.045
-        }));
-      }
-      function draw(){
-        if(!reducedMotion){
-          ctx.clearRect(0,0,width,height);
-          const energy=.18+pulse*.8;
-          for(const p of particles){
-            const chaos=.78;
-            p.x+=p.vx*(.6+chaos*1.7)*(1+pulse*.8);
-            p.y+=p.vy*(.6+chaos*1.7)*(1+pulse*.8);
-            p.phase+=.012+chaos*.026;p.rotation+=p.spin*(.4+chaos*1.7);
-            if(p.x<-25)p.x=width+25;if(p.x>width+25)p.x=-25;
-            if(p.y<-25)p.y=height+25;if(p.y>height+25)p.y=-25;
-            const alpha=.22+.55*(.5+.5*Math.sin(p.phase))*energy;
-            ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rotation);ctx.globalAlpha=alpha;ctx.fillStyle=p.colour;
-            if(p.glyph){ctx.font="bold "+Math.round(p.size*8+7)+"px system-ui";ctx.shadowBlur=18;ctx.shadowColor=p.colour;ctx.fillText(p.glyph,0,0);}
-            else{ctx.shadowBlur=17;ctx.shadowColor=p.colour;ctx.beginPath();ctx.arc(0,0,p.size*(1+pulse*.9),0,Math.PI*2);ctx.fill();}
-            ctx.restore();
-          }
-          if(pulse>.35){
-            ctx.save();ctx.globalAlpha=.04+pulse*.05;ctx.strokeStyle="#9afaff";ctx.lineWidth=1;
-            for(let i=0;i<particles.length;i+=9){
-              const a=particles[i];let nearest=null,best=74*74;
-              for(let j=i+1;j<Math.min(i+24,particles.length);j+=2){
-                const b=particles[j],dx=a.x-b.x,dy=a.y-b.y,d=dx*dx+dy*dy;
-                if(d<best){best=d;nearest=b;}
-              }
-              if(nearest){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(nearest.x,nearest.y);ctx.stroke();}
-            }
-            ctx.restore();
-          }
-          $("beatGlow").style.setProperty("--pulse",String(.13+pulse*.42));
-        }
-        if(analyser&&playing){
-          if(!analyserData)analyserData=new Uint8Array(analyser.frequencyBinCount);
-          analyser.getByteFrequencyData(analyserData);
-          let sum=0;for(let i=0;i<Math.min(16,analyserData.length);i++)sum+=analyserData[i];
-          const level=sum/(Math.min(16,analyserData.length)*255);
-          pulse=pulse*.68+level*.32;
-        }else pulse*=.94;
-        requestAnimationFrame(draw);
-      }
-
-      function makeNoise(){
-        const length=Math.floor(audio.sampleRate*.4),buffer=audio.createBuffer(1,length,audio.sampleRate),data=buffer.getChannelData(0);
-        for(let i=0;i<length;i++)data[i]=(Math.random()*2-1)*(.7+.3*Math.random());
-        return buffer;
-      }
-      function envelope(g,t,peak,decay,attack=.004){
-        g.gain.cancelScheduledValues(t);
-        g.gain.setValueAtTime(.0001,t);
-        g.gain.exponentialRampToValueAtTime(Math.max(.0002,peak),t+attack);
-        g.gain.exponentialRampToValueAtTime(.0001,t+decay);
-      }
-      function note(t,f,duration=.18,peak=.07,type="triangle",pan=0){
-        const osc=audio.createOscillator(),filter=audio.createBiquadFilter(),gain=audio.createGain(),stereo=audio.createStereoPanner();
-        osc.type=type;osc.frequency.setValueAtTime(f,t);
-        filter.type="lowpass";filter.frequency.setValueAtTime(Math.min(9000,1200+f*7),t);filter.Q.value=.7;
-        stereo.pan.setValueAtTime(Math.max(-1,Math.min(1,pan)),t);
-        envelope(gain,t,peak,duration,.003);
-        osc.connect(filter);filter.connect(gain);gain.connect(stereo);stereo.connect(master);
-        osc.start(t);osc.stop(t+duration+.04);
-      }
-      function kick(t,accent=1){
-        const osc=audio.createOscillator(),gain=audio.createGain(),filter=audio.createBiquadFilter();
-        osc.type="sine";osc.frequency.setValueAtTime(155,t);osc.frequency.exponentialRampToValueAtTime(38,t+.19);
-        filter.type="lowpass";filter.frequency.value=220;
-        envelope(gain,t,.36*accent,.24,.002);
-        osc.connect(filter);filter.connect(gain);gain.connect(master);osc.start(t);osc.stop(t+.27);
-      }
-      function noiseHit(t,peak=.07,duration=.12,frequency=2400){
-        const src=audio.createBufferSource(),filter=audio.createBiquadFilter(),gain=audio.createGain();
-        src.buffer=noiseBuffer;filter.type="highpass";filter.frequency.setValueAtTime(frequency,t);
-        envelope(gain,t,peak,duration,.001);
-        src.connect(filter);filter.connect(gain);gain.connect(master);src.start(t);src.stop(t+duration+.03);
-      }
-      function cowbell(t,f=620,accent=1){
-        const a=audio.createOscillator(),b=audio.createOscillator(),filter=audio.createBiquadFilter(),gain=audio.createGain(),pan=audio.createStereoPanner();
-        a.type="square";b.type="square";a.frequency.value=f;b.frequency.value=f*1.47;
-        filter.type="bandpass";filter.frequency.value=1500;filter.Q.value=1.35;
-        pan.pan.value=Math.sin(step*.9)*.72;
-        envelope(gain,t,.105*accent,.19,.002);
-        a.connect(filter);b.connect(filter);filter.connect(gain);gain.connect(pan);pan.connect(master);
-        a.start(t);b.start(t);a.stop(t+.21);b.stop(t+.21);
-      }
-      function chord(t,root,peak=.06,duration=.24){
-        [1,1.25,1.5,2].forEach((ratio,i)=>note(t,root*ratio,duration,peak/(i===3?2.8:1),i===1?"sawtooth":"triangle",(i-1.5)*.2));
-      }
-      function siren(t){
-        const osc=audio.createOscillator(),gain=audio.createGain(),filter=audio.createBiquadFilter();
-        osc.type="sawtooth";osc.frequency.setValueAtTime(360,t);osc.frequency.linearRampToValueAtTime(890,t+.38);osc.frequency.linearRampToValueAtTime(390,t+.85);
-        filter.type="lowpass";filter.frequency.value=1800;envelope(gain,t,.105,.92,.01);
-        osc.connect(filter);filter.connect(gain);gain.connect(master);osc.start(t);osc.stop(t+.96);
-      }
-      function airhorn(t){
-        [196,246.94,293.66,392].forEach((f,i)=>{
-          const osc=audio.createOscillator(),gain=audio.createGain(),filter=audio.createBiquadFilter();
-          osc.type=i===2?"square":"sawtooth";osc.frequency.setValueAtTime(f,t);osc.frequency.setValueAtTime(f*1.012,t+.24);
-          filter.type="lowpass";filter.frequency.value=1500;
-          envelope(gain,t,.07,.62,.012);osc.connect(filter);filter.connect(gain);gain.connect(master);osc.start(t);osc.stop(t+.68);
-        });
-      }
-      function laser(t){
-        const osc=audio.createOscillator(),gain=audio.createGain(),filter=audio.createBiquadFilter();
-        osc.type="sawtooth";osc.frequency.setValueAtTime(1250,t);osc.frequency.exponentialRampToValueAtTime(72,t+.38);
-        filter.type="bandpass";filter.frequency.setValueAtTime(1800,t);filter.frequency.exponentialRampToValueAtTime(230,t+.38);filter.Q.value=2;
-        envelope(gain,t,.085,.4,.002);osc.connect(filter);filter.connect(gain);gain.connect(master);osc.start(t);osc.stop(t+.43);
-      }
-      function bellCascade(t){
-        const scale=[440,523.25,659.25,783.99,987.77,1174.66];
-        for(let i=0;i<7;i++)note(t+i*.075,scale[Math.floor(Math.random()*scale.length)],.32,.045,"sine",(Math.random()-.5)*1.3);
-      }
-      function glitchBurst(t){
-        noiseHit(t,.085,.07,800);
-        noiseHit(t+.09,.065,.055,4300);
-        note(t+.02,Math.pow(2,Math.random()*5+6)*27,.12,.06,"square",-.5);
-        note(t+.14,Math.pow(2,Math.random()*5+6)*27,.1,.055,"sawtooth",.5);
-      }
-      function randomEffect(t){
-        const effects=[airhorn,siren,laser,bellCascade,glitchBurst];
-        effects[Math.floor(Math.random()*effects.length)](t);
-        pulse=Math.max(pulse,.8);
-      }
-      function chooseScene(t){
-        let next=scenes[Math.floor(Math.random()*scenes.length)];
-        if(scenes.length>1)while(next.id===lastScene)next=scenes[Math.floor(Math.random()*scenes.length)];
-        currentScene=next;lastScene=next.id;step=0;sceneEndsAt=t+5+Math.random()*7;
-        $("sceneLabel").textContent=next.label;
-        $("incidentCode").textContent=String(100+Math.floor(Math.random()*900));
-        $("audioState").textContent="ACTIVE";
-        document.body.dataset.scene=next.id;
-        if(Math.random()<.7)randomEffect(t+.04);
-        else chord(t+.04,[110,130.81,146.83,164.81][Math.floor(Math.random()*4)],.07,.42);
-      }
-      function schedule(s,t){
-        const slot=s%16,bar=Math.floor(s/16),scene=currentScene?.id||"disco";
-        if(scene==="disco"||scene==="funk"||scene==="chaos"){
-          if([0,4,8,12].includes(slot))kick(t,slot===0?1:.76);
-          if([4,12].includes(slot))noiseHit(t,.12,.14,1500);
-          if(slot%2===0||[3,7,11,15].includes(slot))noiseHit(t,.035,.035,6500);
-          if([0,3,6,8,10,13,14].includes(slot))note(t,[55,65.41,73.42,82.41][(slot+bar)%4],.24,.11,"sawtooth");
-          if([1,3,6,7,9,11,14,15].includes(slot))cowbell(t,[540,620,740,680,830][(slot+bar)%5],slot%4===3?1:.72);
-          if([0,6,10,14].includes(slot))chord(t,[110,130.81,146.83,123.47][(bar+Math.floor(slot/4))%4],.055,.2);
-          if([2,5,9,13,15].includes(slot))note(t,notePool[(slot+bar*3)%notePool.length]*2,.13,.06,"triangle",(Math.random()-.5)*.8);
-          if(scene==="chaos"&&Math.random()<.13)randomEffect(t+.02);
-        }else if(scene==="march"){
-          if([0,8].includes(slot))kick(t,.9);
-          if([4,12].includes(slot))noiseHit(t,.11,.17,1200);
-          if([0,4,8,12].includes(slot))chord(t,[110,123.47,146.83,130.81][(bar+slot/4)%4],.075,.32);
-          if([2,6,10,14].includes(slot))note(t,[220,246.94,293.66,329.63][(slot/2+bar)%4],.2,.055,"sawtooth");
-        }else if(scene==="glitch"){
-          if([0,7,11].includes(slot))kick(t,.72);
-          if(Math.random()<.52)noiseHit(t,.05,.045,Math.random()<.5?900:5700);
-          if(Math.random()<.45)note(t,notePool[Math.floor(Math.random()*notePool.length)]*2,.08,.045,"square",(Math.random()-.5)*1.5);
-          if([3,9,15].includes(slot))laser(t);
-        }else if(scene==="alarm"){
-          if([0,4,8,12].includes(slot))kick(t,.92);
-          if([2,6,10,14].includes(slot))siren(t+Math.random()*.02);
-          if([4,12].includes(slot))noiseHit(t,.12,.15,1800);
-          if([0,8].includes(slot))chord(t,82.41,.075,.55);
-        }else if(scene==="waltz"){
-          if([0,6,12].includes(slot))kick(t,.78);
-          if([0,4,8,12].includes(slot))chord(t,[130.81,146.83,164.81,123.47][(bar+slot/4)%4],.06,.32);
-          if([2,6,10,14].includes(slot))note(t,[261.63,293.66,329.63,392][(slot/2+bar)%4],.12,.055,"sine");
-          if(slot===8)bellCascade(t);
-        }else if(scene==="arcade"){
-          if([0,5,8,13].includes(slot))kick(t,.84);
-          if([4,12].includes(slot))noiseHit(t,.09,.1,2000);
-          if(slot%2===0)note(t,notePool[(slot+bar*2)%notePool.length]*2,.11,.07,"square",(Math.random()-.5)*1.2);
-          if([3,7,11,15].includes(slot))laser(t);
-        }
-        if(Math.random()<.012)randomEffect(t+.015);
-      }
-      function setupAudio(){
-        const Audio=window.AudioContext||window.webkitAudioContext;
-        if(!Audio)throw new Error("Web Audio is not available in this browser.");
-        audio=new Audio();
-        master=audio.createGain();master.gain.value=0;
-        analyser=audio.createAnalyser();analyser.fftSize=128;analyser.smoothingTimeConstant=.78;
-        const compressor=audio.createDynamicsCompressor();
-        compressor.threshold.value=-20;compressor.knee.value=18;compressor.ratio.value=12;
-        compressor.attack.value=.003;compressor.release.value=.2;
-        analyser.connect(compressor);compressor.connect(audio.destination);master.connect(analyser);
-        noiseBuffer=makeNoise();
-      }
-      function scheduler(){
-        if(!audio||!playing)return;
-        while(nextAt<audio.currentTime+.16){
-          if(!currentScene||nextAt>=sceneEndsAt)chooseScene(nextAt);
-          schedule(step,nextAt);
-          step++;nextAt+=60/currentScene.bpm/4;
-        }
-      }
-      function startScheduler(){
-        if(timer!==null)return;
-        timer=window.setInterval(scheduler,24);
-      }
-      async function wakeAudio(){
-        if(playing)return true;
-        if(starting)return false;
-        starting=true;
-        try{
-          if(!audio)setupAudio();
-          await audio.resume();
-          if(audio.state!=="running")return false;
-          master.gain.cancelScheduledValues(audio.currentTime);
-          master.gain.setTargetAtTime(.16,audio.currentTime,.12);
-          playing=true;currentScene=null;step=0;nextAt=audio.currentTime+.05;
-          startScheduler();
-          $("audioState").textContent="ACTIVE";
-          return true;
-        }catch(error){
-          $("audioState").textContent="WAITING";
-          return false;
-        }finally{starting=false;}
-      }
-      const unlockAudio=async()=>{
-        const started=await wakeAudio();
-        if(started){
-          ["pointerdown","keydown","touchstart","wheel"].forEach(name=>window.removeEventListener(name,unlockAudio));
-        }
-      };
-      ["pointerdown","keydown","touchstart","wheel"].forEach(name=>window.addEventListener(name,unlockAudio,{passive:true}));
-      wakeAudio().then(started=>{
-        if(!started)$("audioState").textContent="READY";
-      });
-
-      document.addEventListener("visibilitychange",()=>{
-        if(!audio)return;
-        if(document.hidden){
-          if(timer!==null){clearInterval(timer);timer=null;}
-          playing=false;audio.suspend().catch(()=>{});
-        }else{
-          wakeAudio();
-        }
-      });
-      window.addEventListener("pagehide",()=>{
-        if(timer!==null)clearInterval(timer);
-        if(audio)audio.close().catch(()=>{});
-      });
-      resize();window.addEventListener("resize",resize,{passive:true});
-      if(!reducedMotion)requestAnimationFrame(draw);
-    })();
-  </script></body>
+</body>
 </html>
