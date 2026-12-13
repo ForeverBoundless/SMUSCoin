@@ -17,7 +17,7 @@
   <script type="module" src="./casino.js"></script>
 </head>
 <body>
-  <div class="disclosure-bar"><span class="pulse-dot"></span> FICTIONAL SMUSBUCKS <i>·</i> NO REAL MONEY <i>·</i> FREE PRACTICE AVAILABLE</div>
+  <div class="disclosure-bar"><span class="pulse-dot"></span> Play money only. SMUSBucks have no real-world value.</div>
   <header class="topbar">
     <div class="brand">
       <a class="brand-photo-link" href="../beauty/" aria-label="Open the beauty page"><img src="../Screenshot%202025-11-21%20150835.png" alt="Open the beauty page"></a>
@@ -41,38 +41,14 @@
   </header>
 
   <main class="page-wrap casino-page">
-    <section class="casino-heading">
-      <div>
-        <div class="eyebrow">SMUSCOIN · THE AFTER-HOURS ARCADE</div>
-        <h1>SMUSCoin <span>Casino</span></h1>
-        <p>Six complete table games with proper rules, turn controls and session records. Pick a table, then bet SMUSBucks or practise for free.</p><div class="casino-hero-tags"><span>CARDS</span><span>DICE</span><span>MEMORY</span><span>SB TABLES</span></div>
-      </div>
-      <div class="arcade-status"><span class="live-dot"></span><span>OPEN TABLES</span><b>SB OR FREE</b></div>
-    </section>
+    <header class="casino-title">
+      <h1>SMUSCoin Casino</h1>
+      <p>Choose a game. Practise for free, or sign in and bet SMUSBucks.</p>
+    </header>
 
-    <section class="casino-notice panel">
-      <div class="notice-emblem">!</div>
-      <div><b>Fictional SMUSBucks only. No real money.</b><p>Sign in to bet SB at five tables. Bets and payouts change the same balance you trade with, and every table has a small house edge. SB cannot be bought or cashed out. Table records stay in this browser session.</p></div>
-    </section>
-
-    <section class="daily-challenge panel">
-      <div class="daily-challenge-copy">
-        <div class="eyebrow">TODAY'S RANDOM CHALLENGE</div>
-        <h2 id="dailyChallengeTitle">Loading today's challenge…</h2>
-        <p id="dailyChallengeDescription"></p>
-      </div>
-      <div class="daily-challenge-side"><span id="dailyChallengeGame">ARCADE CHALLENGE</span><button id="playDailyChallenge" class="button button-trade" type="button">Play challenge</button></div>
-    </section>
-
-    <section class="arcade-section">
-      <div class="arcade-section-title">
-        <div><div class="eyebrow">SIX TABLES · SIX RULE SETS</div><h2>Choose your game</h2></div>
-        <span class="arcade-count">6 COMPLETE GAMES</span>
-      </div>
-      <div class="arcade-grid">
-        <article class="arcade-card is-active" data-game-card="twentyone">
-          <div class="arcade-card-art art-cards" aria-hidden="true">
-            <svg viewBox="0 0 280 160" role="img" aria-label="">
+    <nav class="game-picker" aria-label="Games">
+      <button class="game-tile" type="button" data-game="twentyone">
+        <span class="tile-art" aria-hidden="true"><svg viewBox="26 12 228 142" focusable="false">
               <defs>
                 <linearGradient id="a21-card" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fffdf4"/><stop offset="1" stop-color="#e8d9ed"/></linearGradient>
                 <linearGradient id="a21-accent" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffd0e8"/><stop offset="1" stop-color="#b9b5ff"/></linearGradient>
@@ -95,26 +71,13 @@
               </g>
               <path d="M28 125h224" stroke="#f8c5e4" stroke-opacity=".35" stroke-width="1"/>
               <circle cx="28" cy="125" r="2" fill="#f8c5e4"/><circle cx="252" cy="125" r="2" fill="#f8c5e4"/>
-            </svg><b>01</b></div>
-          <div class="arcade-card-content">
-            <div class="arcade-game-type">BLACKJACK VARIANT · 1 PLAYER</div>
-            <h3>SMUS 21</h3>
-            <p>Play a complete hand against the dealer. Hit or stand, using flexible aces and the custom SMUS seven rule.</p>
-            <div class="game-card-facts"><span>2–21</span><span>DEALER AI</span><span>HIT / STAND</span></div>
-            <details class="how-to-play"><summary>How to play</summary><ol>
-              <li>Each side is dealt two cards from a freshly shuffled 52-card deck. One dealer card stays face down during your turn.</li>
-              <li>Aces count as 1 or 11. Sevens count as 1 or 7. Face cards count as 10. The flexible values apply to both hands.</li>
-              <li>Choose <b>Hit</b> to draw one card or <b>Stand</b> to end your turn. Your turn ends automatically if you go over 21 or reach 21.</li>
-              <li>After you stand, the dealer reveals the hidden card and draws on totals below 17 and on a soft 17.</li>
-              <li>A two-card 21 is a natural. It beats a 21 made with more cards; if both sides have a natural, the hand is a tie. Otherwise, the higher total wins without going over 21.</li>
-            </ol></details>
-            <button class="button button-trade" data-open-game="twentyone" type="button" aria-pressed="true">Take a seat <span>→</span></button>
-          </div>
-        </article>
-
-        <article class="arcade-card" data-game-card="dice">
-          <div class="arcade-card-art art-dice" aria-hidden="true">
-            <svg viewBox="0 0 280 160" role="img" aria-label="">
+            </svg></span>
+        <span class="tile-name">SMUS 21</span>
+        <span class="tile-blurb">Beat the dealer to 21</span>
+        <span class="tile-flag" hidden>Bet in play</span>
+      </button>
+      <button class="game-tile" type="button" data-game="dice">
+        <span class="tile-art" aria-hidden="true"><svg viewBox="26 12 228 142" focusable="false">
               <defs>
                 <linearGradient id="flux-top" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f6ffff"/><stop offset="1" stop-color="#a7dfe8"/></linearGradient>
                 <linearGradient id="flux-side" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b7a8f4"/><stop offset="1" stop-color="#667bbf"/></linearGradient>
@@ -135,27 +98,13 @@
                 <rect width="72" height="72" rx="15" fill="#f4d29d" stroke="#fff4dd" stroke-opacity=".9"/>
                 <g fill="#4d3b36"><circle cx="19" cy="19" r="5"/><circle cx="53" cy="19" r="5"/><circle cx="36" cy="36" r="5"/><circle cx="19" cy="53" r="5"/><circle cx="53" cy="53" r="5"/></g>
               </g>
-            </svg><b>02</b></div>
-          <div class="arcade-card-content">
-            <div class="arcade-game-type">FIVE-DICE SCORE GAME · 1 PLAYER</div>
-            <h3>Five Dice: Flux</h3>
-            <p>Build the strongest five-die pattern in three rolls. Lock dice, chase straights and use the changing Flux face.</p>
-            <div class="game-card-facts"><span>5 DICE</span><span>3 ROLLS</span><span>HAND SCORING</span></div>
-            <details class="how-to-play"><summary>How to play</summary><ol>
-              <li>Five dice are rolled at the start of each round. This is roll 1 of a maximum of 3.</li>
-              <li>Tap any dice you want to hold. On each reroll, only unheld dice are rolled again. You can reroll up to twice.</li>
-              <li>Score the hand early, or score after your third roll. You cannot reroll after the third roll.</li>
-              <li>The highest-priority pattern counts: five of a kind, large straight, four of a kind, full house, small straight, three of a kind, two pairs, one pair, then chance (the sum of the dice).</li>
-              <li>Each round picks one Flux face. Three or more dice showing that face add 15 bonus points to the hand score.</li>
-              <li>When betting, you get back: five of a kind 5×, large straight 2×, four of a kind 1.5×, full house 1×, small straight 0.5×, anything lower nothing. The Flux face adds 0.5× to a paying hand, and your third roll scores automatically.</li>
-            </ol></details>
-            <button class="button button-trade" data-open-game="dice" type="button" aria-pressed="false">Take a seat <span>→</span></button>
-          </div>
-        </article>
-
-        <article class="arcade-card" data-game-card="memory">
-          <div class="arcade-card-art art-memory" aria-hidden="true">
-            <svg viewBox="0 0 280 160" role="img" aria-label="">
+            </svg></span>
+        <span class="tile-name">Flux Dice</span>
+        <span class="tile-blurb">Roll matching dice</span>
+        <span class="tile-flag" hidden>Bet in play</span>
+      </button>
+      <button class="game-tile" type="button" data-game="memory">
+        <span class="tile-art" aria-hidden="true"><svg viewBox="26 12 228 142" focusable="false">
               <defs><linearGradient id="pair-back" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fbe3b8"/><stop offset="1" stop-color="#d6a7e9"/></linearGradient></defs>
               <g transform="translate(55 32) rotate(-10 39 49)">
                 <rect width="76" height="96" rx="11" fill="#2a2641" stroke="#f2bd87" stroke-opacity=".8" stroke-width="2"/>
@@ -171,25 +120,13 @@
                 <path d="M13 13h50v70H13z" fill="none" stroke="#d8b3ef" stroke-opacity=".5"/>
                 <text x="38" y="65" fill="#d8b3ef" font-size="39" text-anchor="middle" font-family="Georgia">?</text>
               </g>
-            </svg><b>03</b></div>
-          <div class="arcade-card-content">
-            <div class="arcade-game-type">MEMORY PUZZLE · 1 PLAYER</div>
-            <h3>Pair Panic</h3>
-            <p>A proper matching table with three board sizes, a live clock, move tracking and a personal best.</p>
-            <div class="game-card-facts"><span>3 SIZES</span><span>LIVE TIMER</span><span>PERSONAL BEST</span></div>
-            <details class="how-to-play"><summary>How to play</summary><ol>
-              <li>Choose Easy (12 cards), Standard (16 cards) or Expert (20 cards) from the difficulty menu. Changing the difficulty starts a newly shuffled board; <b>New board</b> reshuffles the selected size.</li>
-              <li>Flip two face-down cards. If their symbols match, both stay face up. If they do not match, they turn face down again after a short pause.</li>
-              <li>Each two-card attempt counts as one move. The timer starts when you flip your first card.</li>
-              <li>Clear every pair. The timer records your time, while your personal best for each difficulty is based on the fewest moves.</li>
-            </ol></details>
-            <button class="button button-trade" data-open-game="memory" type="button" aria-pressed="false">Take a seat <span>→</span></button>
-          </div>
-        </article>
-
-        <article class="arcade-card" data-game-card="baccarat">
-          <div class="arcade-card-art art-baccarat" aria-hidden="true">
-            <svg viewBox="0 0 280 160" role="img" aria-label="">
+            </svg></span>
+        <span class="tile-name">Pair Panic</span>
+        <span class="tile-blurb">Find all the pairs</span>
+        <span class="tile-flag" hidden>Bet in play</span>
+      </button>
+      <button class="game-tile" type="button" data-game="baccarat">
+        <span class="tile-art" aria-hidden="true"><svg viewBox="26 12 228 142" focusable="false">
               <defs>
                 <linearGradient id="bac-blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e6f5ff"/><stop offset="1" stop-color="#98c6ef"/></linearGradient>
                 <linearGradient id="bac-red" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe8ef"/><stop offset="1" stop-color="#eea7bd"/></linearGradient>
@@ -207,26 +144,13 @@
               </g>
               <circle cx="140" cy="82" r="18" fill="#15243b" stroke="#dcecff" stroke-opacity=".75"/>
               <text x="140" y="86" fill="#fff" font-size="9" text-anchor="middle" font-family="monospace">VS</text>
-            </svg><b>04</b></div>
-          <div class="arcade-card-content">
-            <div class="arcade-game-type">PUNTO BANCO · AUTOMATED DEAL</div>
-            <h3>Baccarat</h3>
-            <p>Follow a complete Punto Banco round. The player and banker third-card rules are handled automatically.</p>
-            <div class="game-card-facts"><span>2 HANDS</span><span>THIRD-CARD RULES</span><span>0–9 TOTALS</span></div>
-            <details class="how-to-play"><summary>How to play</summary><ol>
-              <li>Two cards are dealt to Player and Banker. Aces count as 1, 2–9 count at face value, and 10/J/Q/K count as 0.</li>
-              <li>Only the final digit of each hand total counts. For example, a total of 16 is scored as 6.</li>
-              <li>If either initial hand totals 8 or 9 (a natural), no more cards are drawn.</li>
-              <li>Otherwise, Player draws on 0–5 and stands on 6–7. Banker then draws or stands according to the standard Punto Banco third-card table, which depends on Banker's total and, when relevant, Player's third card.</li>
-              <li>The higher final total wins. Equal totals are a tie. All cards are dealt and the drawing rules applied automatically.</li>
-            </ol></details>
-            <button class="button button-trade" data-open-game="baccarat" type="button" aria-pressed="false">Take a seat <span>→</span></button>
-          </div>
-        </article>
-
-        <article class="arcade-card" data-game-card="poker">
-          <div class="arcade-card-art art-poker" aria-hidden="true">
-            <svg viewBox="0 0 280 160" role="img" aria-label="">
+            </svg></span>
+        <span class="tile-name">Baccarat</span>
+        <span class="tile-blurb">Pick the winning side</span>
+        <span class="tile-flag" hidden>Bet in play</span>
+      </button>
+      <button class="game-tile" type="button" data-game="poker">
+        <span class="tile-art" aria-hidden="true"><svg viewBox="26 12 228 142" focusable="false">
               <defs><linearGradient id="draw-card" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fffdf6"/><stop offset="1" stop-color="#d8e4ec"/></linearGradient></defs>
               <ellipse cx="140" cy="144" rx="105" ry="8" fill="#080c1a" opacity=".55"/>
               <g transform="translate(33 50) rotate(-23 32 43)"><rect width="64" height="89" rx="8" fill="url(#draw-card)"/><text x="10" y="23" fill="#ac4265" font-size="18" font-family="Georgia">10</text><text x="32" y="65" fill="#ac4265" font-size="35" text-anchor="middle" font-family="Georgia">♦</text></g>
@@ -234,26 +158,13 @@
               <g transform="translate(108 20)"><rect width="64" height="89" rx="8" fill="#f2ddff" stroke="#fff" stroke-opacity=".8"/><text x="10" y="23" fill="#523575" font-size="18" font-family="Georgia">Q</text><text x="32" y="65" fill="#523575" font-size="35" text-anchor="middle" font-family="Georgia">♣</text></g>
               <g transform="translate(145 30) rotate(11 32 43)"><rect width="64" height="89" rx="8" fill="url(#draw-card)"/><text x="10" y="23" fill="#ac4265" font-size="18" font-family="Georgia">K</text><text x="32" y="65" fill="#ac4265" font-size="35" text-anchor="middle" font-family="Georgia">♥</text></g>
               <g transform="translate(184 50) rotate(23 32 43)"><rect width="64" height="89" rx="8" fill="url(#draw-card)"/><text x="10" y="23" fill="#203f60" font-size="18" font-family="Georgia">A</text><text x="32" y="65" fill="#203f60" font-size="35" text-anchor="middle" font-family="Georgia">♠</text></g>
-            </svg><b>05</b></div>
-          <div class="arcade-card-content">
-            <div class="arcade-game-type">FIVE-CARD DRAW · DEALER SHOWDOWN</div>
-            <h3>Five-Card Draw</h3>
-            <p>Choose which cards to hold, draw replacements and compare your best five-card hand with the dealer.</p>
-            <div class="game-card-facts"><span>52-CARD DECK</span><span>ONE DRAW</span><span>HAND RANKING</span></div>
-            <details class="how-to-play"><summary>How to play</summary><ol>
-              <li>You and the dealer each receive five cards from the same shuffled 52-card deck. The dealer's cards stay hidden while you choose.</li>
-              <li>Click each card you want to keep; it will lift and show a HOLD marker. Unselected cards are discarded and replaced once.</li>
-              <li>Choose <b>Draw replacements</b> to replace your unheld cards and reveal the dealer's hand. The dealer follows a simple strategy based on made hands, pairs, four-card flush draws and high cards.</li>
-              <li>Hand order from strongest to weakest: straight flush (including a royal flush), four of a kind, full house, flush, straight, three of a kind, two pair, one pair, high card. Aces can be high or low in a straight.</li>
-              <li>The stronger hand wins. When hands have the same category, their ranks and kickers are compared; identical hands tie.</li>
-            </ol></details>
-            <button class="button button-trade" data-open-game="poker" type="button" aria-pressed="false">Take a seat <span>→</span></button>
-          </div>
-        </article>
-
-        <article class="arcade-card" data-game-card="craps">
-          <div class="arcade-card-art art-craps" aria-hidden="true">
-            <svg viewBox="0 0 280 160" role="img" aria-label="">
+            </svg></span>
+        <span class="tile-name">Card Draw</span>
+        <span class="tile-blurb">Build a poker hand</span>
+        <span class="tile-flag" hidden>Bet in play</span>
+      </button>
+      <button class="game-tile" type="button" data-game="craps">
+        <span class="tile-art" aria-hidden="true"><svg viewBox="26 12 228 142" focusable="false">
               <defs><linearGradient id="craps-die" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fffaf0"/><stop offset="1" stop-color="#dfd4bf"/></linearGradient></defs>
               <path d="M20 125Q140 12 260 125" fill="none" stroke="#f2d5a5" stroke-opacity=".35" stroke-width="2"/>
               <path d="M28 139Q140 36 252 139" fill="none" stroke="#f2d5a5" stroke-opacity=".2" stroke-width="1"/>
@@ -267,51 +178,40 @@
                 <rect width="86" height="86" rx="16" fill="#aee5e6" stroke="#e4ffff" stroke-width="2"/>
                 <g fill="#294f61"><circle cx="23" cy="23" r="6"/><circle cx="63" cy="23" r="6"/><circle cx="23" cy="63" r="6"/><circle cx="63" cy="63" r="6"/></g>
               </g>
-            </svg><b>06</b></div>
-          <div class="arcade-card-content">
-            <div class="arcade-game-type">CLASSIC DICE · PASS-LINE RULES</div>
-            <h3>Craps</h3>
-            <p>Run a complete shooter round with come-out rolls, point establishment, point hits and seven-outs.</p>
-            <div class="game-card-facts"><span>2 DICE</span><span>POINT PHASE</span><span>ROLL HISTORY</span></div>
-            <details class="how-to-play"><summary>How to play</summary><ol>
-              <li>Roll two dice for the come-out roll. A total of 7 or 11 wins; 2 or 3 loses; 12 is a push.</li>
-              <li>Any other total (4, 5, 6, 8, 9 or 10) becomes the point.</li>
-              <li>Keep rolling the two dice. Roll the point again before a 7 to win.</li>
-              <li>If a 7 appears before the point, it is a seven-out and the round is lost. Other totals leave the point in play.</li>
-              <li>The table shows the point, current roll and recent history. When betting, your stake is placed with the first roll.</li>
-            </ol></details>
-            <button class="button button-trade" data-open-game="craps" type="button" aria-pressed="false">Take a seat <span>→</span></button>
+            </svg></span>
+        <span class="tile-name">Craps</span>
+        <span class="tile-blurb">Call it with two dice</span>
+        <span class="tile-flag" hidden>Bet in play</span>
+      </button>
+    </nav>
+
+    <section id="table" class="table" aria-labelledby="gameTitle">
+      <div class="play-head">
+        <div>
+          <h2 id="gameTitle">SMUS 21</h2>
+          <p id="gameGoal"></p>
+        </div>
+        <div class="table-tools">
+          <div class="money" id="money" hidden><span>Balance</span><b id="balance"></b></div>
+          <div class="modes" id="modes" role="group" aria-label="Play mode" hidden>
+            <button type="button" data-mode="free">Practice</button>
+            <button type="button" data-mode="sb">Bet SB</button>
           </div>
-        </article>
+          <button type="button" class="link-button" id="helpButton" aria-expanded="false" aria-controls="help">How to play</button>
+        </div>
+      </div>
+      <div id="help" class="help" hidden></div>
+      <div id="felt" class="felt"></div>
+      <div id="prompt" class="prompt" role="status" aria-live="polite"></div>
+      <div id="controls" class="controls"></div>
+      <div id="reference" class="reference"></div>
+      <div class="table-foot">
+        <p id="note"></p>
+        <p class="record" id="record" hidden><span id="recordText"></span> <button type="button" class="link-button" id="resetRecord">Reset all records</button></p>
       </div>
     </section>
 
-    <section id="gameRoom" class="game-room panel">
-      <div class="game-room-heading">
-        <div class="game-room-title">
-          <div class="eyebrow"><span class="table-live-dot"></span> TABLE IN SESSION <span id="activeGameCode">TABLE 01</span></div>
-          <h2 id="activeGameTitle">SMUS 21</h2>
-          <p id="activeGameSubtitle">A complete blackjack-style game.</p>
-        </div>
-        <div class="game-session-score">
-          <div><span>THIS TABLE'S RECORD</span><b id="sessionScore">0 W · 0 L · 0 T</b></div>
-          <button id="resetSessionButton" class="reset-session-button" type="button">Reset session stats</button>
-        </div>
-      </div>
-      <div class="bet-bar">
-        <div class="bet-modes" role="group" aria-label="Play mode">
-          <button id="betFreeMode" type="button" aria-pressed="true">Practice</button>
-          <button id="betSbMode" type="button" aria-pressed="false" disabled>Bet SB</button>
-        </div>
-        <label id="betAmountField" class="bet-field hidden" for="betAmount">BET (SB)<input id="betAmount" type="number" min="1" max="1000" step="1" value="10" inputmode="decimal"></label>
-        <label id="betSideField" class="bet-field hidden" for="betSide">ON<select id="betSide"><option value="player">Player</option><option value="banker">Banker</option><option value="ties">Tie</option></select></label>
-        <div class="bet-balance"><span>BALANCE</span><b id="betBalance">—</b></div>
-        <p id="betNote" role="status"></p>
-      </div>
-      <div class="game-status" id="gameStatus" role="status" aria-live="polite">Choose a table to begin.</div>
-      <div id="gameMount" class="game-mount"></div>
-      <div class="game-room-footer"><span>SESSION-ONLY SCOREKEEPING</span><span>FICTIONAL SB · NO REAL-MONEY VALUE</span></div>
-    </section>
+    <p class="challenge"><span id="challengeText"></span> <button type="button" class="link-button" id="challengeButton">Try it</button></p>
   </main>
 
   <footer class="site-footer"><div class="footer-brand">SMUS<span>COIN</span> <i>·</i> VIVAT SMUSCOINITAS</div><div>SMUSCOIN CASINO <span>© 2026</span></div></footer>

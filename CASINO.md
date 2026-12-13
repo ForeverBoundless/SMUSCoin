@@ -1,6 +1,6 @@
 # SMUSCoin Casino
 
-SMUSCoin Casino lives at /casino/ with six tables. Each game has its own table layout, complete round controls, written rules and a session-only record.
+SMUSCoin Casino lives at /casino/ with six tables. Pick a game from the row at the top; it opens in one table below with a short goal, a prompt saying what to do next, only the moves available right then, a How to play panel and a session-only record.
 
 ## Betting SMUSBucks
 
@@ -36,13 +36,13 @@ Wins, losses and ties are tallied in the session record. There is no double down
 
 A five-dice hand-building game.
 
-- Five dice are rolled automatically to begin. This is roll 1 of a maximum of 3; you can reroll up to twice.
-- Click dice to hold or release them. Held dice stay while unheld dice are rerolled.
-- Score early, or score after the third roll. The hand is scored once, using its highest-priority qualifying pattern.
+- Press Roll to start. This is roll 1 of a maximum of 3; you can reroll up to twice.
+- Click dice to keep or release them. Kept dice stay while the others are rerolled.
+- Press Stop here to score early; the third roll scores automatically. The hand is scored once, using its highest-priority qualifying pattern.
 - Pattern priority and base values: five of a kind (100), large straight (75), four of a kind (60), full house (45), small straight (35), three of a kind (25), two pairs (18), one pair (10), then chance (the sum of all five dice).
 - **Flux rule:** a face is chosen at random each round. Three or more dice showing it add 15 bonus points.
 
-Points are session-only and apply to the record; when betting, the multipliers above decide the payout and the third roll scores automatically.
+Points are session-only and apply to the record; when betting, the multipliers above decide the payout.
 
 ## Pair Panic
 
@@ -57,7 +57,7 @@ A matching-card puzzle with three board sizes.
 
 A complete Punto Banco round with automatic drawing rules.
 
-- Two cards are dealt to Player and Banker.
+- Choose Player, Banker or Tie, then deal two cards to Player and Banker.
 - Aces count as 1, 2–9 count at face value, and 10s and face cards count as 0. Only the final digit of a hand total counts.
 - If either initial hand totals 8 or 9, it is a natural and no further cards are drawn.
 - Otherwise Player draws on 0–5 and stands on 6–7. Banker then follows the standard third-card matrix based on its total and, when applicable, Player's third-card value. If Player stands, Banker draws on 0–5.
@@ -85,11 +85,11 @@ Pass-line rules.
 - Any other total becomes the point: 4, 5, 6, 8, 9 or 10.
 - Keep rolling. Hitting the point before a 7 wins the round.
 - A 7 before the point is a seven-out and loses the round.
-- The table shows the current phase, point, dice result and recent roll history.
+- The table shows the dice, what each total will do on the next roll, and your recent rolls.
 
 ## Daily challenge
 
-A rotating prompt can direct players to any of the six games. Completing it awards no bonus.
+A one-line daily prompt can direct players to any of the six games. Completing it awards no bonus.
 
 ## Session records
 

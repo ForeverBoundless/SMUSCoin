@@ -5,33 +5,9 @@ import { supabase } from "../supabase-client.js";
 const $ = id => document.getElementById(id);
 const SUITS=["♠","♥","♦","♣"];
 const SYMBOLS=["✦","☾","◆","☀","♜","♢","✿","⬡","✺","✧"];
-const DIE_GLYPHS=["","⚀","⚁","⚂","⚃","⚄","⚅"];
-const GAME_META={
-  twentyone:{title:"SMUS 21",subtitle:"Blackjack-style play with flexible aces, the house seven rule and a dealer that hits soft 17.",code:"TABLE 01"},
-  dice:{title:"Five Dice: Flux",subtitle:"A five-dice hand builder. Lock dice, use three rolls and score the strongest pattern.",code:"TABLE 02"},
-  memory:{title:"Pair Panic",subtitle:"A timed matching-card puzzle with three board sizes, move tracking and personal bests.",code:"TABLE 03"},
-  baccarat:{title:"Baccarat",subtitle:"A complete Punto Banco round with the standard Player and Banker third-card rules.",code:"TABLE 04"},
-  poker:{title:"Five-Card Draw",subtitle:"Choose your holds, draw replacements and compare complete poker hands against the dealer.",code:"TABLE 05"},
-  craps:{title:"Craps",subtitle:"A full pass-line rules simulation: come-out rolls, point establishment and seven-outs, staked on the pass line.",code:"TABLE 06"}
-};
-function freshStats(){
-  return {
-    twentyone:{wins:0,losses:0,ties:0,hands:0},
-    dice:{points:0,rounds:0,best:0},
-    memory:{completed:0,best:{easy:null,standard:null,expert:null}},
-    baccarat:{player:0,banker:0,ties:0,rounds:0},
-    poker:{wins:0,losses:0,ties:0,hands:0},
-    craps:{wins:0,losses:0,pushes:0,rounds:0}
-  };
-}
-const state={
-  game:"twentyone",
-  stats:freshStats(),
-  twentyone:null,dice:null,memory:null,baccarat:null,poker:null,craps:null,
-  challenge:null
-};
-let memoryClock=null;
+const SUIT_NAMES={"♠":"spades","♥":"hearts","♦":"diamonds","♣":"clubs"};
 
+/* RULES (the database applies the same ones when SB is staked) */
 function shuffle(items){
   const array=items.slice();
   for(let i=array.length-1;i>0;i--){
@@ -46,75 +22,9 @@ function makeDeck(){
   return shuffle(cards);
 }
 function randInt(max){return Math.floor(Math.random()*max);}
-function escapeHtml(value){
-  return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
 function cardRank(card){return card.rank===1?14:card.rank;}
 function cardLabel(card){return card.rank===1?"A":card.rank===11?"J":card.rank===12?"Q":card.rank===13?"K":String(card.rank);}
 function isRed(card){return card.suit==="♥"||card.suit==="♦";}
-function cardFace(card,hidden=false,extraClass=""){
-  if(hidden){
-    return '<div class="playing-card hidden-card '+extraClass+'" aria-label="Face-down card"><span class="card-back-mark">✦</span><small>SMUS</small></div>';
-  }
-  return '<div class="playing-card '+(isRed(card)?"red":"black")+' '+extraClass+'">'+
-    '<span class="card-corner">'+cardLabel(card)+'<small>'+card.suit+'</small></span>'+
-    '<span class="card-center">'+card.suit+'</span>'+
-    '<span class="card-bottom">'+cardLabel(card)+card.suit+'</span></div>';
-}
-function status(message,error=false){
-  const el=$("gameStatus");
-  if(!el)return;
-  el.textContent=message||"";
-  el.classList.toggle("error",Boolean(error));
-}
-function updateRecord(){
-  const game=state.game,s=state.stats[game];
-  let line="";
-  if(game==="twentyone"||game==="poker")line=s.wins+" W · "+s.losses+" L · "+s.ties+" T";
-  if(game==="dice")line=s.points+" PTS · "+s.rounds+" ROUNDS";
-  if(game==="memory"){
-    const best=s.best[state.memory?.difficulty||"standard"];
-    line=s.completed+" CLEARED · BEST "+(best===null?"—":best+" MOVES");
-  }
-  if(game==="baccarat")line="PLAYER "+s.player+" · BANKER "+s.banker+" · TIES "+s.ties;
-  if(game==="craps")line=s.wins+" W · "+s.losses+" L · "+s.pushes+" PUSH · "+s.rounds+" ROUNDS";
-  $("sessionScore").textContent=line;
-}
-function updateGameHeader(game){
-  const meta=GAME_META[game];
-  $("activeGameTitle").textContent=meta.title;
-  $("activeGameSubtitle").textContent=meta.subtitle;
-  $("activeGameCode").textContent=meta.code;
-  updateRecord();
-}
-function clearMemoryClock(){
-  if(memoryClock!==null){clearInterval(memoryClock);memoryClock=null;}
-}
-function activateGame(game,scroll=true){
-  if(!GAME_META[game])return;
-  clearMemoryClock();
-  state.game=game;
-  document.querySelectorAll(".arcade-card").forEach(card=>{
-    const active=card.dataset.gameCard===game;
-    card.classList.toggle("is-active",active);
-    const button=card.querySelector("[data-open-game]");
-    if(button)button.setAttribute("aria-pressed",String(active));
-  });
-  updateGameHeader(game);
-  if(game==="twentyone")initTwentyOne();
-  if(game==="dice")initDice();
-  if(game==="memory")startMemory();
-  if(game==="baccarat")initBaccarat();
-  if(game==="poker")initPoker();
-  if(game==="craps")initCraps();
-  if(sbMode()){
-    if(openRound())showRound(openRound());
-    else status("Set your bet, then start the round.");
-  }
-  renderBetBar();
-  if(scroll)$("gameRoom").scrollIntoView({behavior:"smooth",block:"start"});
-}
-
 function handTotals(cards){
   let totals=[0];
   cards.forEach(card=>{
@@ -130,102 +40,6 @@ function bestTwentyOne(cards){
   const safe=totals.filter(total=>total<=21);
   const total=safe.length?Math.max(...safe):Math.min(...totals);
   return {total,soft:safe.length>0&&total===17&&safe.some(v=>v<17),bust:total>21};
-}
-function initTwentyOne(){
-  state.twentyone={deck:makeDeck(),player:[],dealer:[],phase:"ready",result:null,natural:false};
-  renderTwentyOne();
-  status("The table is ready. Deal a hand to begin.");
-}
-function dealTwentyOne(){
-  if(sbMode())return serverMove(()=>placeBet("twentyone"));
-  const deck=makeDeck();
-  const player=[deck.pop(),deck.pop()];
-  const dealer=[deck.pop(),deck.pop()];
-  state.twentyone={deck,player,dealer,phase:"player",result:null,natural:false};
-  const p=bestTwentyOne(player),d=bestTwentyOne(dealer);
-  const playerNatural=p.total===21&&player.length===2;
-  const dealerNatural=d.total===21&&dealer.length===2;
-  if(playerNatural||dealerNatural){
-    if(playerNatural&&dealerNatural)finishTwentyOne("ties","Both sides have a natural 21.");
-    else if(playerNatural)finishTwentyOne("wins","Natural 21. You take the hand.");
-    else finishTwentyOne("losses","The dealer opened with a natural 21.");
-  }else{
-    renderTwentyOne();
-    status("Your move. Hit to draw another card or stand to end your hand.");
-  }
-}
-function finishTwentyOne(result,message){
-  const game=state.twentyone;
-  if(!game||game.phase==="done")return;
-  game.phase="done";game.result=result;
-  state.stats.twentyone[result]++;state.stats.twentyone.hands++;
-  renderTwentyOne();
-  status(message+" Final totals: you "+bestTwentyOne(game.player).total+", dealer "+bestTwentyOne(game.dealer).total+".");
-  updateRecord();
-}
-function hitTwentyOne(){
-  const game=state.twentyone;
-  if(!game||game.phase!=="player")return;
-  if(sbMode())return serverMove(()=>makeMove("hit"));
-  game.player.push(game.deck.pop());
-  const total=bestTwentyOne(game.player).total;
-  if(total>21){finishTwentyOne("losses","You went over 21.");return;}
-  if(total===21){standTwentyOne();return;}
-  renderTwentyOne();status("You have "+total+". Hit again or stand.");
-}
-function standTwentyOne(){
-  const game=state.twentyone;
-  if(!game||game.phase!=="player")return;
-  if(sbMode())return serverMove(()=>makeMove("stand"));
-  game.phase="dealer";
-  while(bestTwentyOne(game.dealer).total<17||bestTwentyOne(game.dealer).soft){
-    if(!game.deck.length)break;
-    game.dealer.push(game.deck.pop());
-  }
-  const p=bestTwentyOne(game.player).total,d=bestTwentyOne(game.dealer).total;
-  if(d>21)finishTwentyOne("wins","The dealer went over 21. You win.");
-  else if(p>d)finishTwentyOne("wins","Your hand beats the dealer.");
-  else if(p<d)finishTwentyOne("losses","The dealer has the higher total.");
-  else finishTwentyOne("ties","The hands are tied.");
-}
-function renderTwentyOne(){
-  const g=state.twentyone,active=g.phase==="player",hide=g.phase==="player";
-  const dealerScore=hide?(g.dealer.length?cardLabel(g.dealer[0])+" showing":"—"):bestTwentyOne(g.dealer).total;
-  $("gameMount").innerHTML=
-    '<div class="table-shell blackjack-table">'+
-      '<div class="table-topline"><span>SMUS 21 <i>·</i> TABLE 01</span><span>DEALER HITS SOFT 17</span><span class="table-open-label">● OPEN</span></div>'+
-      '<div class="blackjack-seat dealer-seat"><div class="seat-heading"><div><small>HOUSE</small><h3>Dealer</h3></div><b class="seat-total">'+dealerScore+'</b></div>'+
-        '<div class="card-row dealer-cards">'+(g.dealer.length?g.dealer.map((c,i)=>cardFace(c,hide&&i===1)).join(""):'<div class="empty-card-slot">Waiting for the deal</div>')+'</div>'+
-        '<div class="seat-caption">'+(hide?"One card is hidden":g.dealer.length?"Final dealer hand":"Dealer hand")+'</div></div>'+
-      '<div class="table-divider"><span>✦</span><small>YOUR TURN</small><span>✦</span></div>'+
-      '<div class="blackjack-seat player-seat"><div class="seat-heading"><div><small>PLAYER</small><h3>Your hand</h3></div><b class="seat-total">'+(g.player.length?bestTwentyOne(g.player).total:"—")+'</b></div>'+
-        '<div class="card-row player-cards">'+(g.player.length?g.player.map(c=>cardFace(c)).join(""):'<div class="empty-card-slot">Your cards appear here</div>')+'</div>'+
-        '<div class="seat-caption">'+(active?"Choose your next move":g.phase==="done"?"Round complete": "Ready when you are")+'</div></div>'+
-      '<div class="table-bottomline"><span>ACE 1 / 11</span><span>SEVEN 1 / 7</span><span>FACE CARDS 10</span></div>'+
-    '</div>'+
-    '<div class="game-control-deck"><div class="control-context"><small>HAND CONTROLS</small><b>'+(active?"Your decision":"Start a fresh hand")+'</b></div>'+
-      '<div class="game-actions">'+
-        '<button id="dealCardsButton" class="button button-trade" type="button" '+(sbMode()&&active?"disabled":"")+'>'+(g.phase==="ready"||g.phase==="done"?"Deal new hand":"New hand")+'</button>'+
-        '<button id="hitCardButton" class="button button-quiet" type="button" '+(active?"":"disabled")+'>Hit</button>'+
-        '<button id="standCardButton" class="button button-quiet" type="button" '+(active?"":"disabled")+'>Stand</button>'+
-      '</div></div>'+
-    '<div class="game-rule-strip"><b>HOUSE RULE</b><span>Sevens are flexible and count as 1 or 7. The dealer draws on soft 17. A natural 21 is a two-card 21.</span></div>';
-  $("dealCardsButton").addEventListener("click",dealTwentyOne);
-  $("hitCardButton").addEventListener("click",hitTwentyOne);
-  $("standCardButton").addEventListener("click",standTwentyOne);
-  updateRecord();
-}
-
-/* FIVE DICE: FLUX */
-function rollDie(){return 1+randInt(6);}
-function initDice(){
-  if(sbMode()){
-    state.dice={values:[0,0,0,0,0],held:[false,false,false,false,false],rolls:0,wildFace:0,result:null};
-    renderDice();status("Set your bet, then start the round.");return;
-  }
-  state.dice={values:Array.from({length:5},rollDie),held:[false,false,false,false,false],rolls:1,wildFace:rollDie(),result:null};
-  renderDice();
-  status("Roll one complete. Select dice to hold, then reroll the rest.");
 }
 function diceHandScore(values,wildFace){
   const counts={};
@@ -248,55 +62,6 @@ function diceHandScore(values,wildFace){
   const bonus=wildCount>=3?15:0;
   return {label,base,bonus,wildCount,points:base+bonus};
 }
-function finishDice(){
-  const g=state.dice;
-  if(!g||g.result)return;
-  if(sbMode())return serverMove(()=>makeMove("score"));
-  g.result=diceHandScore(g.values,g.wildFace);
-  state.stats.dice.points+=g.result.points;
-  state.stats.dice.rounds++;
-  state.stats.dice.best=Math.max(state.stats.dice.best,g.result.points);
-  renderDice();
-  status(g.result.label+" scored "+g.result.points+" points"+(g.result.bonus?" including the +15 Flux bonus.":"."));
-}
-function rerollDice(){
-  const g=state.dice;
-  if(!g||g.result||g.rolls>=3)return;
-  if(sbMode())return serverMove(()=>makeMove("reroll",g.held.flatMap((held,i)=>held?[i]:[])));
-  g.values=g.values.map((v,i)=>g.held[i]?v:rollDie());
-  g.rolls++;
-  renderDice();
-  if(g.rolls>=3)status("Final roll complete. Score this hand or start a new round.");
-  else status("Roll "+g.rolls+" of 3. Hold any dice before the next roll.");
-}
-function renderDice(){
-  const g=state.dice;
-  const labels=["Five of a kind · 100","Large straight · 75","Four of a kind · 60","Full house · 45","Small straight · 35","Three of a kind · 25","Two pairs · 18","One pair · 10","Chance · sum"];
-  $("gameMount").innerHTML=
-    '<div class="table-shell dice-table">'+
-      '<div class="table-topline"><span>FIVE DICE: FLUX <i>·</i> TABLE 02</span><span>ROLL '+g.rolls+' / 3</span><span class="table-open-label">● OPEN</span></div>'+
-      '<div class="dice-table-info"><div><small>FLUX FACE</small><b class="flux-number">'+(DIE_GLYPHS[g.wildFace]||"?")+'</b><span>3+ matching dice add 15 points</span></div>'+
-        '<div><small>THIS ROUND</small><b>'+(g.result?g.result.points:"—")+'</b><span>'+(g.result?escapeHtml(g.result.label):"Score still open")+'</span></div></div>'+
-      '<div class="dice-tray">'+g.values.map((v,i)=>'<button type="button" class="die-button '+(g.held[i]?"held":"")+'" data-die="'+i+'" aria-pressed="'+String(g.held[i])+'" '+(g.result||!g.rolls?"disabled":"")+'><span>'+(DIE_GLYPHS[v]||"?")+'</span><small>'+(g.held[i]?"LOCKED":"HOLD")+'</small></button>').join("")+'</div>'+
-      '<div class="dice-hold-hint">'+(g.result?"Round scored. Start a new round to play again.":"Tap a die to lock or unlock it before rerolling.")+'</div>'+
-      '<div class="dice-scoreboard"><div class="scoreboard-heading"><b>HAND SCORING</b><span>BEST MATCH TAKES PRIORITY</span></div><div class="scoreboard-grid">'+labels.map((x,i)=>'<span class="'+(g.result&&g.result.label===x.split(" · ")[0]?"score-current":"")+'">'+x+'</span>').join("")+'</div></div>'+
-    '</div>'+
-    '<div class="game-control-deck"><div class="control-context"><small>ROUND CONTROLS</small><b>'+(g.result?"Hand complete":g.rolls===3?"Last roll used":"Rerolls remaining: "+(3-g.rolls))+'</b></div>'+
-      '<div class="game-actions"><button id="rollDiceButton" class="button button-trade" type="button" '+(g.result||!g.rolls||g.rolls>=3?"disabled":"")+'>'+(g.rolls<=1?"Roll unheld dice":"Reroll unheld dice")+'</button>'+
-      '<button id="scoreDiceButton" class="button button-quiet" type="button" '+(g.result||!g.rolls?"disabled":"")+'>Score this hand</button>'+
-      '<button id="newDiceRoundButton" class="button '+(sbMode()&&!g.rolls?"button-trade":"button-quiet")+'" type="button" '+(sbMode()&&g.rolls&&!g.result?"disabled":"")+'>'+(sbMode()?"Bet &amp; roll":"New round")+'</button></div></div>'+
-    '<div class="game-rule-strip"><b>FLUX BONUS</b><span>Each round chooses one wild face at random. Three or more matching dice of that face add 15 points to the hand total.</span></div>';
-  $("gameMount").querySelectorAll("[data-die]").forEach(button=>button.addEventListener("click",()=>{
-    const i=Number(button.dataset.die);
-    if(!state.dice.result&&state.dice.rolls<3){state.dice.held[i]=!state.dice.held[i];renderDice();status(state.dice.held[i]?"Die locked.":"Die released.");}
-  }));
-  $("rollDiceButton").addEventListener("click",rerollDice);
-  $("scoreDiceButton").addEventListener("click",finishDice);
-  $("newDiceRoundButton").addEventListener("click",()=>sbMode()?serverMove(()=>placeBet("dice")):initDice());
-  updateRecord();
-}
-
-/* PAIR PANIC */
 const MEMORY_LAYOUTS={
   easy:{pairs:6,cols:4,rows:3,label:"Easy · 12 cards"},
   standard:{pairs:8,cols:4,rows:4,label:"Standard · 16 cards"},
@@ -310,92 +75,6 @@ function memoryTime(seconds){
   const min=Math.floor(seconds/60),sec=seconds%60;
   return String(min).padStart(2,"0")+":"+String(sec).padStart(2,"0");
 }
-function startMemory(){
-  clearMemoryClock();
-  const difficulty=state.memory?.difficulty||"standard";
-  const layout=MEMORY_LAYOUTS[difficulty];
-  const symbols=shuffle(SYMBOLS).slice(0,layout.pairs);
-  const cards=shuffle(symbols.concat(symbols).map((symbol,index)=>({symbol,id:index,flipped:false,matched:false})));
-  state.memory={difficulty,cards,flipped:[],moves:0,locked:false,done:false,startedAt:0,finishedAt:0};
-  renderMemory();
-  status("Find all "+layout.pairs+" matching pairs. The clock starts on your first flip.");
-}
-function startMemoryClock(g){
-  if(g.startedAt)return;
-  g.startedAt=Date.now();
-  memoryClock=setInterval(()=>{
-    if(state.game!=="memory"||state.memory!==g){clearMemoryClock();return;}
-    const el=$("memoryTimer");
-    if(el)el.textContent=memoryTime(elapsedMemory(g));
-  },250);
-}
-function finishMemory(g){
-  g.done=true;g.finishedAt=Date.now();clearMemoryClock();
-  const stat=state.stats.memory;
-  stat.completed++;
-  const previous=stat.best[g.difficulty];
-  if(previous===null||g.moves<previous)stat.best[g.difficulty]=g.moves;
-  renderMemory();
-  status("Board cleared in "+g.moves+" moves and "+memoryTime(elapsedMemory(g))+". Your "+g.difficulty+" best is updated.");
-  updateRecord();
-}
-function renderMemory(){
-  const g=state.memory,layout=MEMORY_LAYOUTS[g.difficulty];
-  const pairs=g.cards.filter(c=>c.matched).length/2;
-  const best=state.stats.memory.best[g.difficulty];
-  $("gameMount").innerHTML=
-    '<div class="table-shell memory-table">'+
-      '<div class="table-topline"><span>PAIR PANIC <i>·</i> TABLE 03</span><span>'+layout.label.toUpperCase()+'</span><span class="table-open-label">● OPEN</span></div>'+
-      '<div class="memory-dashboard"><div><small>MOVES</small><b>'+g.moves+'</b></div><div><small>PAIRS FOUND</small><b>'+pairs+' / '+layout.pairs+'</b></div><div><small>TIME</small><b id="memoryTimer">'+memoryTime(elapsedMemory(g))+'</b></div><div><small>PERSONAL BEST</small><b>'+(best===null?"—":best+" MOVES")+'</b></div></div>'+
-      '<div class="memory-grid memory-grid-'+g.difficulty+'" style="--memory-cols:'+layout.cols+'">'+g.cards.map((card,i)=>{
-        const visible=card.flipped||card.matched;
-        const label=card.matched?"Matched "+card.symbol:visible?"Revealed "+card.symbol:"Face-down card "+(i+1);
-        return '<button type="button" class="memory-card '+(card.matched?"matched":visible?"flipped":"")+'" data-memory="'+i+'" aria-label="'+escapeHtml(label)+'" aria-pressed="'+String(visible)+'" '+(visible||g.locked||g.done?"disabled":"")+'>'+(visible?'<span>'+card.symbol+'</span>':'<span class="memory-card-back">✦</span><small>'+(i+1).toString().padStart(2,"0")+'</small>')+'</button>';
-      }).join("")+'</div>'+
-      (g.done?'<div class="memory-complete"><b>BOARD CLEARED</b><span>'+g.moves+' moves · '+memoryTime(elapsedMemory(g))+'</span></div>':'')+
-    '</div>'+
-    '<div class="game-control-deck"><div class="control-context"><small>PUZZLE SETTINGS</small><b>Choose a board size</b></div>'+
-      '<div class="game-actions"><label class="memory-difficulty-label" for="memoryDifficulty">DIFFICULTY</label><select id="memoryDifficulty" class="game-select"><option value="easy" '+(g.difficulty==="easy"?"selected":"")+'>Easy · 12 cards</option><option value="standard" '+(g.difficulty==="standard"?"selected":"")+'>Standard · 16 cards</option><option value="expert" '+(g.difficulty==="expert"?"selected":"")+'>Expert · 20 cards</option></select>'+
-      '<button id="newMemoryButton" class="button button-trade" type="button">'+(g.done?"Play again":"New board")+'</button></div></div>'+
-    '<div class="game-rule-strip"><b>SCORING</b><span>Clear every pair. Fewer moves is better; your best is tracked separately for each difficulty for this session.</span></div>';
-  $("gameMount").querySelectorAll("[data-memory]").forEach(button=>button.addEventListener("click",()=>flipMemory(Number(button.dataset.memory))));
-  $("newMemoryButton").addEventListener("click",()=>{
-    const difficulty=$("memoryDifficulty").value;
-    state.memory.difficulty=difficulty;
-    startMemory();
-  });
-  $("memoryDifficulty").addEventListener("change",()=>{
-    state.memory.difficulty=$("memoryDifficulty").value;startMemory();
-  });
-  updateRecord();
-}
-function flipMemory(index){
-  const g=state.memory;
-  if(!g||g.locked||g.done)return;
-  const card=g.cards[index];
-  if(!card||card.flipped||card.matched)return;
-  startMemoryClock(g);
-  card.flipped=true;g.flipped.push(index);
-  if(g.flipped.length===2){
-    g.moves++;
-    const [a,b]=g.flipped.map(i=>g.cards[i]);
-    if(a.symbol===b.symbol){
-      a.matched=true;b.matched=true;g.flipped=[];
-      if(g.cards.every(c=>c.matched)){finishMemory(g);return;}
-      renderMemory();status("Pair found. "+(g.cards.filter(c=>c.matched).length/2)+" of "+MEMORY_LAYOUTS[g.difficulty].pairs+" pairs found.");return;
-    }
-    g.locked=true;renderMemory();status("Not a match. Remember the positions.");
-    setTimeout(()=>{
-      if(state.game!=="memory"||state.memory!==g)return;
-      a.flipped=false;b.flipped=false;g.flipped=[];g.locked=false;
-      renderMemory();status("Cards reset. Try another pair.");
-    },850);
-    return;
-  }
-  renderMemory();status("One card revealed. Choose a second card.");
-}
-
-/* BACCARAT — standard Punto Banco drawing rules. */
 function baccaratValue(card){
   if(card.rank===1)return 1;
   if(card.rank>=10)return 0;
@@ -411,54 +90,6 @@ function baccaratBankerDraws(bankerTotal,playerThird){
   if(bankerTotal===6)return playerThird===6||playerThird===7;
   return false;
 }
-function initBaccarat(){
-  state.baccarat={deck:makeDeck(),player:[],banker:[],outcome:null,playerThird:null,bankerThird:null,natural:false};
-  renderBaccarat();status("Deal a new coup. The table applies all drawing rules automatically.");
-}
-function dealBaccarat(){
-  if(sbMode())return serverMove(()=>placeBet("baccarat"));
-  const deck=makeDeck(),player=[deck.pop(),deck.pop()],banker=[deck.pop(),deck.pop()];
-  const playerInitial=baccaratTotal(player),bankerInitial=baccaratTotal(banker);
-  let playerThird=null,bankerThird=null,natural=playerInitial>=8||bankerInitial>=8;
-  if(!natural){
-    if(playerInitial<=5){playerThird=deck.pop();player.push(playerThird);}
-    const playerAfter=baccaratTotal(player);
-    if(baccaratBankerDraws(bankerInitial,playerThird)){
-      bankerThird=deck.pop();banker.push(bankerThird);
-    }
-    void playerAfter;
-  }
-  const p=baccaratTotal(player),b=baccaratTotal(banker);
-  const outcome=p>b?"player":b>p?"banker":"ties";
-  state.baccarat={deck,player,banker,outcome,playerThird:playerThird?baccaratValue(playerThird):null,bankerThird:bankerThird?baccaratValue(bankerThird):null,natural};
-  state.stats.baccarat[outcome]++;state.stats.baccarat.rounds++;
-  renderBaccarat();
-  status((outcome==="ties"?"Tie":outcome==="player"?"Player wins":"Banker wins")+" · final totals Player "+p+", Banker "+b+". "+(natural?"A natural 8 or 9 stopped the draw.":"Third-card rules applied automatically."));
-}
-function renderBaccarat(){
-  const g=state.baccarat;
-  const ready=!g.outcome;
-  const p=baccaratTotal(g.player),b=baccaratTotal(g.banker);
-  const playerResult=g.outcome==="player"?"WIN":g.outcome==="ties"?"TIE":g.outcome?"LOSS":"PLAYER";
-  const bankerResult=g.outcome==="banker"?"WIN":g.outcome==="ties"?"TIE":g.outcome?"LOSS":"BANKER";
-  $("gameMount").innerHTML=
-    '<div class="table-shell baccarat-table">'+
-      '<div class="table-topline"><span>PUNTO BANCO <i>·</i> TABLE 04</span><span>DRAW RULES AUTOMATED</span><span class="table-open-label">● OPEN</span></div>'+
-      '<div class="baccarat-center-label">'+(g.outcome?'<b class="result-chip">'+(g.outcome==="ties"?"TIE GAME":g.outcome==="player"?"PLAYER TAKES IT":"BANKER TAKES IT")+'</b>':'<span>THE NEXT COUP</span>')+'</div>'+
-      '<div class="baccarat-hands">'+
-        '<section class="baccarat-seat player-baccarat"><div class="baccarat-seat-head"><div><small>BLUE SIDE</small><h3>Player</h3></div><b>'+p+'</b></div><div class="card-row">'+(g.player.length?g.player.map(c=>cardFace(c)).join(""):'<div class="empty-card-slot">Awaiting cards</div>')+'</div><div class="baccarat-seat-foot"><span>'+g.player.length+' CARDS</span><b>'+playerResult+'</b></div></section>'+
-        '<div class="baccarat-vs">VS</div>'+
-        '<section class="baccarat-seat banker-baccarat"><div class="baccarat-seat-head"><div><small>RED SIDE</small><h3>Banker</h3></div><b>'+b+'</b></div><div class="card-row">'+(g.banker.length?g.banker.map(c=>cardFace(c)).join(""):'<div class="empty-card-slot">Awaiting cards</div>')+'</div><div class="baccarat-seat-foot"><span>'+g.banker.length+' CARDS</span><b>'+bankerResult+'</b></div></section>'+
-      '</div>'+
-      '<div class="baccarat-round-info"><span>'+ (g.natural?"NATURAL STOP":g.playerThird!==null?"PLAYER DREW THIRD CARD":"PLAYER STOOD")+'</span><span>'+(g.bankerThird!==null?"BANKER DREW ON "+g.bankerThird:"BANKER STOOD")+'</span></div>'+
-    '</div>'+
-    '<div class="game-control-deck"><div class="control-context"><small>ROUND CONTROLS</small><b>'+(ready?"Ready for a new coup":"Coup completed")+'</b></div><div class="game-actions"><button id="dealBaccaratButton" class="button button-trade" type="button">Deal new coup</button></div></div>'+
-    '<div class="game-rule-strip"><b>PUNTO BANCO</b><span>Aces = 1, 2–9 = face value, 10/J/Q/K = 0. Totals use the final digit. Player draws on 0–5. Banker follows the standard third-card table.</span></div>';
-  $("dealBaccaratButton").addEventListener("click",dealBaccarat);
-  updateRecord();
-}
-
-/* FIVE-CARD DRAW POKER */
 function straightHigh(ranks){
   const unique=[...new Set(ranks)].sort((a,b)=>b-a);
   if(unique.includes(14))unique.push(1);
@@ -514,227 +145,500 @@ function dealerPokerHolds(cards){
   const high=cards.map((c,i)=>({rank:cardRank(c),i})).filter(c=>c.rank>=12).sort((a,b)=>b.rank-a.rank);
   return high.length?[high[0].i]:[];
 }
-function initPoker(){
-  state.poker={deck:makeDeck(),player:[],dealer:[],held:[],dealerHeld:[],phase:"ready",playerEval:null,dealerEval:null,result:null};
-  renderPoker();status("Deal five cards. Select the cards you want to hold before drawing.");
+
+/* WHAT EACH TABLE SAYS ABOUT ITSELF */
+const GAMES={
+  twentyone:{title:"SMUS 21",goal:"Get closer to 21 than the dealer without going over.",
+    steps:["You and the dealer get two cards each. One dealer card stays face down.",
+      "Press Hit to take another card, or Stand to stop. Going over 21 loses straight away.",
+      "Number cards count as shown and J, Q and K count as 10. An ace counts as 1 or 11.",
+      "House rule: a seven counts as 1 or 7, whichever helps the hand more.",
+      "The dealer then draws until reaching 17, and also draws on a soft 17.",
+      "An ace with a 10, J, Q or K as your first two cards is a natural, the best hand there is."],
+    pays:"A win pays 1:1, a natural pays 3:2 and a tie returns your bet."},
+  dice:{title:"Five Dice: Flux",goal:"Roll five dice and make the best pattern you can in three rolls.",
+    steps:["After your first roll, tap the dice you want to keep.",
+      "Roll the others again. You get up to two more rolls.",
+      "Stop whenever you like. The third roll is scored automatically.",
+      "Each round has a bonus number. Three or more dice showing it improve your score."],
+    pays:"You get back your bet multiplied by the number next to your pattern. A bonus of 0.5× is added to a paying pattern with three or more bonus numbers."},
+  memory:{title:"Pair Panic",goal:"Flip two cards at a time and find every matching pair.",
+    steps:["Cards that match stay face up. Cards that don't will turn back over.",
+      "The clock starts with your first flip.",
+      "Try to clear the board in as few moves as possible. Your best is kept for each board size."],
+    pays:"This is a skill puzzle, so it takes no bets."},
+  baccarat:{title:"Baccarat",goal:"Pick which hand will finish closer to 9: Player or Banker. Or call a tie.",
+    steps:["Choose a side, then deal. All cards are drawn automatically.",
+      "Aces count as 1, cards 2 to 9 as shown, and 10, J, Q and K as 0.",
+      "Only the last digit of a total counts, so 7 and 8 make 5.",
+      "An 8 or 9 from the first two cards ends the round. Otherwise a third card may be drawn using the standard Punto Banco rules.",
+      "Player and Banker are just the names of the two hands. You can pick either."],
+    pays:"Player pays 1:1, Banker pays 0.95:1 and Tie pays 8:1. A tie returns Player and Banker bets."},
+  poker:{title:"Five-Card Draw",goal:"Finish with a better poker hand than the dealer.",
+    steps:["You get five cards. Tap the ones you want to keep.",
+      "The rest are swapped for new cards, once.",
+      "The dealer swaps too, then both hands are compared.",
+      "Best to worst: straight flush, four of a kind, full house, flush, straight, three of a kind, two pair, one pair, high card."],
+    pays:"A win pays 0.95:1 and a tie returns your bet."},
+  craps:{title:"Craps",goal:"Win on your first roll, or set a target number and roll it again before a 7.",
+    steps:["On the first roll, 7 or 11 wins, 2 or 3 loses and 12 is a tie.",
+      "Any other total becomes your target.",
+      "Keep rolling until you hit the target (you win) or a 7 (you lose).",
+      "The number strip on the table always shows what each total will do on your next roll."],
+    pays:"A win pays 0.95:1 and a 12 on the first roll returns your bet. Your bet is placed with the first roll."}
+};
+const DICE_PAYS=[["Five of a kind",100,5],["Large straight",75,2],["Four of a kind",60,1.5],["Full house",45,1],["Small straight",35,0.5],["Three of a kind",25,0],["Two pairs",18,0],["One pair",10,0],["Chance",null,0]];
+const DICE_EXAMPLES={"Five of a kind":"all five match","Large straight":"five in a row","Four of a kind":"four match","Full house":"three and a pair","Small straight":"four in a row","Three of a kind":"three match","Two pairs":"two pairs","One pair":"two match","Chance":"anything else"};
+const CHALLENGES=[
+  {game:"twentyone",text:"get a natural 21 (an ace and a ten-value card) in SMUS 21."},
+  {game:"dice",text:"finish a Flux Dice round with a straight."},
+  {game:"memory",text:"clear the 20-card board in Pair Panic."},
+  {game:"baccarat",text:"deal a Baccarat hand that ends on a natural 8 or 9."},
+  {game:"poker",text:"finish Five-Card Draw with two pair or better."},
+  {game:"craps",text:"set a target in Craps and hit it."}
+];
+
+/* STATE */
+function freshStats(){
+  return {
+    twentyone:{wins:0,losses:0,ties:0},
+    dice:{points:0,rounds:0},
+    memory:{completed:0,best:{easy:null,standard:null,expert:null}},
+    baccarat:{right:0,wrong:0,returned:0},
+    poker:{wins:0,losses:0,ties:0},
+    craps:{wins:0,losses:0,pushes:0}
+  };
 }
+function freshTable(game){
+  if(game==="twentyone")return {phase:"ready",player:[],dealer:[],deck:[]};
+  if(game==="dice")return {values:[0,0,0,0,0],held:[false,false,false,false,false],rolls:0,wildFace:0,result:null};
+  if(game==="baccarat")return {player:[],banker:[],outcome:null,pick:null};
+  if(game==="poker")return {phase:"ready",player:[],dealer:[],deck:[],held:[]};
+  if(game==="craps")return {phase:"comeout",point:null,die1:null,die2:null,lastTotal:null,rolls:0,history:[],result:null};
+  return null;
+}
+const state={game:"twentyone",stats:freshStats(),tables:{},size:"standard",error:""};
+// The database deals, rolls and pays (supabase/migrations/20261212_casino_betting.sql).
+const bet={mode:"free",amount:"10",side:"player",userId:null,balance:null,ready:false,busy:false,rounds:{},problem:""};
+let betLoad=0;
+let memoryClock=null;
+let focusKey=null;
+let actions={};
+
+const table=()=>state.tables[state.game]||(state.tables[state.game]=freshTable(state.game));
+const sbMode=()=>bet.mode==="sb"&&state.game!=="memory";
+const openRound=(game=state.game)=>bet.rounds[game]||null;
+const formatSb=v=>"SB "+Number(v||0).toLocaleString("en-CA",{minimumFractionDigits:Number(v)%1?2:0,maximumFractionDigits:2});
+const plural=(n,word,many=word+"s")=>n+" "+(n===1?word:many);
+const stakeValid=()=>{const a=Number(bet.amount);return a>=1&&a<=1000&&Math.abs(a*100-Math.round(a*100))<1e-6;};
+
+/* SMALL PIECES OF MARKUP */
+function cardName(card){
+  return ({1:"Ace",11:"Jack",12:"Queen",13:"King"}[card.rank]||card.rank)+" of "+SUIT_NAMES[card.suit];
+}
+function cardHtml(card,{hidden=false,fresh=false}={}){
+  const enter=fresh?" enter":"";
+  if(!card)return '<span class="card slot" aria-hidden="true"></span>';
+  if(hidden)return '<span class="card back'+enter+'" role="img" aria-label="Face-down card"><i>✦</i></span>';
+  return '<span class="card'+(isRed(card)?" red":"")+enter+'" role="img" aria-label="'+cardName(card)+'">'+
+    '<b>'+cardLabel(card)+'</b><i>'+card.suit+'</i></span>';
+}
+const PIPS={1:[5],2:[1,9],3:[1,5,9],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9]};
+function dieFace(value){
+  return '<span class="pips" aria-hidden="true">'+(PIPS[value]||[]).map(p=>'<i class="p'+p+'"></i>').join("")+'</span>';
+}
+function seat(label,total,cards,extra=""){
+  return '<div class="seat '+extra+'"><div class="seat-label"><h3>'+label+'</h3>'+(total?'<span class="total">'+total+'</span>':"")+'</div><div class="cards">'+cards+'</div></div>';
+}
+
+/* RESULT WORDING */
+function resultTitle(g,outcome){
+  if(g.stake!=null){
+    const net=Number(g.payout)-Number(g.stake);
+    return {title:net>0?"You win "+formatSb(net):net<0?"You lose "+formatSb(-net):"Your "+formatSb(g.stake)+" bet is returned",
+      tone:net>0?"win":net<0?"loss":"tie"};
+  }
+  const won=outcome==="wins",lost=outcome==="losses";
+  return {title:won?"You win":lost?"You lose":"It's a tie",tone:won?"win":lost?"loss":"tie"};
+}
+
+/* SMUS 21 */
+function record(game,key){state.stats[game][key]++;}
+function dealTwentyOne(){
+  const deck=makeDeck();
+  const player=[deck.pop(),deck.pop()];
+  const dealer=[deck.pop(),deck.pop()];
+  state.tables.twentyone={deck,player,dealer,phase:"player",fresh:true};
+  const playerNatural=bestTwentyOne(player).total===21,dealerNatural=bestTwentyOne(dealer).total===21;
+  if(playerNatural||dealerNatural)finishTwentyOne(playerNatural&&dealerNatural?"ties":playerNatural?"wins":"losses");
+}
+function finishTwentyOne(result){
+  const g=state.tables.twentyone;
+  g.phase="done";g.result=result;record("twentyone",result);
+}
+function hitTwentyOne(){
+  const g=table();
+  g.player.push(g.deck.pop());
+  const total=bestTwentyOne(g.player).total;
+  if(total>21)finishTwentyOne("losses");
+  else if(total===21)standTwentyOne();
+}
+function standTwentyOne(){
+  const g=table();
+  while(bestTwentyOne(g.dealer).total<17||bestTwentyOne(g.dealer).soft){
+    if(!g.deck.length)break;
+    g.dealer.push(g.deck.pop());
+  }
+  const p=bestTwentyOne(g.player).total,d=bestTwentyOne(g.dealer).total;
+  finishTwentyOne(d>21||p>d?"wins":p<d?"losses":"ties");
+}
+function twentyOneReason(g){
+  const p=bestTwentyOne(g.player).total,d=bestTwentyOne(g.dealer).total;
+  const natural=hand=>hand.length===2&&bestTwentyOne(hand).total===21;
+  if(natural(g.player)&&natural(g.dealer))return "You and the dealer both have a natural 21.";
+  if(natural(g.player))return "A natural 21 with your first two cards.";
+  if(natural(g.dealer))return "The dealer had a natural 21.";
+  if(p>21)return "You went over 21 with "+p+".";
+  if(d>21)return "The dealer went over 21 with "+d+".";
+  if(p===d)return "You both have "+p+".";
+  return p>d?"Your "+p+" beats the dealer's "+d+".":"The dealer's "+d+" beats your "+p+".";
+}
+function viewTwentyOne(g){
+  const playing=g.phase==="player",done=g.phase==="done";
+  const best=g.player.length?bestTwentyOne(g.player).total:null;
+  // Lower totals an ace or seven could also make, for players learning the count.
+  const others=playing?handTotals(g.player).filter(t=>t<best).sort((a,b)=>a-b):[];
+  const dealerTotal=!g.dealer.length?"":playing?"Showing "+cardLabel(g.dealer[0]):String(bestTwentyOne(g.dealer).total);
+  const view={felt:
+    seat("Dealer",dealerTotal,g.dealer.length?g.dealer.map((c,i)=>cardHtml(c,{hidden:playing&&i===1,fresh:g.fresh})).join(""):cardHtml()+cardHtml())+
+    seat("You",best===null?"":String(best),g.player.length?g.player.map(c=>cardHtml(c,{fresh:g.fresh})).join(""):cardHtml()+cardHtml())};
+  if(playing){
+    view.title="You have "+best+". Hit or stand?";
+    view.text=others.length?"An ace or seven can count low, so your hand could also count as "+others.join(" or ")+".":"Get as close to 21 as you can without going over.";
+    view.buttons=[{key:"hit",label:"Hit",hint:"Take another card",primary:true,run:()=>move("hit",hitTwentyOne)},
+      {key:"stand",label:"Stand",hint:"Stop at "+best,run:()=>move("stand",standTwentyOne)}];
+  }else{
+    if(done){Object.assign(view,resultTitle(g,g.result));view.text=twentyOneReason(g);}
+    else{view.title="Ready to deal";view.text="Get closer to 21 than the dealer.";}
+    view.deal={verb:"deal",practice:done?"Deal again":"Deal cards",run:()=>start("twentyone",dealTwentyOne)};
+  }
+  return view;
+}
+
+/* FIVE DICE: FLUX */
+const rollDie=()=>1+randInt(6);
+function startDice(){
+  state.tables.dice={values:Array.from({length:5},rollDie),held:[false,false,false,false,false],rolls:1,wildFace:rollDie(),result:null,fresh:true};
+}
+function finishDice(){
+  const g=table();
+  g.result=diceHandScore(g.values,g.wildFace);
+  state.stats.dice.points+=g.result.points;state.stats.dice.rounds++;
+}
+function rerollDice(){
+  const g=table();
+  g.values=g.values.map((v,i)=>g.held[i]?v:rollDie());
+  g.rolls++;g.fresh=true;
+  if(g.rolls>=3)finishDice();
+}
+const diceMultiplier=(label,wildCount)=>{
+  const base=DICE_PAYS.find(row=>row[0]===label)[2];
+  return base>0&&wildCount>=3?base+0.5:base;
+};
+function viewDice(g){
+  const rolled=g.rolls>0,done=Boolean(g.result),choosing=rolled&&!done,betting=sbMode();
+  const now=rolled?diceHandScore(g.values,g.wildFace):null;
+  const kept=g.held.filter(Boolean).length;
+  const dice=g.values.map((v,i)=>{
+    const held=choosing&&g.held[i];
+    return '<button type="button" class="die'+(held?" held":"")+(g.fresh&&!g.held[i]?" enter":"")+(rolled?"":" blank")+'" data-hold="'+i+'" data-key="die'+i+'" aria-pressed="'+held+'" aria-label="'+(rolled?"Die showing "+v+(held?", kept":""):"Die not rolled yet")+'" '+(choosing?"":"disabled")+'>'+
+      dieFace(v)+'<small>'+(held?"Keeping":choosing?"Keep":"")+'</small></button>';
+  }).join("");
+  const paytable=DICE_PAYS.map(([label,points,mult])=>
+    '<li class="'+(now&&now.label===label?"current":"")+'"><span>'+label+'<small>'+DICE_EXAMPLES[label]+'</small></span><b>'+
+    (betting?mult+"×":points===null?"sum":points+" pts")+'</b></li>').join("");
+  const bonus=rolled?'<p class="bonus"><span class="mini-die" role="img" aria-label="'+g.wildFace+'">'+dieFace(g.wildFace)+'</span>Bonus number this round is '+g.wildFace+'. Get three or more for '+(betting?"an extra 0.5× on a paying pattern":"15 extra points")+'.</p>'
+    :'<p class="bonus">A bonus number is picked with your first roll.</p>';
+  const view={felt:'<div class="dice-row">'+dice+'</div>'+bonus,
+    reference:'<h3>'+(betting?"What each pattern pays":"What each pattern scores")+'</h3><ol class="paytable">'+paytable+'</ol>'};
+  if(choosing){
+    const left=3-g.rolls;
+    const worth=betting?diceMultiplier(now.label,now.wildCount):null;
+    view.title=now.label+(betting?worth>0?", worth "+formatSb(g.stake*worth):", pays nothing yet":", worth "+now.points+" points");
+    view.text="Tap the dice you want to keep, then roll the rest. "+plural(left,"roll")+" left.";
+    view.buttons=[{key:"roll",label:kept===5?"All dice kept":kept?"Roll the other "+(5-kept):"Roll all 5 again",primary:kept<5,disabled:kept===5,run:()=>move("reroll",rerollDice)},
+      {key:"score",label:"Stop here",hint:betting?worth>0?"Take "+formatSb(g.stake*worth):"Ends the round with no payout":"Score "+now.points+" points",primary:kept===5,run:()=>move("score",finishDice)}];
+  }else{
+    if(done){
+      const r=g.result;
+      if(betting&&g.stake!=null){Object.assign(view,resultTitle(g));view.text=r.label+(Number(g.payout)?", "+diceMultiplier(r.label,r.wildCount)+"× your "+formatSb(g.stake)+" bet.":" doesn't pay.");}
+      else{view.title=r.label+": "+r.points+" points";view.tone="tie";view.text=r.bonus?"Includes the 15 point bonus.":"Roll again to try for more.";}
+    }else{view.title="Ready to roll";view.text="You get three rolls to build a pattern.";}
+    view.deal={verb:"roll",practice:done?"Roll again":"Roll the dice",run:()=>start("dice",startDice)};
+  }
+  return view;
+}
+
+/* PAIR PANIC */
+function clearMemoryClock(){
+  if(memoryClock!==null){clearInterval(memoryClock);memoryClock=null;}
+}
+function startMemory(){
+  clearMemoryClock();
+  const layout=MEMORY_LAYOUTS[state.size];
+  const symbols=shuffle(SYMBOLS).slice(0,layout.pairs);
+  const cards=shuffle(symbols.concat(symbols).map(symbol=>({symbol,flipped:false,matched:false})));
+  state.tables.memory={difficulty:state.size,cards,flipped:[],moves:0,locked:false,done:false,startedAt:0,finishedAt:0};
+}
+function startMemoryClock(g){
+  if(g.startedAt)return;
+  g.startedAt=Date.now();
+  memoryClock=setInterval(()=>{
+    if(state.game!=="memory"||state.tables.memory!==g){clearMemoryClock();return;}
+    const el=$("memoryTimer");
+    if(el)el.textContent=memoryTime(elapsedMemory(g));
+  },250);
+}
+function flipMemory(index){
+  const g=table();
+  if(g.locked||g.done)return;
+  const card=g.cards[index];
+  if(!card||card.flipped||card.matched)return;
+  startMemoryClock(g);
+  card.flipped=true;g.flipped.push(index);g.last=index;g.missed=false;
+  if(g.flipped.length===2){
+    g.moves++;
+    const [a,b]=g.flipped.map(i=>g.cards[i]);
+    if(a.symbol===b.symbol){
+      a.matched=true;b.matched=true;g.flipped=[];
+      if(g.cards.every(c=>c.matched)){
+        g.done=true;g.finishedAt=Date.now();clearMemoryClock();
+        const stat=state.stats.memory,previous=stat.best[g.difficulty];
+        stat.completed++;
+        if(previous===null||g.moves<previous)stat.best[g.difficulty]=g.moves;
+      }
+    }else{
+      g.locked=true;g.missed=true;
+      setTimeout(()=>{
+        if(state.tables.memory!==g)return;
+        a.flipped=false;b.flipped=false;g.flipped=[];g.locked=false;g.missed=false;
+        if(state.game==="memory")render();
+      },850);
+    }
+  }
+  render();
+}
+function viewMemory(g){
+  const layout=MEMORY_LAYOUTS[g.difficulty];
+  const pairs=g.cards.filter(c=>c.matched).length/2;
+  const best=state.stats.memory.best[g.difficulty];
+  const cards=g.cards.map((card,i)=>{
+    const up=card.flipped||card.matched;
+    return '<button type="button" class="pair'+(card.matched?" matched":up?" up":"")+'" data-flip="'+i+'" data-key="pair'+i+'" aria-label="'+(up?(card.matched?"Matched ":"Showing ")+card.symbol:"Hidden card "+(i+1))+'" aria-disabled="'+(up||g.locked||g.done)+'"><span aria-hidden="true">'+(up?card.symbol:"✦")+'</span></button>';
+  }).join("");
+  const view={felt:
+    '<dl class="meters"><div><dt>Moves</dt><dd>'+g.moves+'</dd></div><div><dt>Pairs found</dt><dd>'+pairs+' of '+layout.pairs+'</dd></div><div><dt>Time</dt><dd id="memoryTimer">'+memoryTime(elapsedMemory(g))+'</dd></div><div><dt>Best</dt><dd>'+(best===null?"None yet":plural(best,"move"))+'</dd></div></dl>'+
+    '<div class="pair-grid" style="--cols:'+layout.cols+'">'+cards+'</div>'};
+  if(g.done){view.title="Board cleared";view.tone="win";view.text=plural(g.moves,"move")+" in "+memoryTime(elapsedMemory(g))+".";}
+  else if(g.missed){view.title="Not a match";view.text="Remember where those two are.";}
+  else if(g.flipped.length===1){view.title="Now find its partner";view.text="Flip one more card.";}
+  else{view.title=g.moves?"Flip two more cards":"Flip any card to start";view.text="Find two with the same symbol.";}
+  view.sizes=true;
+  view.buttons=[{key:"new",label:g.done?"Play again":"New board",primary:g.done,run:()=>{startMemory();render();}}];
+  return view;
+}
+
+/* BACCARAT */
+const SIDE_NAMES={player:"Player",banker:"Banker",ties:"Tie"};
+function dealBaccarat(){
+  const deck=makeDeck(),player=[deck.pop(),deck.pop()],banker=[deck.pop(),deck.pop()];
+  const playerInitial=baccaratTotal(player),bankerInitial=baccaratTotal(banker);
+  if(!(playerInitial>=8||bankerInitial>=8)){
+    let playerThird=null;
+    if(playerInitial<=5){const card=deck.pop();player.push(card);playerThird=baccaratValue(card);}
+    if(baccaratBankerDraws(bankerInitial,playerThird))banker.push(deck.pop());
+  }
+  const p=baccaratTotal(player),b=baccaratTotal(banker);
+  const outcome=p>b?"player":b>p?"banker":"ties";
+  state.tables.baccarat={player,banker,outcome,pick:bet.side,fresh:true};
+  recordBaccarat(outcome,bet.side);
+}
+function recordBaccarat(outcome,pick){
+  record("baccarat",outcome===pick?"right":outcome==="ties"?"returned":"wrong");
+}
+function viewBaccarat(g){
+  const done=Boolean(g.outcome);
+  const hand=(side,cards)=>seat(SIDE_NAMES[side]+(g.pick===side?' <em>your pick</em>':""),done?String(baccaratTotal(cards)):"",
+    done?cards.map(c=>cardHtml(c,{fresh:g.fresh})).join(""):cardHtml()+cardHtml(),done&&(g.outcome===side||g.outcome==="ties")?"winner":"");
+  const view={felt:'<div class="duel">'+hand("player",g.player)+hand("banker",g.banker)+'</div>'};
+  if(done){
+    const picked=g.outcome===g.pick?"wins":g.outcome==="ties"?"ties":"losses";
+    Object.assign(view,resultTitle(g,picked));
+    if(g.stake==null)view.title=g.outcome===g.pick?"You called it":g.outcome==="ties"?"It's a tie":"Not this time";
+    const p=baccaratTotal(g.player),b=baccaratTotal(g.banker);
+    view.text=g.outcome==="ties"?"Both hands finished on "+p+".":SIDE_NAMES[g.outcome]+" wins, "+Math.max(p,b)+" to "+Math.min(p,b)+".";
+  }else{view.title="Who will finish closer to 9?";view.text="Choose below, then deal. The cards play themselves.";}
+  view.sides=true;
+  view.deal={verb:"deal",practice:done?"Deal again":"Deal cards",run:()=>start("baccarat",dealBaccarat)};
+  return view;
+}
+
+/* FIVE-CARD DRAW */
 function dealPoker(){
-  if(sbMode())return serverMove(()=>placeBet("poker"));
   const deck=makeDeck();
   const player=Array.from({length:5},()=>deck.pop());
   const dealer=Array.from({length:5},()=>deck.pop());
-  state.poker={deck,player,dealer,held:[],dealerHeld:dealerPokerHolds(dealer),phase:"draw",playerEval:evaluatePokerHand(player),dealerEval:null,result:null};
-  renderPoker();status("Choose your holds. The dealer has five cards face down.");
+  state.tables.poker={deck,player,dealer,held:[],phase:"draw",fresh:true};
 }
 function drawPoker(){
-  const g=state.poker;
-  if(!g||g.phase!=="draw")return;
-  if(sbMode())return serverMove(()=>makeMove("draw",g.held.slice()));
+  const g=table();
+  const dealerHeld=dealerPokerHolds(g.dealer);
   g.player=g.player.map((card,i)=>g.held.includes(i)?card:g.deck.pop());
-  g.dealer=g.dealer.map((card,i)=>g.dealerHeld.includes(i)?card:g.deck.pop());
-  g.playerEval=evaluatePokerHand(g.player);
-  g.dealerEval=evaluatePokerHand(g.dealer);
-  const compare=comparePokerHands(g.playerEval,g.dealerEval);
+  g.dealer=g.dealer.map((card,i)=>dealerHeld.includes(i)?card:g.deck.pop());
+  const compare=comparePokerHands(evaluatePokerHand(g.player),evaluatePokerHand(g.dealer));
   g.result=compare>0?"wins":compare<0?"losses":"ties";
-  g.phase="done";
-  state.stats.poker[g.result]++;state.stats.poker.hands++;
-  renderPoker();
-  status((g.result==="wins"?"You win the showdown. ":g.result==="losses"?"Dealer wins the showdown. ":"The hands are tied. ")+
-    "Your "+g.playerEval.label+" vs dealer "+g.dealerEval.label+".");
+  g.phase="done";record("poker",g.result);
 }
-function renderPoker(){
-  const g=state.poker,selecting=g.phase==="draw";
-  $("gameMount").innerHTML=
-    '<div class="table-shell poker-table">'+
-      '<div class="table-topline"><span>FIVE-CARD DRAW <i>·</i> TABLE 05</span><span>ONE DRAW · 52-CARD DECK</span><span class="table-open-label">● OPEN</span></div>'+
-      '<section class="poker-dealer"><div class="poker-seat-heading"><div><small>HOUSE</small><h3>Dealer hand</h3></div><b>'+(g.dealerEval?escapeHtml(g.dealerEval.label):"HIDDEN")+'</b></div>'+
-        '<div class="card-row poker-dealer-cards">'+(g.dealer.length?g.dealer.map(c=>cardFace(c,g.phase!=="done")).join(""):'<div class="empty-card-slot">Dealer cards appear here</div>')+'</div></section>'+
-      '<div class="poker-separator"><span>DRAW PHASE</span><small>'+(selecting?g.held.length+" / 5 HELD":g.phase==="done"?"SHOWDOWN":"AWAITING DEAL")+'</small></div>'+
-      '<section class="poker-player"><div class="poker-seat-heading"><div><small>PLAYER</small><h3>Your hand</h3></div><b>'+(g.playerEval?escapeHtml(g.playerEval.label):"—")+'</b></div>'+
-        '<div class="card-row poker-player-cards">'+(g.player.length?g.player.map((c,i)=>'<button type="button" class="poker-hold-card '+(g.held.includes(i)?"is-held":"")+'" data-poker-hold="'+i+'" aria-pressed="'+String(g.held.includes(i))+'" '+(selecting?"":"disabled")+'>'+cardFace(c,false)+'</button>').join(""):'<div class="empty-card-slot">Your five cards appear here</div>')+'</div>'+
-        '<div class="poker-instruction">'+(selecting?"Select cards to keep. Cards not selected are discarded and replaced.":g.phase==="done"?"Final hands are revealed.":"Deal to start your hand.")+'</div></section>'+
-      (g.phase==="done"?'<div class="poker-showdown '+(g.result==="wins"?"player-takes":g.result==="losses"?"dealer-takes":"")+'"><b>'+(g.result==="wins"?"YOU WIN":g.result==="losses"?"DEALER WINS":"TIE")+'</b><span>'+escapeHtml(g.playerEval.label)+' vs '+escapeHtml(g.dealerEval.label)+'</span></div>':'')+
-    '</div>'+
-    '<div class="game-control-deck"><div class="control-context"><small>DRAW CONTROLS</small><b>'+(selecting?"Choose cards to hold":g.phase==="done"?"Showdown complete":"Ready to deal")+'</b></div>'+
-      '<div class="game-actions"><button id="dealPokerButton" class="button button-trade" type="button" '+(sbMode()&&selecting?"disabled":"")+'>'+(g.phase==="ready"||g.phase==="done"?"Deal new hand":"New hand")+'</button>'+
-      '<button id="drawPokerButton" class="button button-quiet" type="button" '+(selecting?"":"disabled")+'>Draw replacements</button></div></div>'+
-    '<div class="game-rule-strip"><b>HAND RANKS</b><span>High card → Pair → Two pair → Three of a kind → Straight → Flush → Full house → Four of a kind → Straight flush. Aces can be high or low in a straight.</span></div>';
-  $("gameMount").querySelectorAll("[data-poker-hold]").forEach(button=>button.addEventListener("click",()=>{
-    const index=Number(button.dataset.pokerHold),held=state.poker.held;
-    if(state.poker.phase!=="draw")return;
-    state.poker.held=held.includes(index)?held.filter(i=>i!==index):held.concat(index);
-    renderPoker();status(state.poker.held.length+" card"+(state.poker.held.length===1?"":"s")+" held. Draw when you're ready.");
-  }));
-  $("dealPokerButton").addEventListener("click",dealPoker);
-  $("drawPokerButton").addEventListener("click",drawPoker);
-  updateRecord();
+function viewPoker(g){
+  const choosing=g.phase==="draw",done=g.phase==="done";
+  const mine=g.player.length?evaluatePokerHand(g.player).label:"";
+  const theirs=done?evaluatePokerHand(g.dealer).label:"";
+  const five=fn=>Array.from({length:5},(_,i)=>fn(i)).join("");
+  const dealerCards=g.phase==="ready"?five(()=>cardHtml()):g.dealer.map(c=>cardHtml(c,{hidden:choosing,fresh:g.fresh})).join("");
+  const playerCards=g.phase==="ready"?five(()=>cardHtml()):g.player.map((c,i)=>{
+    if(!choosing)return cardHtml(c);
+    const held=g.held.includes(i);
+    return '<button type="button" class="keep'+(held?" held":"")+'" data-keep="'+i+'" data-key="keep'+i+'" aria-pressed="'+held+'" aria-label="Keep the '+cardName(c)+'">'+cardHtml(c,{fresh:g.fresh})+'<small>'+(held?"Keeping":"Keep")+'</small></button>';
+  }).join("");
+  const view={felt:seat("Dealer",theirs,dealerCards)+seat("You",mine,playerCards)};
+  if(choosing){
+    const swap=5-g.held.length;
+    view.title="Tap the cards you want to keep";
+    view.text="Your hand so far: "+mine.toLowerCase()+". The other cards get swapped, once.";
+    view.buttons=[{key:"draw",label:swap===0?"Keep all 5":swap===5?"Swap all 5 cards":"Swap "+plural(swap,"card"),primary:true,run:()=>move("draw",drawPoker)}];
+  }else{
+    if(done){
+      Object.assign(view,resultTitle(g,g.result));
+      const a=mine.toLowerCase(),b=theirs.toLowerCase();
+      view.text=a!==b?"Your "+a+" against the dealer's "+b+".":g.result==="ties"?"You both have "+a+" of equal value.":"You both have "+a+", and "+(g.result==="wins"?"yours":"the dealer's")+" is higher.";
+    }else{view.title="Ready to deal";view.text="Beat the dealer's five cards.";}
+    view.deal={verb:"deal",practice:done?"Deal again":"Deal cards",run:()=>start("poker",dealPoker)};
+  }
+  return view;
 }
 
-/* CRAPS — pass-line result rules. */
-function initCraps(){
-  state.craps={phase:"comeout",point:null,die1:null,die2:null,lastTotal:null,rolls:0,history:[],result:null};
-  renderCraps();status("Shooter is ready. Roll the come-out roll.");
-}
+/* CRAPS */
 function rollCraps(){
-  const g=state.craps;
-  if(!g||g.phase==="done")return;
+  const g=table();
+  const die1=rollDie(),die2=rollDie(),total=die1+die2;
+  Object.assign(g,{die1,die2,lastTotal:total,rolls:g.rolls+1,fresh:true});
+  g.history=[{die1,die2,total,phase:g.phase},...g.history].slice(0,8);
+  let result=null;
+  if(g.phase==="comeout"){
+    if(total===7||total===11)result="wins";
+    else if(total===2||total===3)result="losses";
+    else if(total===12)result="pushes";
+    else{g.point=total;g.phase="point";}
+  }else if(total===g.point)result="wins";
+  else if(total===7)result="losses";
+  if(result){g.phase="done";g.result=result;record("craps",result);}
+}
+function viewCraps(g){
+  const done=g.phase==="done",pointPhase=g.phase==="point";
+  // Once a round ends, keep showing the strip as it stood for the deciding roll.
+  const usedPoint=pointPhase||(done&&g.history[0]?.phase==="point");
+  const meaning=n=>{
+    if(usedPoint)return n===g.point?["win","Win"]:n===7?["loss","Lose"]:["","Roll on"];
+    if(n===7||n===11)return ["win","Win"];
+    if(n===2||n===3)return ["loss","Lose"];
+    if(n===12)return ["tie","Tie"];
+    return ["target","Target"];
+  };
+  const strip=Array.from({length:11},(_,i)=>i+2).map(n=>{
+    const [tone,word]=meaning(n);
+    return '<li class="'+tone+(g.lastTotal===n?" rolled":"")+'"><b>'+n+'</b><span>'+word+'</span></li>';
+  }).join("");
+  const die=v=>'<span class="die static'+(v?"":" blank")+(g.fresh?" enter":"")+'" role="img" aria-label="'+(v?"Die showing "+v:"Die not rolled yet")+'">'+dieFace(v)+'</span>';
+  const view={felt:'<div class="craps-roll">'+die(g.die1)+die(g.die2)+'<strong>'+(g.lastTotal??"")+'</strong></div>'+
+    '<p class="strip-label">'+(done?"How that roll was judged":"What your next roll can do")+'</p><ul class="strip">'+strip+'</ul>'+
+    (g.history.length>1?'<p class="history">Your rolls, newest first: '+g.history.map(r=>r.total).join(", ")+(g.rolls>g.history.length?" and earlier":"")+'</p>':"")};
+  const betting=sbMode();
+  if(pointPhase){
+    view.title="Roll a "+g.point+" to win";
+    view.text="A 7 loses. Anything else and you roll again.";
+    view.buttons=[{key:"roll",label:"Roll again",primary:true,run:()=>move("roll",rollCraps)}];
+  }else if(betting&&openRound()){
+    view.title="Your bet is down";view.text="Make your first roll.";
+    view.buttons=[{key:"roll",label:"Roll the dice",primary:true,run:()=>move("roll",rollCraps)}];
+  }else{
+    if(done){
+      Object.assign(view,resultTitle(g,g.result==="pushes"?"ties":g.result));
+      const t=g.lastTotal;
+      view.text=usedPoint?(g.result==="wins"?"You hit your target of "+g.point+".":"A 7 arrived before your "+g.point+"."):
+        g.result==="wins"?t+" wins on the first roll.":g.result==="losses"?t+" loses on the first roll.":"12 on the first roll is a tie.";
+    }else{view.title="Make your first roll";view.text="7 or 11 wins right away. 2 or 3 loses.";}
+    view.deal={verb:"roll",practice:done?"Roll a new round":"Roll the dice",run:()=>startCraps()};
+  }
+  return view;
+}
+function startCraps(){
   if(sbMode())return serverMove(async()=>{
     // The first roll places the bet.
-    if(!openRound()){const view=await placeBet("craps");if(view.status==="done")return;}
-    await makeMove("roll");
+    const view=await placeBet("craps");
+    if(view.status!=="done")await makeMove("roll");
   });
-  const die1=rollDie(),die2=rollDie(),total=die1+die2;
-  g.die1=die1;g.die2=die2;g.lastTotal=total;g.rolls++;
-  g.history.unshift({die1,die2,total,phase:g.phase});
-  g.history=g.history.slice(0,8);
-  if(g.phase==="comeout"){
-    if(total===7||total===11)finishCraps("wins","Natural "+total+". The come-out roll wins.");
-    else if(total===2||total===3)finishCraps("losses",total+" on the come-out. The pass-line round loses.");
-    else if(total===12)finishCraps("pushes","12 on the come-out. The pass-line result is a push.");
-    else{
-      g.point=total;g.phase="point";
-      renderCraps();status("Point is "+total+". Keep rolling until you hit "+total+" or roll a 7.");
-    }
-  }else if(total===g.point)finishCraps("wins","You hit the point of "+g.point+" before a 7.");
-  else if(total===7)finishCraps("losses","Seven-out. The 7 arrived before the point.");
-  else{renderCraps();status(total+" rolled. The point is still "+g.point+". Keep going.");}
-}
-function finishCraps(result,message){
-  const g=state.craps;
-  if(g.result)return;
-  g.phase="done";g.result=result;
-  state.stats.craps[result]++;state.stats.craps.rounds++;
-  renderCraps();status(message);
-}
-function renderCraps(){
-  const g=state.craps,complete=g.phase==="done";
-  $("gameMount").innerHTML=
-    '<div class="table-shell craps-table">'+
-      '<div class="table-topline"><span>CRAPS <i>·</i> TABLE 06</span><span>PASS-LINE OUTCOME RULES</span><span class="table-open-label">● OPEN</span></div>'+
-      '<div class="craps-dashboard"><div><small>ROUND PHASE</small><b>'+(g.phase==="comeout"?"COME-OUT":g.phase==="point"?"POINT PHASE":"ROUND OVER")+'</b></div><div><small>POINT</small><b>'+(g.point===null?"—":g.point)+'</b></div><div><small>ROLLS THIS ROUND</small><b>'+g.rolls+'</b></div></div>'+
-      '<div class="craps-felt"><div class="craps-dice-pair">'+
-        '<div class="craps-die '+(g.die1?"rolled":"")+'">'+(g.die1?DIE_GLYPHS[g.die1]:"—")+'</div>'+
-        '<div class="craps-die '+(g.die2?"rolled":"")+'">'+(g.die2?DIE_GLYPHS[g.die2]:"—")+'</div></div>'+
-        '<div class="craps-total">'+(g.lastTotal===null?"READY TO ROLL":String(g.lastTotal))+'</div>'+
-        '<div class="craps-result-label">'+(g.result?(g.result==="wins"?"ROUND WON":g.result==="pushes"?"PUSH":"ROUND LOST"):g.phase==="point"?"POINT "+g.point+" · ROLL AGAIN":"COME-OUT ROLL")+'</div>'+
-      '</div>'+
-      '<div class="craps-history"><div class="scoreboard-heading"><b>ROLL HISTORY</b><span>THIS SHOOTER</span></div>'+
-        (g.history.length?'<div class="craps-history-row">'+g.history.map((r,i)=>'<div><small>#'+(g.rolls-i)+'</small><b>'+DIE_GLYPHS[r.die1]+' '+DIE_GLYPHS[r.die2]+'</b><strong>'+r.total+'</strong><em>'+(r.phase==="comeout"?"COME-OUT":"POINT")+'</em></div>').join("")+'</div>':'<p>No rolls yet. Your results will appear here.</p>')+
-      '</div>'+
-    '</div>'+
-    '<div class="game-control-deck"><div class="control-context"><small>SHOOTER CONTROLS</small><b>'+(complete?"Shooter round complete":g.phase==="point"?"Point is "+g.point:"Come-out roll")+'</b></div>'+
-      '<div class="game-actions">'+(complete?'<button id="newCrapsButton" class="button button-trade" type="button">New shooter</button>':'<button id="rollCrapsButton" class="button button-trade" type="button">Roll dice <span>→</span></button><button id="newCrapsButton" class="button button-quiet" type="button" '+(sbMode()&&openRound("craps")?"disabled":"")+'>New shooter</button>')+'</div></div>'+
-    '<div class="game-rule-strip"><b>PASS-LINE RULES</b><span>Come-out 7/11 wins; 2/3 loses; 12 pushes. Otherwise that total becomes the point. Hit the point before a 7 to win.</span></div>';
-  const roll=$("rollCrapsButton");
-  if(roll)roll.addEventListener("click",rollCraps);
-  $("newCrapsButton").addEventListener("click",initCraps);
-  updateRecord();
+  state.tables.craps=freshTable("craps");
+  rollCraps();render();
 }
 
-/* SMUSBUCKS BETTING
-   The database deals, rolls and pays (supabase/migrations/20261212_casino_betting.sql).
-   This code only sends bets and moves, then shows what came back. */
-const PAYOUTS={
-  twentyone:"Win pays 1:1 · natural 21 pays 3:2 · tie returns your bet",
-  dice:"Returns per SB bet: five of a kind 5× · large straight 2× · four of a kind 1.5× · full house 1× · small straight 0.5× · anything lower 0 · 3+ Flux faces add 0.5× to a paying hand",
-  baccarat:"Player pays 1:1 · Banker pays 0.95:1 · Tie pays 8:1 · a tie returns Player and Banker bets",
-  poker:"Win pays 0.95:1 · tie returns your bet",
-  craps:"Win pays 0.95:1 · 12 on the come-out returns your bet",
-  memory:"Pair Panic is a skill puzzle and takes no bets."
-};
-const bet={mode:"free",amount:10,side:"player",userId:null,balance:null,ready:false,busy:false,rounds:{},error:""};
-let betLoad=0;
-
-function sbMode(){return bet.mode==="sb"&&state.game!=="memory";}
-function openRound(game=state.game){return bet.rounds[game]||null;}
-function formatSb(value){return "SB "+Number(value||0).toLocaleString("en-CA",{minimumFractionDigits:2,maximumFractionDigits:2});}
-
-function renderBetBar(){
-  const usable=bet.ready&&state.game!=="memory";
-  const live=sbMode(),round=openRound();
-  $("betFreeMode").setAttribute("aria-pressed",String(!live));
-  $("betSbMode").setAttribute("aria-pressed",String(live));
-  $("betFreeMode").disabled=bet.busy;
-  $("betSbMode").disabled=bet.busy||!usable;
-  $("betBalance").textContent=bet.ready?formatSb(bet.balance):"—";
-  $("betAmountField").classList.toggle("hidden",!live);
-  $("betSideField").classList.toggle("hidden",!live||state.game!=="baccarat");
-  $("betAmount").disabled=bet.busy||Boolean(round);
-  $("betSide").disabled=bet.busy;
-  let note=bet.error;
-  if(!note){
-    if(state.game==="memory")note=PAYOUTS.memory;
-    else if(!bet.userId)note="Sign in to bet SMUSBucks. Practice play is open to everyone.";
-    else if(!bet.ready)note="Checking your balance…";
-    else if(!live)note="Practice round: nothing is staked. Switch to Bet SB to play for SMUSBucks.";
-    else if(round)note=formatSb(round.stake)+" is on the table. Finish this round to settle it.";
-    else note=PAYOUTS[state.game];
+/* PRACTICE OR BET */
+function start(game,practice){
+  if(sbMode())return serverMove(()=>placeBet(game));
+  practice();render();
+}
+function move(action,practice){
+  if(sbMode()){
+    const holds=action==="reroll"?table().held.flatMap((h,i)=>h?[i]:[]):action==="draw"?table().held.slice():[];
+    return serverMove(()=>makeMove(action,holds));
   }
-  $("betNote").textContent=note;
+  practice();render();
 }
 
-async function refreshBetting(session){
-  const load=++betLoad;
-  const userId=session?.user?.id||null;
-  const changed=userId!==bet.userId;
-  if(changed){
-    bet.userId=userId;bet.ready=false;bet.balance=null;bet.rounds={};bet.error="";
-    if(!userId&&bet.mode==="sb"){bet.mode="free";activateGame(state.game,false);}
-  }
-  renderBetBar();
-  if(!userId||(!changed&&bet.ready))return;
-  const {data,error}=await supabase.rpc("smus_casino_state");
-  if(load!==betLoad)return;
-  if(error){
-    const missing=error.code==="PGRST202"||error.code==="42883";
-    bet.error=missing?"Betting isn't switched on yet: the casino database update hasn't been applied.":"Could not load your balance: "+error.message;
-    bet.userId=null;renderBetBar();return;
-  }
-  bet.ready=true;bet.error="";bet.balance=data.balance;
-  bet.rounds=Object.fromEntries(data.rounds.map(r=>[r.game,r]));
-  bet.mode="sb";
-  activateGame(state.game,false);
-}
-
-function setBetMode(mode){
-  if(bet.busy||mode===bet.mode||(mode==="sb"&&!bet.ready))return;
-  bet.mode=mode;bet.error="";
-  activateGame(state.game,false);
-}
-
+/* BETTING THROUGH SUPABASE */
 function setBusy(busy){
+  if(busy)rememberFocus();
   bet.busy=busy;
-  $("gameMount").inert=busy;
-  renderBetBar();
+  $("table").inert=busy;
+  $("table").classList.toggle("busy",busy);
+  document.querySelectorAll(".game-tile").forEach(tile=>tile.disabled=busy);
 }
-
-/* Run one or more server calls as a single player move. */
 async function serverMove(work){
   if(bet.busy)return;
-  bet.error="";setBusy(true);
+  state.error="";setBusy(true);
   try{await work();}
   catch(error){
-    status(error.message||"That move did not go through.",true);
-    // The server may have applied it even if the reply was lost.
+    state.error=error.message||"That move did not go through.";
+    // The database may have applied the move even if the reply was lost.
     const {data}=await supabase.rpc("smus_casino_state");
     if(data){
       bet.balance=data.balance;
       bet.rounds=Object.fromEntries(data.rounds.map(r=>[r.game,r]));
+      const g=state.game;
+      if(openRound(g))loadRound(openRound(g));
+      else if(isMidRound(table()))state.tables[g]=freshTable(g);
     }
-  }finally{setBusy(false);}
+  }finally{setBusy(false);render();}
 }
+const isMidRound=g=>g.phase==="player"||g.phase==="draw"||g.phase==="point"||(g.rolls>0&&g.result===null&&state.game==="dice");
 async function rpc(name,args){
   const {data,error}=await supabase.rpc(name,args);
   if(error)throw new Error(error.message);
   return data;
 }
 async function placeBet(game){
-  const amount=Number($("betAmount").value);
-  if(!(amount>=1&&amount<=1000)||Math.abs(amount*100-Math.round(amount*100))>1e-6){
-    throw new Error("Bet between SB 1 and SB 1,000, with at most two decimals.");
-  }
-  bet.amount=amount;
-  const view=await rpc("smus_casino_start",{p_game:game,p_bet:amount,p_choice:game==="baccarat"?bet.side:null});
+  if(!stakeValid())throw new Error("Enter a bet from SB 1 to SB 1,000, with at most two decimals.");
+  if(Number(bet.amount)>Number(bet.balance))throw new Error("You only have "+formatSb(bet.balance)+". Lower your bet.");
+  const view=await rpc("smus_casino_start",{p_game:game,p_bet:Number(bet.amount),p_choice:game==="baccarat"?bet.side:null});
   receiveRound(view);
   return view;
 }
@@ -743,101 +647,217 @@ async function makeMove(action,holds=[]){
   if(!round)return;
   receiveRound(await rpc("smus_casino_action",{p_round:round.id,p_action:action,p_holds:holds}));
 }
-
-function settlementText(view){
-  const net=Number(view.payout)-Number(view.stake);
-  return net>0?"You won "+formatSb(net)+".":net<0?"You lost "+formatSb(-net)+".":"Your "+formatSb(view.stake)+" bet was returned.";
-}
-
-/* Copy a server round into the table's state and redraw it. */
 function receiveRound(view){
-  const done=view.status==="done";
   bet.balance=view.balance;
-  if(done)delete bet.rounds[view.game];
+  if(view.status==="done")delete bet.rounds[view.game];
   else bet.rounds[view.game]=view;
-  renderBetBar();
-  if(view.game!==state.game||bet.mode!=="sb")return;
-  showRound(view);
+  if(bet.mode==="sb")loadRound(view);
 }
-function showRound(view){
-  const d=view.data,done=view.status==="done",stats=state.stats[view.game];
-  if(view.game==="twentyone"){
+/* Copy a database round into the table's state. */
+function loadRound(view){
+  const d=view.data,done=view.status==="done",game=view.game;
+  const money={stake:Number(view.stake),payout:Number(view.payout),fresh:true};
+  if(game==="twentyone"){
     const hidden={rank:1,suit:"♠"};
-    state.twentyone={deck:[],player:d.player,dealer:done?d.dealer:[d.dealer[0],hidden],phase:done?"done":"player",result:view.outcome,natural:false};
-    if(done){stats[view.outcome]++;stats.hands++;}
-    renderTwentyOne();
-    status(done?"Final totals: you "+bestTwentyOne(d.player).total+", dealer "+bestTwentyOne(d.dealer).total+". "+settlementText(view)
-      :"You have "+bestTwentyOne(d.player).total+". Hit or stand.");
+    state.tables[game]={...money,deck:[],player:d.player,dealer:done?d.dealer:[d.dealer[0],hidden],phase:done?"done":"player",result:view.outcome};
+    if(done)record(game,view.outcome);
   }
-  if(view.game==="dice"){
+  if(game==="dice"){
     const result=done?diceHandScore(d.values,d.wild):null;
-    state.dice={values:d.values,held:d.held.slice(),rolls:d.rolls,wildFace:d.wild,result};
-    if(done){stats.points+=result.points;stats.rounds++;stats.best=Math.max(stats.best,result.points);}
-    renderDice();
-    status(done?result.label+". "+settlementText(view):"Roll "+d.rolls+" of 3. Hold dice, then reroll or score.");
+    state.tables[game]={...money,values:d.values,held:d.held.slice(),rolls:d.rolls,wildFace:d.wild,result};
+    if(done){state.stats.dice.points+=result.points;state.stats.dice.rounds++;}
   }
-  if(view.game==="baccarat"){
-    state.baccarat={deck:[],player:d.player,banker:d.banker,outcome:view.outcome,playerThird:d.playerThird,bankerThird:d.bankerThird,natural:d.natural};
-    stats[view.outcome]++;stats.rounds++;
-    renderBaccarat();
-    status((view.outcome==="ties"?"Tie":view.outcome==="player"?"Player wins":"Banker wins")+". "+settlementText(view));
+  if(game==="baccarat"){
+    state.tables[game]={...money,player:d.player,banker:d.banker,outcome:view.outcome,pick:d.choice};
+    recordBaccarat(view.outcome,d.choice);
   }
-  if(view.game==="poker"){
-    state.poker={deck:[],player:d.player,dealer:done?d.dealer:Array.from({length:5},()=>({rank:1,suit:"♠"})),held:[],dealerHeld:[],
-      phase:done?"done":"draw",playerEval:evaluatePokerHand(d.player),dealerEval:done?evaluatePokerHand(d.dealer):null,result:view.outcome};
-    if(done){stats[view.outcome]++;stats.hands++;}
-    renderPoker();
-    status(done?"Your "+state.poker.playerEval.label+" vs dealer "+state.poker.dealerEval.label+". "+settlementText(view)
-      :"Choose your holds, then draw.");
+  if(game==="poker"){
+    state.tables[game]={...money,deck:[],player:d.player,dealer:done?d.dealer:Array.from({length:5},()=>({rank:1,suit:"♠"})),held:[],phase:done?"done":"draw",result:view.outcome};
+    if(done)record(game,view.outcome);
   }
-  if(view.game==="craps"){
-    state.craps={phase:done?"done":d.point===null?"comeout":"point",point:d.point,die1:d.die1,die2:d.die2,lastTotal:d.total,rolls:d.rolls,history:d.history,result:view.outcome};
-    if(done){stats[view.outcome]++;stats.rounds++;}
-    renderCraps();
-    status(done?d.total+" rolled. "+settlementText(view):d.point===null?"Roll the come-out.":"Point is "+d.point+". Roll again.");
+  if(game==="craps"){
+    state.tables[game]={...money,phase:done?"done":d.point===null?"comeout":"point",point:d.point,die1:d.die1,die2:d.die2,lastTotal:d.total,rolls:d.rolls,history:d.history,result:view.outcome};
+    if(done)record(game,view.outcome);
   }
-  updateRecord();
+}
+function resetTables(){
+  clearMemoryClock();state.tables={};state.error="";
+  if(bet.mode==="sb")Object.values(bet.rounds).forEach(loadRound);
+  if(state.game==="memory")startMemory();
+}
+async function refreshBetting(session){
+  const load=++betLoad;
+  const userId=session?.user?.id||null;
+  if(userId===bet.userId&&(bet.ready||!userId)){render();return;}
+  bet.userId=userId;bet.ready=false;bet.balance=null;bet.rounds={};bet.problem="";
+  if(bet.mode==="sb"){bet.mode="free";resetTables();}
+  render();
+  if(!userId)return;
+  const {data,error}=await supabase.rpc("smus_casino_state");
+  if(load!==betLoad)return;
+  if(error){
+    const missing=error.code==="PGRST202"||error.code==="42883";
+    bet.problem=missing?"Betting isn't switched on yet: the casino database update hasn't been applied.":"Couldn't load your balance, so this is practice only. Reload to try again. ("+error.message+")";
+    bet.userId=null;render();return;
+  }
+  bet.ready=true;bet.balance=data.balance;
+  bet.rounds=Object.fromEntries(data.rounds.map(r=>[r.game,r]));
+  bet.mode="sb";
+  resetTables();render();
+}
+function setMode(mode){
+  if(bet.busy||mode===bet.mode||(mode==="sb"&&!bet.ready))return;
+  bet.mode=mode;
+  resetTables();render();
 }
 
-/* DAILY CHALLENGE AND PAGE CONTROLS */
-function challenges(){
-  return [
-    {game:"twentyone",title:"Build a natural 21",description:"Deal a two-card 21 in SMUS 21.",label:"SMUS 21"},
-    {game:"dice",title:"Find a straight",description:"Score a small or large straight in one Five Dice: Flux round.",label:"FIVE DICE: FLUX"},
-    {game:"memory",title:"Clear an expert board",description:"Match all ten pairs on the 20-card expert board.",label:"PAIR PANIC"},
-    {game:"baccarat",title:"See a natural hand",description:"Deal a Baccarat coup that ends on a natural 8 or 9.",label:"BACCARAT"},
-    {game:"poker",title:"Make two pair or better",description:"Finish a Five-Card Draw hand with two pair or a stronger hand.",label:"FIVE-CARD DRAW"},
-    {game:"craps",title:"Hit the point",description:"Win a craps round by rolling the point before a seven-out.",label:"CRAPS"}
-  ];
+/* DRAWING THE PAGE */
+const VIEWS={twentyone:viewTwentyOne,dice:viewDice,memory:viewMemory,baccarat:viewBaccarat,poker:viewPoker,craps:viewCraps};
+function rememberFocus(){
+  const el=document.activeElement;
+  if(el&&$("table").contains(el)&&el.dataset.key)focusKey=el.dataset.key;
 }
-function loadDailyChallenge(){
-  const all=challenges();
-  const day=Math.floor(Date.now()/86400000);
-  state.challenge=all[day%all.length];
-  $("dailyChallengeTitle").textContent=state.challenge.title;
-  $("dailyChallengeDescription").textContent=state.challenge.description+" No bonus payout for the challenge itself.";
-  $("dailyChallengeGame").textContent=state.challenge.label;
+const dealLabel=deal=>sbMode()?(stakeValid()?"Bet "+formatSb(bet.amount):"Bet")+" and "+deal.verb:deal.practice;
+function buttonHtml(b){
+  return '<button type="button" class="btn'+(b.primary?" primary":"")+'" data-act="'+b.key+'" data-key="'+b.key+'" '+(b.disabled?"disabled":"")+'><span>'+b.label+'</span>'+(b.hint?'<small>'+b.hint+'</small>':"")+'</button>';
 }
-function resetSessionStats(){
-  if(!window.confirm("Reset all six game records for this browser session?"))return;
-  state.stats=freshStats();
-  updateRecord();
-  if(state.game==="memory")renderMemory();
-  status("Session records reset. Game boards are unchanged.");
+function choices(label,attr,current,options){
+  return '<div class="choices" role="group" aria-label="'+label+'">'+options.map(([value,name,hint])=>
+    '<button type="button" data-'+attr+'="'+value+'" data-key="'+attr+value+'" aria-pressed="'+(value===current)+'"><span>'+name+'</span>'+(hint?'<small>'+hint+'</small>':"")+'</button>').join("")+'</div>';
 }
-document.querySelectorAll("[data-open-game]").forEach(button=>{
-  button.addEventListener("click",()=>activateGame(button.dataset.openGame));
+function controlsHtml(view){
+  let html="";
+  if(view.sides)html+=choices("Which hand will win?","side",bet.side,[
+    ["player","Player",sbMode()?"Pays 1:1":""],["ties","Tie",sbMode()?"Pays 8:1":""],["banker","Banker",sbMode()?"Pays 0.95:1":""]]);
+  if(view.sizes)html+=choices("Board size","size",state.size,[["easy","12 cards"],["standard","16 cards"],["expert","20 cards"]]);
+  if(view.deal&&sbMode()){
+    html+='<div class="stake"><label for="stake">Your bet (SB)</label><input id="stake" data-key="stake" type="number" min="1" max="1000" step="1" inputmode="decimal" value="'+String(bet.amount).replace(/[^0-9.]/g,"")+'">'+
+      '<span class="chips">'+[10,50,100,500].map(v=>'<button type="button" class="chip" data-chip="'+v+'" data-key="chip'+v+'" aria-pressed="'+(Number(bet.amount)===v)+'">'+v+'</button>').join("")+'</span></div>';
+  }
+  const buttons=view.deal?[{key:"deal",label:dealLabel(view.deal),primary:true}]:view.buttons;
+  return html+'<div class="buttons">'+buttons.map(buttonHtml).join("")+'</div>';
+}
+function recordLine(){
+  const s=state.stats[state.game];
+  if(state.game==="dice")return s.rounds?plural(s.rounds,"round")+", "+plural(s.points,"point")+" this visit":"";
+  if(state.game==="memory")return s.completed?plural(s.completed,"board")+" cleared this visit":"";
+  if(state.game==="baccarat")return s.right+s.wrong+s.returned?"This visit: "+s.right+" right, "+s.wrong+" wrong"+(s.returned?", "+plural(s.returned,"tie"):""):"";
+  const ties=s.ties??s.pushes;
+  return s.wins+s.losses+ties?"This visit: "+plural(s.wins,"win")+", "+plural(s.losses,"loss","losses")+(ties?", "+plural(ties,"tie"):""):"";
+}
+function noteHtml(){
+  const round=openRound();
+  if(state.game==="memory")return "Just for fun. Nothing to bet here.";
+  if(bet.problem)return bet.problem;
+  if(!bet.userId)return 'Practice mode, nothing at stake. <a href="../?auth=login">Sign in</a> to bet SMUSBucks.';
+  if(!bet.ready)return "Loading your balance…";
+  if(!sbMode())return "Practice mode, nothing at stake.";
+  return round?formatSb(round.stake)+" is on the table until this round ends.":"";
+}
+function render(){
+  rememberFocus();
+  const game=state.game,meta=GAMES[game];
+  if(game==="memory"&&!state.tables.memory)startMemory();
+  const g=table();
+  const view=VIEWS[game](g);
+  actions={};
+  (view.buttons||[]).forEach(b=>actions[b.key]=b.run);
+  if(view.deal)actions.deal=view.deal.run;
+
+  document.querySelectorAll(".game-tile").forEach(tile=>{
+    const current=tile.dataset.game===game;
+    tile.setAttribute("aria-current",String(current));
+    tile.querySelector(".tile-flag").hidden=!(bet.ready&&openRound(tile.dataset.game));
+  });
+  $("table").dataset.game=game;
+  $("gameTitle").textContent=meta.title;
+  $("gameGoal").textContent=meta.goal;
+  $("help").innerHTML='<ol>'+meta.steps.map(s=>'<li>'+s+'</li>').join("")+'</ol><p><b>Betting:</b> '+meta.pays+'</p>';
+  $("money").hidden=!bet.ready;
+  $("balance").textContent=formatSb(bet.balance);
+  $("modes").hidden=!bet.ready||game==="memory";
+  $("modes").querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===bet.mode)));
+
+  $("felt").innerHTML=view.felt;
+  const message=state.error?'<strong>Something went wrong</strong><span></span>':'<strong>'+view.title+'</strong><span>'+view.text+'</span>';
+  if($("prompt").innerHTML!==message)$("prompt").innerHTML=message;
+  if(state.error)$("prompt").querySelector("span").textContent=state.error;
+  $("prompt").className="prompt "+(state.error?"loss":view.tone||"");
+  $("controls").innerHTML=controlsHtml(view);
+  $("reference").innerHTML=view.reference||"";
+  $("note").innerHTML=noteHtml();
+  const line=recordLine();
+  $("record").hidden=!line;
+  $("recordText").textContent=line;
+  g.fresh=false;
+
+  // Redrawing replaces the buttons, so put keyboard focus back where it was.
+  if(focusKey&&!bet.busy){
+    const target=$("table").querySelector('[data-key="'+focusKey+'"]:not(:disabled)')||$("controls").querySelector(".btn.primary");
+    if(target&&(document.activeElement===document.body||!document.activeElement))target.focus({preventScroll:true});
+    focusKey=null;
+  }
+}
+function selectGame(game){
+  if(!GAMES[game]||bet.busy)return;
+  clearMemoryClock();
+  state.game=game;state.error="";focusKey=null;
+  $("help").hidden=true;$("helpButton").setAttribute("aria-expanded","false");
+  if(game==="memory")startMemory();
+  render();
+}
+
+/* EVENTS */
+document.querySelectorAll(".game-tile").forEach(tile=>tile.addEventListener("click",()=>{
+  selectGame(tile.dataset.game);
+  history.replaceState(null,"","#"+tile.dataset.game);
+  // On a phone the picker fills most of the screen, so bring the game into view.
+  if(matchMedia("(max-width:620px)").matches)$("table").scrollIntoView({block:"start"});
+}));
+$("table").addEventListener("click",event=>{
+  const button=event.target.closest("button");
+  if(!button||button.disabled||bet.busy)return;
+  const d=button.dataset;
+  if(d.act){state.error="";actions[d.act]?.();}
+  else if(d.mode)setMode(d.mode);
+  else if(d.hold!==undefined){const g=table();g.held[d.hold]=!g.held[d.hold];render();}
+  else if(d.keep!==undefined){
+    const g=table(),i=Number(d.keep);
+    g.held=g.held.includes(i)?g.held.filter(x=>x!==i):g.held.concat(i);render();
+  }
+  else if(d.flip!==undefined)flipMemory(Number(d.flip));
+  else if(d.side){bet.side=d.side;render();}
+  else if(d.size){state.size=d.size;startMemory();render();}
+  else if(d.chip){bet.amount=d.chip;state.error="";render();}
 });
-$("playDailyChallenge").addEventListener("click",()=>{
-  if(state.challenge.game==="memory")state.memory={difficulty:"expert"};
-  activateGame(state.challenge.game);
+$("table").addEventListener("input",event=>{
+  if(event.target.id!=="stake")return;
+  // Update labels in place so typing is never interrupted.
+  bet.amount=event.target.value;
+  const deal=VIEWS[state.game](table()).deal;
+  if(deal)$("controls").querySelector('[data-act="deal"] span').textContent=dealLabel(deal);
+  $("controls").querySelectorAll("[data-chip]").forEach(c=>c.setAttribute("aria-pressed",String(Number(bet.amount)===Number(c.dataset.chip))));
 });
-$("resetSessionButton").addEventListener("click",resetSessionStats);
-$("betFreeMode").addEventListener("click",()=>setBetMode("free"));
-$("betSbMode").addEventListener("click",()=>setBetMode("sb"));
-$("betSide").addEventListener("change",()=>{bet.side=$("betSide").value;});
-loadDailyChallenge();
-activateGame("twentyone",false);
+$("table").addEventListener("keydown",event=>{
+  if(event.target.id==="stake"&&event.key==="Enter"){event.preventDefault();actions.deal?.();}
+});
+$("helpButton").addEventListener("click",()=>{
+  const open=$("help").hidden;
+  $("help").hidden=!open;$("helpButton").setAttribute("aria-expanded",String(open));
+});
+$("resetRecord").addEventListener("click",()=>{
+  state.stats=freshStats();render();
+});
+
+const challenge=CHALLENGES[Math.floor(Date.now()/86400000)%CHALLENGES.length];
+$("challengeText").textContent="Today's challenge: "+challenge.text;
+$("challengeButton").addEventListener("click",()=>{
+  if(challenge.game==="memory")state.size="expert";
+  selectGame(challenge.game);
+  $("table").scrollIntoView({behavior:"smooth",block:"start"});
+});
+
+selectGame(GAMES[location.hash.slice(1)]?location.hash.slice(1):"twentyone");
 if(supabase){
   // Deferred: calling Supabase inside the auth callback can deadlock the client.
   supabase.auth.onAuthStateChange((_event,session)=>setTimeout(()=>refreshBetting(session),0));
