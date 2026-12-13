@@ -1,249 +1,173 @@
-.marketplace-page{padding-bottom:52px}
-.marketplace-heading{align-items:center;display:flex;gap:20px;justify-content:space-between;padding:29px 0 20px}
-.marketplace-heading h1{font-size:clamp(27px,4vw,38px);letter-spacing:-.065em;margin:5px 0}
-.marketplace-heading p{color:var(--muted);font-size:11px;margin:0}
-.marketplace-balance{align-items:center;display:grid;gap:5px;grid-template-columns:1fr auto;min-width:240px;padding:13px 15px}
-.marketplace-balance>span{color:var(--muted);font:8px var(--mono);grid-column:1/-1;letter-spacing:.1em}
-.marketplace-balance>b{font:600 18px var(--mono)}
-.marketplace-balance .button{font-size:8px;padding:9px 10px}
-.marketplace-tabs{border-bottom:1px solid var(--line);display:flex;gap:23px;overflow-x:auto}
-.marketplace-tab{background:transparent;border:0;border-bottom:2px solid transparent;color:var(--muted);font:600 10px var(--sans);padding:0 0 12px;white-space:nowrap}
-.marketplace-tab.active{border-color:var(--lime);color:var(--lime)}
-.marketplace-tab span{background:#ffffff10;border-radius:10px;color:var(--muted);font:8px var(--mono);margin-left:4px;padding:2px 6px}
-.marketplace-panel{padding-top:18px}
-.marketplace-filters{display:grid;gap:10px;grid-template-columns:minmax(200px,1fr) minmax(140px,200px) minmax(120px,160px);margin-bottom:15px}
-.market-search{align-items:center;background:#0e100d;border:1px solid var(--line);border-radius:5px;display:flex;gap:9px;margin:0;padding:0 11px}
-.market-search:focus-within{border-color:var(--lime)}
-.market-search span{color:var(--muted);font-size:17px}
-.market-search input{background:transparent;border:0;color:var(--ink);font:11px var(--sans);min-width:0;outline:0;padding:11px 0;width:100%}
-.market-filter{color:var(--muted);display:grid;font:8px var(--mono);gap:5px;margin:0}
-.market-filter select,.market-form input,.market-form textarea,.market-form select{background:#0e100d;border:1px solid var(--line);border-radius:5px;color:var(--ink);font:10px var(--sans);min-width:0;padding:10px;width:100%}
-.market-filter select:focus,.market-form input:focus,.market-form textarea:focus{border-color:var(--lime);outline:0}
-.marketplace-grid{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))}
-.market-listing-card{background:var(--panel);border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;min-width:0;overflow:hidden}
-.market-listing-image{align-items:center;aspect-ratio:16/9;background:radial-gradient(circle at 18% 15%,#dff36a21,transparent 52%),#11140f;display:flex;justify-content:center;overflow:hidden}
-.market-listing-image img{height:100%;object-fit:cover;width:100%}
-.market-listing-image-placeholder{color:var(--lime);font:500 12px var(--mono);letter-spacing:.15em}
-.market-listing-body{display:flex;flex:1;flex-direction:column;padding:14px}
-.market-listing-category{color:var(--lime);font:8px var(--mono);letter-spacing:.1em;text-transform:uppercase}
-.market-listing-body h3{font-size:15px;letter-spacing:-.035em;line-height:1.25;margin:7px 0}
-.market-listing-desc{color:var(--muted);display:-webkit-box;font-size:10px;line-height:1.6;margin:0;min-height:32px;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2}
-.market-listing-meta{border-top:1px solid var(--line);color:#858d7b;display:flex;font:8px var(--mono);justify-content:space-between;margin-top:13px;padding-top:10px}
-.market-listing-bottom{align-items:center;display:flex;gap:10px;justify-content:space-between;margin-top:13px}
-.market-listing-price{font:500 15px var(--mono);white-space:nowrap}
-.market-listing-bottom .button{font-size:8px;padding:9px 10px}
-.market-message{color:var(--muted);font-size:10px;line-height:1.6;min-height:0}
-.market-message:empty{display:none}
-.market-message.error{color:var(--red)}
-.market-empty{align-items:center;border:1px dashed #ffffff24;border-radius:8px;display:flex;flex-direction:column;margin-top:6px;padding:40px 16px;text-align:center}
-.market-empty.hidden{display:none}
-.empty-glyph{align-items:center;background:#dff36a12;border:1px solid #dff36a2b;border-radius:50%;color:var(--lime);display:flex;font:9px var(--mono);height:52px;justify-content:center;margin-bottom:14px;width:52px}
-.market-empty h2{font-size:17px;letter-spacing:-.04em;margin:3px 0}
-.market-empty p{color:var(--muted);font-size:10px;margin:4px 0 0;max-width:400px}
-.market-load-more{display:flex;justify-content:center;margin-top:18px}
-.panel-intro{margin-bottom:15px}
-.panel-intro h2{font-size:18px;letter-spacing:-.04em;margin:0 0 3px}
-.panel-intro p{color:var(--muted);font-size:10px;margin:0}
-.owned-assets-grid,.offers-grid{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
-.owned-asset-card,.offer-card{background:var(--panel);border:1px solid var(--line);border-radius:7px;min-width:0;padding:14px}
-.owned-asset-top,.offer-card-head{align-items:start;display:flex;gap:12px;justify-content:space-between}
-.owned-asset-card h3,.offer-card h3{font-size:12px;line-height:1.35;margin:1px 0 4px}
-.owned-asset-card small,.offer-card small{color:var(--muted);font-size:9px}
-.owned-asset-actions,.offer-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
-.owned-asset-actions button,.owned-asset-actions a,.offer-actions button{background:#dff36a12;border:1px solid #dff36a3a;border-radius:4px;color:var(--lime);font:8px var(--mono);padding:8px 9px;text-decoration:none}
-.owned-asset-files{border-top:1px solid var(--line);display:grid;gap:6px;margin-top:10px;padding-top:10px}
-.owned-file-row{align-items:center;display:flex;gap:8px;justify-content:space-between}
-.owned-file-row span{font-size:9px;overflow:hidden;text-overflow:ellipsis}
-.owned-file-row button{background:transparent;border:0;color:var(--lime);font:8px var(--mono)}
-.marketplace-note{align-items:flex-start;display:flex;gap:12px;margin:23px 0 0;padding:15px}
-.note-symbol{align-items:center;background:#dff36a17;border-radius:50%;color:var(--lime);display:flex;flex:none;font:600 12px var(--mono);height:24px;justify-content:center;width:24px}
-.marketplace-note b{font-size:10px}
-.marketplace-note p{color:var(--muted);font-size:9px;line-height:1.6;margin:4px 0 0}
-.market-dialog{background:#181b16;border:1px solid #dff36a44;border-radius:9px;box-shadow:0 25px 100px #000b;color:var(--ink);max-height:88vh;max-width:570px;overflow:auto;padding:22px;width:calc(100% - 26px)}
-.market-dialog::backdrop{background:#050705db;backdrop-filter:blur(7px)}
-.wide-dialog{max-width:650px}
-.dialog-top{display:flex;justify-content:flex-end;margin:-11px -11px 5px}
-.dialog-close{background:transparent;border:0;color:var(--muted);font-size:24px;line-height:1;padding:4px 8px}
-.form-dialog h2{font-size:24px;letter-spacing:-.05em;margin:6px 0}
-.form-intro{color:var(--muted);font-size:10px;line-height:1.55;margin:0 0 14px}
-.market-form{display:grid;gap:11px}
-.market-form label{color:var(--muted);display:grid;font:8px var(--mono);gap:6px;margin:0}
-.market-form label small{color:#737b70;font:8px var(--sans);letter-spacing:0}
+/* SMUSCoin Marketplace. Shared colours and fonts come from ../styles.css.
+   The surfaces and buttons match ../casino/casino.css. */
+.marketplace-page,.market-dialog{
+  --surface:#151b28;--edge:rgba(160,190,225,.17);--soft:#a9b6ca;
+  --violet:#bba6ff;--aqua:#86dfe8;--good:#8fe3b4;--bad:#ff9eac;--warm:#ffd59a}
+.marketplace-page{max-width:980px;padding-bottom:56px}
+.marketplace-page [hidden],.marketplace-page .hidden,.market-dialog .hidden{display:none!important}
+.marketplace-page :focus-visible,.market-dialog :focus-visible{outline:2px solid var(--aqua);outline-offset:3px}
+.marketplace-page p,.market-dialog p{margin:0}
+
+.mk-title{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 24px;padding:26px 0 18px}
+.mk-title h1{font-size:clamp(28px,5vw,40px);letter-spacing:-.055em;line-height:1.1;margin:0 0 4px}
+.mk-title p{color:var(--soft);font-size:15px}
+.mk-link{border:0;background:none;color:var(--aqua);font-size:13px;padding:6px 0 0;text-decoration:underline;text-underline-offset:3px}
+.mk-wallet{display:flex;align-items:center;gap:18px}
+.mk-money{display:flex;flex-direction:column;align-items:flex-end;line-height:1.3}
+.mk-money span{color:var(--soft);font-size:12px}
+.mk-money b{color:var(--lime);font:500 21px var(--mono)}
+
+.mk-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:9px 20px;border:1px solid rgba(165,190,225,.34);border-radius:13px;background:#202a3f;color:var(--ink);font:700 15px var(--sans);text-align:center;text-decoration:none;white-space:nowrap}
+.mk-btn:hover:not(:disabled){filter:brightness(1.12)}
+.mk-btn.primary{border-color:transparent;background:linear-gradient(105deg,var(--violet),var(--aqua));color:#151728}
+.mk-btn.small{min-height:36px;padding:6px 13px;border-radius:10px;font-size:13px}
+.mk-btn:disabled{cursor:not-allowed;opacity:.45}
+
+.mk-help{margin:0 0 16px;padding:18px 20px;border:1px solid var(--edge);border-radius:14px;background:#1b2233;color:#d3dbea;font-size:14px;line-height:1.6}
+.mk-help dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 24px;margin:0 0 14px}
+.mk-help dt{color:var(--lime);font-weight:700;margin-bottom:2px}
+.mk-help dd{margin:0}
+.mk-help p{color:var(--soft);font-size:13px;max-width:80ch}
+
+/* Section tabs, styled like the casino's game picker */
+.mk-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.mk-tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;padding:11px 6px;border:1px solid var(--edge);border-radius:14px;background:var(--surface);color:var(--ink);text-align:center}
+.mk-tab:hover{border-color:rgba(187,166,255,.55)}
+.mk-tab.active{border-color:var(--aqua);background:linear-gradient(160deg,#27304a,#17323b);box-shadow:inset 0 0 0 1px var(--aqua)}
+.mk-tab-name{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:600;line-height:1.3}
+.mk-tab small{color:var(--soft);font-size:11.5px;line-height:1.35}
+.mk-count{min-width:20px;border-radius:99px;background:#ffffff1c;font:500 11px/20px var(--mono);padding:0 6px}
+.mk-count.alert{background:var(--lime);color:#15170e}
+
+.mk-panel{margin-top:14px;padding:20px;border:1px solid var(--edge);border-radius:20px;background:var(--surface)}
+.marketplace-page .market-message,.market-dialog .market-message{color:var(--soft);font-size:14px;line-height:1.55}
+.marketplace-page .market-message:empty,.market-dialog .market-message:empty{display:none}
+.marketplace-page .market-message.error,.market-dialog .market-message.error{color:var(--bad)}
+.marketplace-page .market-message{margin-bottom:14px}
+
+.mk-filters{display:grid;grid-template-columns:minmax(0,1fr) 190px 210px;gap:10px;margin-bottom:18px}
+.mk-filters input,.mk-filters select,.market-form input:not([type=checkbox]),.market-form textarea,.market-form select{width:100%;min-width:0;min-height:46px;border:1px solid rgba(165,190,225,.34);border-radius:11px;background:#0f1420;color:var(--ink);font:400 15px var(--sans);padding:10px 12px}
+
+.mk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.mk-card{position:relative;display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid var(--edge);border-radius:14px;background:#1b2233}
+.mk-card.clickable:hover,.mk-card.clickable:focus-within{border-color:var(--aqua)}
+.mk-thumb{display:flex;align-items:center;justify-content:center;aspect-ratio:16/10;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#2b3f5c,#182235 75%);color:var(--aqua)}
+.mk-thumb img{width:100%;height:100%;object-fit:cover}
+.mk-thumb svg{width:44px;height:52px}
+.mk-card-body{display:flex;flex:1;flex-direction:column;gap:7px;min-width:0;padding:13px 14px 14px}
+.mk-card h3,.mk-item h3{font-size:17px;letter-spacing:-.025em;line-height:1.3;margin:0;overflow-wrap:anywhere}
+.mk-meta{display:flex;flex-wrap:wrap;gap:0 12px;color:var(--soft);font-size:12.5px;line-height:1.5}
+.mk-desc{display:-webkit-box;overflow:hidden;color:#cbd4e4;font-size:13px;line-height:1.55;overflow-wrap:anywhere;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.mk-flags{display:flex;flex-wrap:wrap;gap:6px}
+.mk-flag{display:inline-block;flex:none;border:1px solid var(--edge);border-radius:99px;color:var(--soft);font-size:12px;font-weight:600;line-height:1.5;padding:2px 10px}
+.mk-flag.good{border-color:rgba(143,227,180,.4);color:var(--good)}
+.mk-flag.warm{border-color:rgba(255,213,154,.4);color:var(--warm)}
+.mk-card-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:6px}
+.mk-price{color:var(--lime);font:500 17px var(--mono);white-space:nowrap}
+.mk-card-actions{display:flex;flex-wrap:wrap;gap:6px}
+/* One button, but the whole card opens the item. A filter on the button would
+   shrink this overlay to the button, so hovering highlights the card instead. */
+.mk-view::after{content:"";position:absolute;inset:0}
+.marketplace-page .mk-view:hover{filter:none;border-color:var(--aqua)}
+
+.mk-loading{color:var(--soft);font-size:14px;text-align:center;padding:40px 0}
+.mk-empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:48px 14px;text-align:center}
+.mk-empty h2{font-size:21px;letter-spacing:-.03em;margin:0}
+.mk-empty p{color:var(--soft);font-size:14px;max-width:46ch}
+.mk-empty .mk-btn{margin-top:8px}
+.mk-more{display:flex;justify-content:center}
+.mk-more .mk-btn{margin-top:18px}
+
+.mk-section{font-size:17px;letter-spacing:-.025em;margin:0 0 10px}
+.mk-list+.mk-section{margin-top:24px}
+.mk-list{display:grid;gap:10px}
+.mk-item{min-width:0;padding:15px 16px;border:1px solid var(--edge);border-radius:14px;background:#1b2233}
+.mk-item-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.mk-item-head>div{min-width:0}
+.mk-item ul,.mk-files ul{list-style:none;margin:10px 0 0;padding:0}
+.mk-item li,.mk-files li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--edge)}
+.mk-item li span,.mk-files li span{min-width:0;font-size:14px;overflow-wrap:anywhere}
+.mk-item li small,.mk-files li small{color:var(--soft);font-size:12px;margin-left:10px;white-space:nowrap}
+.marketplace-page .mk-offer{font-size:14px;margin-top:10px;overflow-wrap:anywhere}
+.mk-offer b{color:var(--lime)}
+.marketplace-page .mk-message-text{margin-top:8px;padding:9px 12px;border-radius:10px;background:#0f1420;color:#cbd4e4;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.marketplace-page .mk-note{color:var(--soft);font-size:12.5px;margin-top:12px}
+.mk-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin-top:12px}
+
+.mk-setup{margin-bottom:16px;padding:16px 18px;border:1px solid rgba(255,213,154,.4);border-radius:14px;font-size:14px;line-height:1.6}
+.mk-setup b{color:var(--warm)}
+.marketplace-page .mk-setup p{margin-top:6px;color:var(--soft)}
+.mk-setup a{display:inline-block;margin-right:16px;color:var(--aqua);text-decoration:underline;text-underline-offset:3px}
+.mk-setup code{font:12px var(--mono);overflow-wrap:anywhere}
+
+/* Dialogs */
+.market-dialog{width:calc(100% - 24px);max-width:560px;max-height:90vh;overflow:auto;padding:22px;border:1px solid var(--edge);border-radius:20px;background:var(--surface);color:var(--ink);box-shadow:0 30px 100px #000c}
+.market-dialog.compact{max-width:460px}
+.market-dialog::backdrop{background:rgba(5,8,14,.82)}
+.dialog-top{display:flex;justify-content:flex-end;margin:-12px -12px 0}
+.dialog-close{width:40px;height:40px;border:0;border-radius:10px;background:transparent;color:var(--soft);font-size:26px;line-height:1}
+.dialog-close:hover{background:#ffffff10;color:#fff}
+.market-dialog h2{font-size:24px;letter-spacing:-.045em;line-height:1.2;margin:0 0 6px;overflow-wrap:anywhere}
+.market-dialog .mk-intro{color:var(--soft);font-size:13.5px;line-height:1.6}
+.market-form{display:grid;gap:14px;margin-top:16px}
+.market-form label{display:grid;gap:6px;margin:0;color:var(--ink);font:600 13.5px var(--sans)}
+.market-form label small{color:var(--soft);font-size:12px;font-weight:400;line-height:1.5}
 .market-form textarea{line-height:1.5;resize:vertical}
-.market-form input[type=file]{font:9px var(--sans);padding:8px}
-.market-form input[type=checkbox]{accent-color:var(--lime);width:auto}
-.form-two{display:grid;gap:10px;grid-template-columns:1fr 1fr}
-.trade-checkbox{align-items:center;display:flex!important;flex-direction:row;gap:9px!important}
-.trade-checkbox input{flex:none}
-.existing-files{background:#0e100d80;border-radius:5px;padding:9px}
-.existing-file-row{align-items:center;display:flex;justify-content:space-between;padding:4px 0}
-.existing-file-row span{font-size:9px}
-.existing-file-row button{background:transparent;border:0;color:var(--orange);font:8px var(--mono)}
-.market-form>.button{margin-top:2px}
-.market-dialog .dialog-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
-.market-dialog .dialog-actions .button{font-size:9px}
-.purchase-summary{background:#0e100d80;border-radius:5px;padding:12px}
-.purchase-summary>div{align-items:center;display:flex;justify-content:space-between;padding:6px 0}
-.purchase-summary span{color:var(--muted);font-size:10px}
-.purchase-summary b{font:10px var(--mono)}
-.purchase-summary>div:last-child{border-top:1px solid var(--line);margin-top:5px;padding-top:11px}
-.purchase-summary>div:last-child b{color:var(--lime)}
-@media(max-width:850px){.marketplace-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:650px){.marketplace-heading{align-items:flex-start;flex-direction:column}.marketplace-balance{width:100%}.marketplace-filters{grid-template-columns:1fr 1fr}.market-search{grid-column:1/-1}.owned-assets-grid,.offers-grid{grid-template-columns:1fr}}
-@media(max-width:560px){.marketplace-grid{grid-template-columns:1fr}.market-listing-card{display:grid;grid-template-columns:36% minmax(0,1fr)}.market-listing-image{aspect-ratio:auto;min-height:190px}.market-listing-body{padding:11px}.market-listing-bottom{align-items:flex-start;flex-direction:column}.market-listing-bottom .button{width:100%}.form-two{grid-template-columns:1fr}.market-dialog{padding:17px}}
+.market-form input[type=file]{padding:9px;font-size:13px}
+.market-form input[type=file]::file-selector-button{margin-right:10px;border:1px solid rgba(165,190,225,.34);border-radius:8px;background:#202a3f;color:var(--ink);font:600 12.5px var(--sans);padding:5px 10px;cursor:pointer}
+.mk-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.market-form details{display:grid}
+.market-form summary{color:var(--aqua);cursor:pointer;font-size:13.5px}
+.market-form details label{margin-top:12px}
+.market-form .mk-check{display:flex;align-items:flex-start;gap:10px}
+.mk-check input{flex:none;width:18px;height:18px;margin:2px 0 0;accent-color:var(--aqua)}
+.mk-check small{display:block;margin-top:2px}
+.mk-files:empty{display:none}
+.mk-files>b{font-size:13.5px}
+.mk-files>small{color:var(--soft);font-size:12px}
+.mk-summary{margin:16px 0 12px;padding:6px 14px;border-radius:12px;background:#0f1420}
+.mk-summary>div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;font-size:14px}
+.mk-summary span{color:var(--soft)}
+.mk-summary b{font:500 14px var(--mono)}
+.mk-summary>div:last-child{border-top:1px solid var(--edge)}
+.mk-summary>div:last-child b{color:var(--lime)}
+.mk-dialog-image{aspect-ratio:16/9;margin-bottom:14px;overflow:hidden;border-radius:12px;background:#0f1420}
+.mk-dialog-image img{width:100%;height:100%;object-fit:contain}
+.market-dialog .mk-dialog-desc{margin-top:12px;color:#cbd4e4;font-size:14px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.mk-details{margin:16px 0 0}
+.mk-details>div{display:grid;grid-template-columns:90px minmax(0,1fr);align-items:baseline;gap:10px;padding:8px 0;border-top:1px solid var(--edge)}
+.mk-details dt{color:var(--soft);font-size:13px}
+.mk-details dd{margin:0;font-size:14px;overflow-wrap:anywhere}
+.mk-details dd.mk-price{font-size:18px}
 
-.market-card-actions{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
-.market-status{background:#ffffff09;border:1px solid var(--line);border-radius:3px;color:var(--muted);font:8px var(--mono);padding:6px 7px}
-.market-status.positive{border-color:#91dc7d44;color:#91dc7d}
-.market-status.pending{border-color:#ffbd6740;color:#ffbd67}
-.owned-asset-top>button{background:#dff36a12;border:1px solid #dff36a3a;border-radius:4px;color:var(--lime);font:8px var(--mono);padding:8px 9px}
-.listing-dialog-image{align-items:center;aspect-ratio:16/8;background:#10140f;border-radius:6px;display:flex;justify-content:center;margin-bottom:16px;overflow:hidden}
-.listing-dialog-image img{height:100%;object-fit:cover;width:100%}
-.market-dialog h2{font-size:25px;letter-spacing:-.055em;line-height:1.15;margin:7px 0}
-.listing-dialog-description{color:#acb29f;font-size:11px;line-height:1.7;white-space:pre-wrap}
-.listing-dialog-details{border-top:1px solid var(--line);display:grid;gap:10px;grid-template-columns:110px 1fr;margin-top:16px;padding-top:14px}
-.listing-dialog-details span{color:var(--muted);font-size:9px}
-.listing-dialog-details b{font:9px var(--mono);overflow-wrap:anywhere}
-.listing-dialog-footer{align-items:center;border-top:1px solid var(--line);display:flex;gap:12px;justify-content:space-between;margin-top:18px;padding-top:15px}
-.listing-dialog-footer>b{font:500 19px var(--mono)}
-.listing-dialog-footer>div{display:flex;flex-wrap:wrap;gap:7px;justify-content:flex-end}
-.offer-description{color:#c1c8b1;font-size:10px;line-height:1.6;margin:13px 0 0}
-.offer-description b{color:var(--lime)}
-.offer-message{background:#0e100d80;border-radius:4px;color:var(--muted);font-size:9px;line-height:1.6;margin:8px 0 0;padding:9px;white-space:pre-wrap}
-.marketplace-note .note-symbol{flex:none}
-
-.existing-file-row button:disabled{cursor:not-allowed;opacity:.35}
-
-
-
-/* Marketplace visual refresh */
-.marketplace-page{max-width:1320px;padding-bottom:76px}
-.marketplace-heading{position:relative;isolation:isolate;overflow:hidden;align-items:center;min-height:270px;margin:30px 0 18px;padding:38px 42px;border:1px solid rgba(113,232,239,.22);border-radius:22px;background:radial-gradient(ellipse at 78% 12%,rgba(93,217,245,.2),transparent 32%),radial-gradient(ellipse at 16% 95%,rgba(169,127,255,.17),transparent 40%),linear-gradient(120deg,#111923 0%,#111a25 48%,#132027 100%);box-shadow:0 22px 80px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.06)}
-.marketplace-heading:before{content:"";position:absolute;z-index:-1;inset:-60%;background:repeating-linear-gradient(115deg,transparent 0 35px,rgba(124,228,238,.05) 36px 37px,transparent 38px 72px);transform:rotate(-8deg);mask-image:linear-gradient(90deg,transparent,#000 30%,#000 78%,transparent);pointer-events:none}
-.marketplace-heading:after{content:"MKT";position:absolute;z-index:-1;right:23%;top:50%;transform:translateY(-50%) rotate(-9deg);color:rgba(160,239,244,.045);font:900 clamp(120px,22vw,280px)/.8 var(--sans);letter-spacing:-.14em;pointer-events:none}
-.marketplace-heading-copy{max-width:650px}
-.marketplace-heading .eyebrow{color:#87edf0;letter-spacing:.19em}
-.marketplace-heading h1{font-size:clamp(42px,6vw,72px);line-height:.94;letter-spacing:-.085em;margin:15px 0 12px}
-.marketplace-heading h1 span{color:#7fe7ef;text-shadow:0 0 32px rgba(91,228,239,.18)}
-.marketplace-heading p{max-width:555px;color:#a9bac3;font-size:14px;line-height:1.7}
-.marketplace-hero-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:23px}
-.marketplace-hero-tags span{border:1px solid rgba(131,224,231,.23);border-radius:99px;background:rgba(7,16,22,.35);color:#b9dfe3;font:8px var(--mono);letter-spacing:.1em;padding:8px 11px}
-.marketplace-balance{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:250px;padding:19px 20px;border:1px solid rgba(128,233,239,.3);border-radius:15px;background:linear-gradient(145deg,rgba(108,225,234,.11),rgba(10,20,28,.78) 68%);box-shadow:0 12px 36px #0004;backdrop-filter:blur(10px)}
-.marketplace-balance .balance-label-row{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%}
-.balance-label-row>span:first-child{color:#98b5bd;font:8px var(--mono);letter-spacing:.13em}
-.balance-live{align-items:center;display:inline-flex;gap:6px;color:#8de5ca;font:7px var(--mono);letter-spacing:.1em}
-.balance-live i{width:6px;height:6px;border-radius:50%;background:#85e4bf;box-shadow:0 0 12px #85e4bf}
-.marketplace-balance>b{color:#f1fdff;font:600 30px var(--mono);letter-spacing:-.06em}
-.marketplace-balance>small{color:#8faab3;font:9px var(--mono)}
-.marketplace-balance .button{width:100%;margin-top:9px;border-radius:8px;background:linear-gradient(105deg,#8df0e8,#b5f2db);color:#102024;font-size:9px;padding:13px 15px}
-.marketplace-balance .button:hover{filter:brightness(1.08);transform:translateY(-1px)}
-.marketplace-mode-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 30px}
-.marketplace-mode-strip>div{position:relative;display:grid;grid-template-columns:34px 1fr;column-gap:10px;align-items:center;min-height:72px;padding:13px 15px;border:1px solid rgba(130,217,226,.13);border-radius:12px;background:linear-gradient(140deg,rgba(115,217,229,.07),rgba(255,255,255,.015))}
-.marketplace-mode-strip>div>span{grid-row:span 2;color:#77e2eb;font:10px var(--mono)}
-.marketplace-mode-strip b{font-size:11px;color:#e8f5f6}
-.marketplace-mode-strip small{color:#879ba2;font-size:9px;line-height:1.5}
-.marketplace-tabs{position:relative;display:flex;gap:6px;overflow-x:auto;padding:6px;border:1px solid rgba(130,217,226,.14);border-radius:12px;background:rgba(8,14,20,.72);scrollbar-width:thin}
-.marketplace-tab{border:1px solid transparent;border-radius:8px;padding:11px 15px;color:#9db0b8;font-size:10px;transition:background .2s,color .2s,border-color .2s}
-.marketplace-tab:hover{color:#e7fbfc;background:rgba(122,221,231,.08)}
-.marketplace-tab.active{border-color:rgba(127,231,239,.25);background:linear-gradient(120deg,rgba(102,225,232,.2),rgba(145,180,255,.12));color:#9df5f2;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
-.marketplace-tab span{background:#77dce51a;color:#a4eaf0;padding:3px 7px}
-.marketplace-panel{padding-top:22px}
-.marketplace-browse-heading{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:2px 0 16px}
-.marketplace-browse-heading h2{margin:5px 0 0;font-size:23px;letter-spacing:-.06em}
-.browse-note{border:1px solid rgba(127,231,239,.22);border-radius:99px;padding:7px 10px;color:#8fdde3;font:7px var(--mono);letter-spacing:.11em}
-.marketplace-filters{gap:12px;margin-bottom:18px;padding:12px;border:1px solid rgba(126,203,216,.15);border-radius:12px;background:rgba(7,15,21,.48)}
-.market-search,.market-filter select{border:1px solid rgba(132,198,211,.18);border-radius:8px;background:rgba(8,15,21,.8);transition:border-color .2s,box-shadow .2s}
-.market-search:focus-within,.market-filter select:focus{border-color:#73dce5;box-shadow:0 0 0 3px rgba(115,220,229,.1)}
-.market-search input{padding:13px 0;color:#e8f7f9}
-.market-search span{color:#86e4e8}
-.market-filter{gap:7px;color:#819ba4;letter-spacing:.12em}
-.market-filter select{padding:12px;color:#d9eaed}
-.marketplace-grid{gap:17px;grid-template-columns:repeat(3,minmax(0,1fr))}
-.market-listing-card{position:relative;border:1px solid rgba(134,192,208,.17);border-radius:14px;background:linear-gradient(145deg,rgba(255,255,255,.035),transparent 52%),#141c24;box-shadow:0 8px 22px rgba(0,0,0,.12);transition:transform .24s,border-color .24s,box-shadow .24s}
-.market-listing-card:hover{transform:translateY(-5px);border-color:rgba(113,226,234,.47);box-shadow:0 18px 44px rgba(0,0,0,.3),0 0 30px rgba(78,209,223,.07)}
-.market-listing-image{position:relative;aspect-ratio:16/10;background:radial-gradient(circle at 25% 18%,rgba(125,223,235,.2),transparent 47%),linear-gradient(145deg,#1b2a35,#111820);border-bottom:1px solid rgba(132,199,210,.12)}
-.market-listing-image:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 62%,rgba(10,17,24,.5));pointer-events:none}
-.market-listing-image img{transition:transform .5s cubic-bezier(.2,.75,.2,1);object-fit:cover}
-.market-listing-card:hover .market-listing-image img{transform:scale(1.045)}
-.market-listing-image-placeholder{display:grid;place-items:center;width:100%;height:100%;color:#9eeaf0;font:700 10px var(--mono);letter-spacing:.2em}
-.market-listing-body{padding:17px}
-.market-listing-category{color:#81e5e9;font-size:8px;letter-spacing:.16em}
-.market-listing-body h3{min-height:38px;margin:8px 0 7px;font-size:17px;letter-spacing:-.05em;line-height:1.18}
-.market-listing-desc{color:#9babb3;font-size:10px;line-height:1.7;min-height:34px}
-.market-listing-meta{margin-top:15px;padding-top:12px;border-color:rgba(133,194,206,.13);color:#8297a0}
-.market-listing-bottom{align-items:center;margin-top:15px}
-.market-listing-price{color:#e7fbfc;font-size:16px}
-.market-card-actions .button{border-radius:7px;font-size:8px;padding:10px 12px}
-.market-card-actions .button-trade{background:#80e5e9;color:#0e2025}
-.market-card-actions .button-quiet{border-color:rgba(121,211,222,.25);color:#b6d4d8}
-.market-message{color:#a7bbc2;font-size:10px}
-.market-message.error{border:1px solid rgba(255,119,119,.2);border-radius:8px;background:rgba(255,85,85,.06);padding:10px 12px}
-.market-empty{border:1px dashed rgba(127,221,231,.25);border-radius:15px;background:radial-gradient(ellipse at 50% 0%,rgba(100,213,226,.08),transparent 62%);padding:55px 20px}
-.empty-glyph{border-color:rgba(122,232,239,.38);background:rgba(108,225,232,.1);color:#96f0f1;box-shadow:0 0 28px rgba(113,226,234,.12)}
-.market-empty h2{font-size:21px}
-.market-empty p{color:#91a4ad;font-size:11px;line-height:1.65}
-.owned-assets-grid,.offers-grid{gap:14px}
-.owned-asset-card,.offer-card{border:1px solid rgba(129,203,214,.16);border-radius:12px;background:linear-gradient(150deg,rgba(255,255,255,.025),transparent 65%),#151e26;padding:17px}
-.owned-asset-card h3,.offer-card h3{font-size:14px;letter-spacing:-.025em}
-.owned-asset-card small,.offer-card small{color:#91a8b0}
-.owned-asset-files{border-color:rgba(129,203,214,.13)}
-.owned-file-row{padding:3px 0}
-.owned-file-row button,.owned-asset-actions button,.owned-asset-actions a,.offer-actions button,.owned-asset-top>button{border:1px solid rgba(125,225,232,.27);border-radius:7px;background:rgba(110,220,229,.09);color:#a2eef0;font-size:8px;padding:9px 11px;transition:background .2s,border-color .2s}
-.owned-file-row button:hover,.owned-asset-actions button:hover,.owned-asset-actions a:hover,.offer-actions button:hover,.owned-asset-top>button:hover{background:rgba(110,220,229,.17);border-color:#8ae9ee}
-.market-status{border-radius:99px;background:rgba(255,255,255,.04);padding:7px 10px}
-.marketplace-note{border:1px solid rgba(132,207,218,.17);border-radius:12px;background:rgba(10,19,25,.7);padding:17px}
-.marketplace-note .note-symbol{background:rgba(112,224,231,.11);color:#83e7eb}
-.marketplace-note b{color:#d9f3f5}
-.marketplace-note p{color:#8fa5ad;line-height:1.7}
-.market-dialog{border:1px solid rgba(129,231,237,.35);border-radius:16px;background:linear-gradient(145deg,#1b2933,#111920);box-shadow:0 35px 120px #000c}
-.market-dialog::backdrop{background:rgba(3,9,13,.84);backdrop-filter:blur(12px)}
-.dialog-close:hover{color:#9df4f4}
-.market-form label{color:#a0b6bf;font-size:8px;letter-spacing:.1em}
-.market-form input,.market-form textarea,.market-form select{border:1px solid rgba(131,200,211,.2);border-radius:8px;background:#0d171e;color:#e7f8f9;padding:12px}
-.market-form input:focus,.market-form textarea:focus,.market-form select:focus{border-color:#78e0e8;box-shadow:0 0 0 3px rgba(120,224,232,.1)}
-.form-intro{color:#99adb5;font-size:11px;line-height:1.65}
-.purchase-summary{border:1px solid rgba(131,200,211,.12);border-radius:9px;background:rgba(5,13,18,.45);padding:14px}
-.purchase-summary span{color:#94aab2}
-.purchase-summary>div:last-child b{color:#91f0e9}
-.market-dialog .button-trade{background:#82e5e9;color:#0f2024;border-radius:8px}
-.market-dialog .button-quiet{border-radius:8px}
-@media(max-width:900px){
- .marketplace-heading{padding:30px 27px}
- .marketplace-mode-strip{gap:8px}
- .marketplace-mode-strip>div{padding:11px}
- .marketplace-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:850px){
+  .mk-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mk-help dl{grid-template-columns:1fr}
 }
-@media(max-width:650px){
- .marketplace-heading{margin-top:18px;min-height:0;align-items:stretch;padding:27px 20px}
- .marketplace-heading:after{right:4%;top:24%}
- .marketplace-heading h1{font-size:clamp(40px,12vw,58px)}
- .marketplace-heading p{font-size:12px}
- .marketplace-balance{width:100%;min-width:0}
- .marketplace-mode-strip{grid-template-columns:1fr;gap:8px;margin-bottom:20px}
- .marketplace-mode-strip>div{min-height:60px}
- .marketplace-filters{grid-template-columns:1fr 1fr;padding:9px}
- .marketplace-grid{grid-template-columns:1fr}
- .market-listing-card{display:flex}
- .market-listing-image{aspect-ratio:16/9;min-height:0}
- .market-listing-body{padding:15px}
- .market-listing-body h3{min-height:0}
- .market-listing-bottom{align-items:center;flex-direction:row}
- .market-card-actions .button{width:auto}
- .marketplace-browse-heading h2{font-size:20px}
+@media(max-width:620px){
+  body .topbar{position:static}
+  .mk-title{padding:18px 0 14px}
+  .mk-title p{font-size:14px}
+  .mk-wallet{width:100%;justify-content:space-between}
+  .mk-wallet .mk-money{align-items:flex-start}
+  .mk-money+.mk-btn{margin-left:auto}
+  .mk-money.hidden+.mk-btn{margin-left:0}
+  .mk-tabs{gap:6px}
+  .mk-tab{padding:10px 3px;border-radius:12px}
+  .mk-tab small{display:none}
+  .mk-tab-name{flex-direction:column;gap:3px;font-size:12.5px}
+  .mk-panel{padding:12px;border-radius:16px}
+  .mk-filters{grid-template-columns:1fr 1fr}
+  .mk-filters input{grid-column:1/-1}
+  .mk-filters select{font-size:14px;padding:8px}
+  .mk-grid{grid-template-columns:1fr;gap:10px}
+  .mk-card{flex-direction:row}
+  .mk-thumb{flex:none;width:92px;aspect-ratio:auto;align-self:stretch;position:relative}
+  .mk-thumb img{position:absolute;inset:0}
+  .mk-thumb svg{width:30px;height:36px}
+  .mk-card-body{padding:11px 12px;gap:5px}
+  .mk-desc{display:none}
+  .market-dialog{padding:16px}
+  .mk-two{grid-template-columns:1fr}
+  .market-dialog .mk-actions .mk-btn{flex:1 1 auto}
 }
-@media(prefers-reduced-motion:reduce){
- .market-listing-card,.market-listing-image img,.marketplace-balance .button{transition:none}
- .market-listing-card:hover{transform:none}
-}
-
-
-.market-schema-setup{display:flex;align-items:flex-start;gap:13px;margin:10px 0 17px;padding:16px;border:1px solid rgba(255,177,104,.32);border-radius:12px;background:linear-gradient(115deg,rgba(255,157,86,.11),rgba(255,255,255,.018))}
-.market-schema-setup.hidden{display:none}
-.schema-setup-icon{display:grid;place-items:center;flex:none;width:27px;height:27px;border-radius:50%;background:rgba(255,177,104,.14);color:#ffc18e;font:700 12px var(--mono)}
-.schema-setup-copy>b{color:#ffe0c5;font-size:11px}
-.schema-setup-copy>p{max-width:760px;margin:5px 0 0;color:#c0ac9f;font-size:10px;line-height:1.65}
-.schema-setup-copy code{color:#ffe0c5;font:9px var(--mono)}
-.schema-setup-links{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:11px}
-.schema-setup-links a{color:#8fe9ed;font:8px var(--mono);text-decoration:underline;text-underline-offset:3px}
-.schema-setup-links a:hover{color:#d3ffff}
-@media(max-width:560px){.market-schema-setup{padding:13px}.schema-setup-links{flex-direction:column;gap:9px}}

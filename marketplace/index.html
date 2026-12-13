@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10120f">
-  <meta name="description" content="Buy, sell and barter digital files with fictional SMUSBucks on the SMUSCoin marketplace.">
+  <meta name="description" content="Buy, sell and swap digital files with fictional SMUSBucks on the SMUSCoin marketplace.">
   <title>Marketplace — SMUSCoin</title>
   <link rel="icon" href="../Screenshot%202025-11-21%20150835.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,7 +16,7 @@
   <script type="module" src="./marketplace.js"></script>
 </head>
 <body>
-  <div class="disclosure-bar"><span class="pulse-dot"></span> DIGITAL FILE MARKETPLACE <i>·</i> PAY WITH FICTIONAL SB <i>·</i> NO REAL MONEY</div>
+  <div class="disclosure-bar"><span class="pulse-dot"></span> Play money only. SMUSBucks have no real-world value.</div>
   <header class="topbar">
     <div class="brand">
       <a class="brand-photo-link" href="../beauty/" aria-label="Open the beauty page"><img src="../Screenshot%202025-11-21%20150835.png" alt="Open the beauty page"></a>
@@ -41,139 +41,132 @@
   </header>
 
   <main class="page-wrap marketplace-page">
-    <section class="marketplace-heading">
-      <div class="marketplace-heading-copy">
-        <div class="eyebrow">SMUSCOIN · COMMUNITY EXCHANGE</div>
-        <h1>Good files find<br><span>new owners.</span></h1>
-        <p>Discover digital resources, sell files you own, or trade directly with other members. One marketplace, one existing SMUSBucks balance.</p>
-        <div class="marketplace-hero-tags"><span>01 / Browse</span><span>02 / Buy or barter</span><span>03 / Download</span></div>
+    <header class="mk-title">
+      <div>
+        <h1>Marketplace</h1>
+        <p>Buy, sell and swap downloadable files using SMUSBucks.</p>
+        <button id="howButton" class="mk-link" type="button" aria-expanded="false" aria-controls="howItWorks">How it works</button>
       </div>
-      <div class="marketplace-balance panel">
-        <div class="balance-label-row"><span>YOUR AVAILABLE BALANCE</span><span class="balance-live"><i></i> ACCOUNT</span></div>
-        <b id="marketWallet">—</b>
-        <small>SMUSBucks · SB</small>
-        <button id="createListingButton" class="button button-trade" type="button">+ Create listing</button>
+      <div class="mk-wallet">
+        <div id="walletBlock" class="mk-money hidden"><span>Your balance</span><b id="marketWallet">—</b></div>
+        <button id="createListingButton" class="mk-btn primary" type="button">Sell a file</button>
       </div>
-    </section>
-    <section class="marketplace-mode-strip" aria-label="Marketplace features">
-      <div><span>01</span><b>Buy digital files</b><small>SB transfers when a purchase completes.</small></div>
-      <div><span>02</span><b>Sell what you own</b><small>Upload files and manage your listings.</small></div>
-      <div><span>03</span><b>Make a trade</b><small>Exchange owned digital items with an optional SB addition.</small></div>
-    </section>
+    </header>
 
-    <div class="marketplace-tabs" role="tablist" aria-label="Marketplace sections">
-      <button class="marketplace-tab active" data-tab="browse" role="tab" aria-selected="true" type="button">Browse</button>
-      <button class="marketplace-tab" data-tab="myListings" role="tab" aria-selected="false" type="button">My listings <span id="myListingCount">0</span></button>
-      <button class="marketplace-tab" data-tab="myItems" role="tab" aria-selected="false" type="button">My digital items <span id="myAssetCount">0</span></button>
-      <button class="marketplace-tab" data-tab="offers" role="tab" aria-selected="false" type="button">Barter offers <span id="offerCount">0</span></button>
+    <div id="howItWorks" class="mk-help hidden">
+      <dl>
+        <div><dt>Buying</dt><dd>Pick something in Browse and pay with SMUSBucks. The files move to My files, ready to download.</dd></div>
+        <div><dt>Selling</dt><dd>Press “Sell a file”, upload it and set a price. When someone buys it, you get the SMUSBucks and they get the files. You can no longer download them.</dd></div>
+        <div><dt>Swapping</dt><dd>If a seller allows swaps, you can offer one of your own files instead, with some SB added if you like. Nothing moves until they accept.</dd></div>
+      </dl>
+      <p>Everything here is a downloadable file, not a physical item. SMUSBucks can’t be bought, cashed out or exchanged for real money. Only sell files you made or have permission to share. Purchases and swaps can’t be refunded.</p>
     </div>
 
-    <section id="browsePanel" class="marketplace-panel">
-      <div class="marketplace-browse-heading"><div><div class="eyebrow">THE OPEN SHELF</div><h2>Explore the marketplace</h2></div><span class="browse-note">DIGITAL ITEMS ONLY</span></div>
-      <div class="marketplace-filters">
-        <label class="market-search"><span aria-hidden="true">⌕</span><input id="listingSearch" type="search" maxlength="80" placeholder="Search digital files…"></label>
-        <label class="market-filter">CATEGORY
-          <select id="listingCategory"><option value="">All categories</option></select>
-        </label>
-        <label class="market-filter">SORT
-          <select id="listingSort">
-            <option value="newest">Newest</option>
-            <option value="price_asc">Price: low to high</option>
-            <option value="price_desc">Price: high to low</option>
-          </select>
-        </label>
+    <div id="accountMessage" class="market-message" role="status"></div>
+
+    <div class="mk-tabs" role="tablist" aria-label="Marketplace sections">
+      <button class="mk-tab active" id="tab-browse" data-tab="browse" role="tab" aria-selected="true" aria-controls="browsePanel" type="button"><span class="mk-tab-name">Browse</span><small>Files for sale</small></button>
+      <button class="mk-tab" id="tab-myListings" data-tab="myListings" role="tab" aria-selected="false" aria-controls="myListingsPanel" tabindex="-1" type="button"><span class="mk-tab-name">My listings <b id="myListingCount" class="mk-count hidden">0</b></span><small>What you’re selling</small></button>
+      <button class="mk-tab" id="tab-myItems" data-tab="myItems" role="tab" aria-selected="false" aria-controls="myItemsPanel" tabindex="-1" type="button"><span class="mk-tab-name">My files <b id="myAssetCount" class="mk-count hidden">0</b></span><small>Download what you own</small></button>
+      <button class="mk-tab" id="tab-offers" data-tab="offers" role="tab" aria-selected="false" aria-controls="offersPanel" tabindex="-1" type="button"><span class="mk-tab-name">Offers <b id="offerCount" class="mk-count alert hidden">0</b></span><small>Swap requests</small></button>
+    </div>
+
+    <section id="browsePanel" class="mk-panel" role="tabpanel" aria-labelledby="tab-browse">
+      <div class="mk-filters">
+        <input id="listingSearch" type="search" maxlength="80" placeholder="Search files" aria-label="Search files">
+        <select id="listingCategory" aria-label="Category"><option value="">All categories</option></select>
+        <select id="listingSort" aria-label="Sort by">
+          <option value="newest">Newest first</option>
+          <option value="price_asc">Cheapest first</option>
+          <option value="price_desc">Most expensive first</option>
+        </select>
       </div>
       <div id="browseMessage" class="market-message" role="status"></div>
-      <div id="marketSchemaSetup" class="market-schema-setup hidden" role="alert">
-        <div class="schema-setup-icon">!</div>
-        <div class="schema-setup-copy">
-          <b>Marketplace database setup is incomplete.</b>
-          <p>The live Supabase project does not currently expose <code>public.marketplace_listings</code>. Run the Marketplace migration after the base schema and account-reliability migration, then refresh this page.</p>
-          <div class="schema-setup-links">
-            <a href="https://raw.githubusercontent.com/ForeverBoundless/SMUSCoin/main/supabase/migrations/20261211_marketplace.sql" target="_blank" rel="noopener">Open Marketplace migration SQL ↗</a>
-            <a href="https://supabase.com/dashboard/project/yxiwxrxjbuudugcnhxie/sql/new" target="_blank" rel="noopener">Open Supabase SQL Editor ↗</a>
-          </div>
-        </div>
+      <div id="marketSchemaSetup" class="mk-setup hidden" role="alert">
+        <b>The marketplace database isn’t set up yet.</b>
+        <p>Supabase has no <code>public.marketplace_listings</code> table. Run the marketplace migration after the base schema and account-reliability migration, then refresh this page.</p>
+        <p><a href="https://raw.githubusercontent.com/ForeverBoundless/SMUSCoin/main/supabase/migrations/20261211_marketplace.sql" target="_blank" rel="noopener">Open the migration SQL</a>
+        <a href="https://supabase.com/dashboard/project/yxiwxrxjbuudugcnhxie/sql/new" target="_blank" rel="noopener">Open the Supabase SQL Editor</a></p>
       </div>
-      <div id="listingGrid" class="marketplace-grid"></div>
-      <div id="browseEmpty" class="market-empty hidden"><div class="empty-glyph">MKT</div><h2>No digital listings yet.</h2><p>When members publish digital files, they will appear here.</p></div>
-      <div class="market-load-more"><button id="loadMoreListings" class="button button-quiet hidden" type="button">Load more</button></div>
+      <p id="browseLoading" class="mk-loading">Loading files…</p>
+      <div id="listingGrid" class="mk-grid"></div>
+      <div id="browseEmpty" class="mk-empty hidden">
+        <h2 id="browseEmptyTitle">Nothing is for sale yet</h2>
+        <p id="browseEmptyText">Be the first: press “Sell a file” to put something up.</p>
+        <button id="clearFilters" class="mk-btn hidden" type="button">Clear search</button>
+      </div>
+      <div class="mk-more"><button id="loadMoreListings" class="mk-btn hidden" type="button">Load more</button></div>
     </section>
 
-    <section id="myListingsPanel" class="marketplace-panel hidden">
-      <div id="myListingsMessage" class="market-message" role="status"></div>
-      <div id="myListingsGrid" class="marketplace-grid"></div>
-      <div id="myListingsEmpty" class="market-empty"><div class="empty-glyph">LIST</div><h2>You have no listings.</h2><p>Create a listing from a digital file you own.</p></div>
+    <section id="myListingsPanel" class="mk-panel hidden" role="tabpanel" aria-labelledby="tab-myListings">
+      <div id="myListingsGrid" class="mk-grid"></div>
+      <div id="myListingsEmpty" class="mk-empty hidden"></div>
     </section>
 
-    <section id="myItemsPanel" class="marketplace-panel hidden">
-      <div class="panel-intro"><h2>My digital items</h2><p>Files you currently own. Purchased items appear here and can be listed again by their new owner.</p></div>
-      <div id="myItemsMessage" class="market-message" role="status"></div>
-      <div id="myAssetsGrid" class="owned-assets-grid"></div>
-      <div id="myAssetsEmpty" class="market-empty"><div class="empty-glyph">FILES</div><h2>Your digital shelf is empty.</h2><p>Items you buy or receive through a completed barter will appear here.</p></div>
+    <section id="myItemsPanel" class="mk-panel hidden" role="tabpanel" aria-labelledby="tab-myItems">
+      <div id="myAssetsGrid" class="mk-list"></div>
+      <div id="myAssetsEmpty" class="mk-empty hidden"></div>
     </section>
 
-    <section id="offersPanel" class="marketplace-panel hidden">
-      <div class="panel-intro"><h2>Barter offers</h2><p>Offer a digital item you own, with an optional SB addition. Ownership changes only when the recipient accepts.</p></div>
-      <div id="offersMessage" class="market-message" role="status"></div>
-      <div id="offersGrid" class="offers-grid"></div>
-      <div id="offersEmpty" class="market-empty"><div class="empty-glyph">SWAP</div><h2>No barter offers yet.</h2><p>Tradeable listings can receive offers from other members.</p></div>
-    </section>
-
-    <section class="marketplace-note panel">
-      <div class="note-symbol">i</div>
-      <div><b>Digital-only, account-to-account transfers.</b><p>Items must contain a downloadable file. SB is fictional game currency and cannot be bought, withdrawn or exchanged for real money. External links and license terms should be described honestly in the listing.</p></div>
+    <section id="offersPanel" class="mk-panel hidden" role="tabpanel" aria-labelledby="tab-offers">
+      <div id="offersGrid"></div>
+      <div id="offersEmpty" class="mk-empty hidden"></div>
     </section>
   </main>
 
   <footer class="site-footer"><div class="footer-brand">SMUS<span>COIN</span> <i>·</i> VIVAT SMUSCOINITAS</div><div>DIGITAL MARKETPLACE <span>© 2026</span></div></footer>
 
-  <dialog id="listingDialog" class="market-dialog wide-dialog">
+  <dialog id="listingDialog" class="market-dialog" aria-label="Item details">
     <form method="dialog" class="dialog-top"><button class="dialog-close" aria-label="Close">×</button></form>
     <div id="listingDialogContent"></div>
   </dialog>
 
-  <dialog id="listingFormDialog" class="market-dialog form-dialog">
+  <dialog id="listingFormDialog" class="market-dialog" aria-labelledby="listingFormTitle">
     <form method="dialog" class="dialog-top"><button class="dialog-close" aria-label="Close">×</button></form>
-    <div class="eyebrow">SELL A DIGITAL FILE</div>
-    <h2 id="listingFormTitle">Create a listing</h2>
-    <p class="form-intro">Only digital files can be listed. Files are private until a buyer owns the item.</p>
+    <h2 id="listingFormTitle">Sell a file</h2>
+    <p class="mk-intro">Your files stay private until someone buys or swaps for them. After that they belong to the new owner and you can’t download them.</p>
     <form id="listingForm" class="market-form">
-      <label>ITEM TITLE<input id="formTitle" maxlength="120" required placeholder="e.g. Advanced calculus practice pack"></label>
-      <label>DESCRIPTION<textarea id="formDescription" rows="4" maxlength="12000" required placeholder="Explain what is included, formats, version, usage terms, and any limitations."></textarea></label>
-      <div class="form-two">
-        <label>CATEGORY<input id="formCategory" maxlength="60" required placeholder="Study resources"></label>
-        <label>PRICE IN SB<input id="formPrice" type="number" min="0.01" step="0.01" required placeholder="100"></label>
+      <div id="existingFiles" class="mk-files"></div>
+      <label><span id="formFilesLabel">Files to sell</span><input id="formFiles" type="file" multiple><small>Up to 50 MB each. You can pick more than one.</small></label>
+      <label><span>Name</span><input id="formTitle" maxlength="120" required placeholder="Calculus practice pack"></label>
+      <label><span>Description</span><textarea id="formDescription" rows="4" maxlength="12000" required placeholder="What’s inside, the file formats, and any limits on how it can be used."></textarea></label>
+      <div class="mk-two">
+        <label><span>Category</span><input id="formCategory" maxlength="60" required placeholder="Study notes" list="categoryOptions"></label>
+        <label><span>Price in SB</span><input id="formPrice" type="number" inputmode="decimal" min="0.01" step="0.01" required placeholder="100"></label>
       </div>
-      <label>TAGS <small>Separate tags with commas</small><input id="formTags" maxlength="300" placeholder="PDF, notes, mathematics"></label>
-      <label>LISTING IMAGE <small>Optional. Upload an image or provide an HTTPS image URL.</small><input id="formImageFile" type="file" accept="image/*"><input id="formImageUrl" type="url" placeholder="https://…"></label>
-      <label>DIGITAL FILES <small>Up to 50 MB per file. Multiple files can be included.</small><input id="formFiles" type="file" multiple></label>
-      <div id="existingFiles" class="existing-files"></div>
-      <label class="trade-checkbox"><input id="formAllowTrade" type="checkbox"> Accept barter offers for this item</label>
+      <datalist id="categoryOptions"></datalist>
+      <label><span>Cover picture (optional)</span><input id="formImageFile" type="file" accept="image/*"><small>Shown to everyone. Up to 10 MB.</small></label>
+      <details id="formMore">
+        <summary>More options</summary>
+        <label><span>Cover picture web address</span><input id="formImageUrl" type="url" placeholder="https://"><small>Use this instead of uploading a picture.</small></label>
+        <label><span>Tags</span><input id="formTags" maxlength="300" placeholder="PDF, notes, mathematics"><small>Separate tags with commas.</small></label>
+      </details>
+      <label class="mk-check"><input id="formAllowTrade" type="checkbox"><span>Let people offer a swap<small>They can offer one of their files for this one. You decide whether to accept.</small></span></label>
       <div id="listingFormMessage" class="market-message" role="status"></div>
-      <button id="saveListingButton" class="button button-trade" type="submit">Publish listing</button>
+      <button id="saveListingButton" class="mk-btn primary" type="submit">Publish listing</button>
     </form>
   </dialog>
 
-  <dialog id="purchaseDialog" class="market-dialog form-dialog compact-dialog">
+  <dialog id="purchaseDialog" class="market-dialog compact" aria-labelledby="purchaseHeading">
     <form method="dialog" class="dialog-top"><button class="dialog-close" aria-label="Close">×</button></form>
-    <div class="eyebrow">CONFIRM PURCHASE</div><h2>Buy this digital item?</h2>
-    <p id="purchaseListingTitle" class="form-intro"></p>
-    <div class="purchase-summary"><div><span>Price</span><b id="purchaseListingPrice"></b></div><div><span>Your balance</span><b id="purchaseWalletBalance"></b></div><div><span>After purchase</span><b id="purchaseBalanceAfter"></b></div></div>
+    <h2 id="purchaseHeading">Buy this item?</h2>
+    <p id="purchaseListingTitle" class="mk-intro"></p>
+    <div class="mk-summary"><div><span>Price</span><b id="purchaseListingPrice"></b></div><div><span>Your balance now</span><b id="purchaseWalletBalance"></b></div><div><span>Balance after</span><b id="purchaseBalanceAfter"></b></div></div>
     <div id="purchaseMessage" class="market-message" role="status"></div>
-    <div class="dialog-actions"><button id="cancelPurchaseButton" class="button button-quiet" type="button">Cancel</button><button id="confirmMarketPurchase" class="button button-trade" type="button">Confirm purchase</button></div>
+    <div class="mk-actions"><button id="cancelPurchaseButton" class="mk-btn" type="button">Cancel</button><button id="confirmMarketPurchase" class="mk-btn primary" type="button">Confirm purchase</button></div>
   </dialog>
 
-  <dialog id="offerDialog" class="market-dialog form-dialog compact-dialog">
+  <dialog id="offerDialog" class="market-dialog compact" aria-labelledby="offerHeading">
     <form method="dialog" class="dialog-top"><button class="dialog-close" aria-label="Close">×</button></form>
-    <div class="eyebrow">MAKE A BARTER OFFER</div><h2>Offer a digital item</h2>
-    <p id="offerListingTitle" class="form-intro"></p>
+    <h2 id="offerHeading">Offer a swap</h2>
+    <p id="offerListingTitle" class="mk-intro"></p>
     <form id="offerForm" class="market-form">
-      <label>YOUR DIGITAL ITEM<select id="offerAssetSelect" required><option value="">Loading your items…</option></select></label>
-      <label>OPTIONAL EXTRA SB<input id="offerCash" type="number" min="0" step="0.01" value="0"></label>
-      <label>MESSAGE<textarea id="offerNote" rows="3" maxlength="1000" placeholder="Explain why this is a fair exchange."></textarea></label>
+      <label><span>Your file to give in return</span><select id="offerAssetSelect" required></select></label>
+      <label><span>Extra SB to add (optional)</span><input id="offerCash" type="number" inputmode="decimal" min="0" step="0.01" value="0"></label>
+      <label><span>Message (optional)</span><textarea id="offerNote" rows="3" maxlength="1000" placeholder="Why is this a fair swap?"></textarea></label>
+      <p class="mk-intro">Nothing leaves your account unless the seller accepts.</p>
       <div id="offerFormMessage" class="market-message" role="status"></div>
-      <button id="submitOfferButton" class="button button-trade" type="submit">Send offer</button>
+      <button id="submitOfferButton" class="mk-btn primary" type="submit">Send offer</button>
     </form>
   </dialog>
 

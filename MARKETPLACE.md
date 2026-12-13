@@ -35,6 +35,8 @@ Files are limited to 50 MB each. Images are limited to 10 MB. The listing form s
 
 Run `supabase/migrations/20261211_marketplace.sql` in the SMUSCoin Supabase SQL Editor after the original SMUSCoin schema and existing reliability migrations. This creates the marketplace tables, indexes, RLS policies, Storage buckets and transaction functions. It does not alter existing balances, market reserves, trades or purchases.
 
+If you ran that migration before 13 December 2026, also run `supabase/migrations/20261213_marketplace_rename.sql`. Without it, renaming an item when editing its listing does not update its name under My files.
+
 ## Troubleshooting: table missing from the schema cache
 
 If the page reports `PGRST205` or `Could not find the table 'public.marketplace_listings' in the schema cache`, the Marketplace migration has not been installed in the Supabase project configured by the site, or the Data API cache has not picked up the new table.
@@ -50,11 +52,11 @@ The browser cannot insert marketplace transactions or change asset owners. Do no
 
 ## Seller workflow
 
-1. Open Marketplace → Create listing.
+1. Open Marketplace → Sell a file.
 2. Add a title, description, category, optional tags, an SB price and at least one digital file. A thumbnail is optional.
-3. Choose whether to accept barter offers.
+3. Choose whether to let people offer a swap (a barter offer).
 4. Publish. The listing appears in Browse and under My listings.
-5. Edit the description, image or price at any time, or withdraw the listing. Relist a withdrawn item when ready.
-6. Sold or bartered assets move to the new owner's My digital items tab. The new owner can create a new listing for them.
+5. Edit the description, image or price at any time, or take the listing off sale. Put it back on sale when ready.
+6. Sold or swapped items move to the new owner's My files tab. The new owner can create a new listing for them.
 
 Only list files that you created or have permission to redistribute. Describe format, version, license and usage limitations accurately. The marketplace does not currently implement refunds or dispute resolution; a completed purchase is an ownership transfer recorded in the database.

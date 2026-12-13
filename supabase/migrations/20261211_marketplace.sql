@@ -221,6 +221,8 @@ grant insert, update on public.marketplace_listings to authenticated;
 grant select on public.marketplace_offers, public.marketplace_transactions to authenticated;
 revoke insert, update, delete on public.marketplace_offers, public.marketplace_transactions from anon, authenticated;
 revoke update, delete on public.marketplace_assets from anon, authenticated;
+-- The table-wide revoke also removes the column grant above, so grant it again.
+grant update (display_name) on public.marketplace_assets to authenticated;
 revoke delete on public.marketplace_listings from anon, authenticated;
 
 insert into storage.buckets(id, name, public, file_size_limit)

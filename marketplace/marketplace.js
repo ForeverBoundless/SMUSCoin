@@ -6,6 +6,9 @@ const PAGE_SIZE = 24;
 const SIGNED_URL_SECONDS = 300;
 const FILE_BUCKET = "smuscoin-marketplace-files";
 const IMAGE_BUCKET = "smuscoin-marketplace-images";
+const LISTING_STATUS = {active:"On sale",offer_only:"Swap only",sold:"Sold",traded:"Swapped",withdrawn:"Off sale"};
+const OFFER_STATUS = {pending:"Waiting",accepted:"Accepted",declined:"Declined",cancelled:"Cancelled",expired:"No longer available"};
+const FILE_ART = '<svg viewBox="0 0 64 76" aria-hidden="true"><path d="M8 4h32l16 16v48a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4Z" fill="#ffffff0d" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M40 4v16h16M17 40h26M17 50h26M17 60h16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const state = {
   user: null,
   profile: null,
@@ -24,6 +27,7 @@ const state = {
   loadingPurchase: false,
   loadingOffer: false,
   activeTab: "browse",
+  categories: new Set(),
   purchaseKey: null,
   authGeneration: 0,
   listingGeneration: 0
@@ -49,7 +53,7 @@ function showMarketplaceLoadError(error) {
   const setup=$("marketSchemaSetup");
   if(isMissingMarketplaceTable(error)) {
     setup.classList.remove("hidden");
-    setMessage("browseMessage","Marketplace data tables have not been installed in this Supabase project.",true);
+    setMessage("browseMessage","");
     $("browseEmpty").classList.add("hidden");
     $("loadMoreListings").classList.add("hidden");
     setStatus("Database setup needed","error");
@@ -93,8 +97,10 @@ function updateAccount() {
   const handle = state.profile?.handle || state.user?.user_metadata?.handle || state.user?.email?.split("@")[0] || "Account";
   $("marketAccountHandle").textContent = handle;
   $("marketAccountInitial").textContent = handle.slice(0,1).toUpperCase();
-  $("marketWallet").textContent = state.profile ? money(state.profile.cash_balance) : (signedIn ? "Loading…" : "Sign in");
-  $("createListingButton").disabled = !signedIn || !state.profile;
+  $("walletBlock").classList.toggle("hidden",!signedIn);
+  $("marketWallet").textContent = state.profile ? money(state.profile.cash_balance) : "…";
+  $("createListingButton").textContent = signedIn ? "Sell a file" : "Sign in to sell";
+  $("createListingButton").disabled = signedIn && !state.profile;
 }
 async function loadProfile(user=state.user,generation=state.authGeneration) {
   if (!user) {
@@ -118,13 +124,13 @@ async function loadProfile(user=state.user,generation=state.authGeneration) {
 }
 function setTab(tab) {
   state.activeTab = tab;
-  const names = ["browse","myListings","myItems","offers"];
-  names.forEach(name => {
-    const btn = document.querySelector('[data-tab="' + name + '"]');
-    const panel = $(name === "browse" ? "browsePanel" : name === "myListings" ? "myListingsPanel" : name === "myItems" ? "myItemsPanel" : "offersPanel");
+  const panels = {browse:"browsePanel",myListings:"myListingsPanel",myItems:"myItemsPanel",offers:"offersPanel"};
+  Object.entries(panels).forEach(([name,panel]) => {
+    const btn = $("tab-" + name);
     btn.classList.toggle("active",name===tab);
     btn.setAttribute("aria-selected",String(name===tab));
-    panel.classList.toggle("hidden",name!==tab);
+    btn.tabIndex = name===tab ? 0 : -1;
+    $(panel).classList.toggle("hidden",name!==tab);
   });
   if (tab==="myListings") renderMyListings();
   if (tab==="myItems") renderAssets();
@@ -141,11 +147,14 @@ async function loadListings(reset = false) {
   if (reset) {
     state.listingGeneration++;
     state.offset=0;state.listings=[];
-    renderListings();
   }
   const generation=state.listingGeneration;
   const offset=state.offset;
   state.loadingListings=true;
+  if(reset){
+    renderListings();
+    $("loadMoreListings").classList.add("hidden");
+  }
   $("loadMoreListings").disabled=true;
   $("loadMoreListings").textContent="Loading…";
   setMessage("browseMessage","");
@@ -165,6 +174,7 @@ async function loadListings(reset = false) {
     state.listings=reset?(data||[]):state.listings.concat(data||[]);
     state.offset=offset+(data||[]).length;
     state.total=count||0;
+    state.loadingListings=false;
     renderListings();
     populateCategories();
     $("loadMoreListings").classList.toggle("hidden",state.offset>=state.total || state.total===0);
@@ -177,6 +187,7 @@ async function loadListings(reset = false) {
   } finally {
     if(generation===state.listingGeneration){
       state.loadingListings=false;
+      $("browseLoading").classList.add("hidden");
       $("loadMoreListings").disabled=false;
       if($("loadMoreListings").textContent==="Loading…")$("loadMoreListings").textContent="Load more";
     }
@@ -184,43 +195,67 @@ async function loadListings(reset = false) {
 }
 function populateCategories() {
   const select=$("listingCategory"), current=select.value;
-  const categories=[...new Set(state.listings.map(x=>x.category).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+  // Keep every category seen so far, so picking one doesn't hide the others.
+  state.listings.forEach(x=>{if(x.category)state.categories.add(x.category);});
+  const categories=[...state.categories].sort((a,b)=>a.localeCompare(b));
   select.innerHTML='<option value="">All categories</option>'+categories.map(c=>'<option value="'+escapeHtml(c)+'">'+escapeHtml(c)+'</option>').join("");
   select.value=categories.includes(current)?current:"";
+  $("categoryOptions").innerHTML=categories.map(c=>'<option value="'+escapeHtml(c)+'"></option>').join("");
+}
+function fileCountLabel(count) {
+  const n=Number(count||0);
+  return n+(n===1?" file":" files");
 }
 function imageMarkup(listing) {
   const image=safeImage(listing.image_url);
   return image
-    ? '<div class="market-listing-image"><img loading="lazy" src="'+escapeHtml(image)+'" alt="'+escapeHtml(listing.image_alt||listing.title)+'"></div>'
-    : '<div class="market-listing-image"><div class="market-listing-image-placeholder">DIGITAL ITEM</div></div>';
+    ? '<div class="mk-thumb"><img loading="lazy" src="'+escapeHtml(image)+'" alt="'+escapeHtml(listing.image_alt||listing.title)+'"></div>'
+    : '<div class="mk-thumb">'+FILE_ART+'</div>';
 }
 function listingCard(listing, owner=false) {
   const status=listing.status;
-  const statusLabel=status==="offer_only"?"OFFERS ONLY":status.toUpperCase();
-  const action=owner
-    ? (["active","offer_only"].includes(status)
-      ? '<button class="button button-quiet" type="button" data-edit-listing="'+escapeHtml(listing.id)+'">Edit</button><button class="button button-quiet" type="button" data-toggle-listing="'+escapeHtml(listing.id)+'" data-next-status="withdrawn">Withdraw</button>'
+  const open=["active","offer_only"].includes(status);
+  const id=escapeHtml(listing.id);
+  const flag=(text,kind="")=>'<span class="mk-flag '+kind+'">'+text+'</span>';
+  let flags="",action="",meta="";
+  if(owner) {
+    flags=flag(escapeHtml(LISTING_STATUS[status]||status),open?"good":"");
+    meta=fileCountLabel(listing.file_count);
+    action=open
+      ? '<button class="mk-btn small" type="button" data-edit-listing="'+id+'">Edit</button><button class="mk-btn small" type="button" data-toggle-listing="'+id+'" data-next-status="withdrawn">Take off sale</button>'
       : status==="withdrawn"
-        ? '<button class="button button-trade" type="button" data-toggle-listing="'+escapeHtml(listing.id)+'" data-next-status="active">Relist</button>'
-        : '<span class="market-status">'+escapeHtml(statusLabel)+'</span>')
-    : '<button class="button button-trade" type="button" data-open-listing="'+escapeHtml(listing.id)+'">View item</button>';
-  return '<article class="market-listing-card">'+imageMarkup(listing)+'<div class="market-listing-body">'+
-    '<div class="market-listing-category">'+escapeHtml(listing.category||"Other")+'</div>'+
+        ? '<button class="mk-btn small primary" type="button" data-toggle-listing="'+id+'" data-next-status="active">Put back on sale</button>'
+        : "";
+  } else {
+    const mine=Boolean(state.user)&&listing.seller_id===state.user.id;
+    if(mine) flags+=flag("Yours","good");
+    if(status==="offer_only") flags+=flag("Swap only");
+    else if(listing.allow_trade) flags+=flag("Swaps OK");
+    meta='by @'+escapeHtml(listing.seller_handle)+'</span><span>'+fileCountLabel(listing.file_count);
+    action='<button class="mk-btn small mk-view" type="button" data-open-listing="'+id+'" aria-label="View '+escapeHtml(listing.title)+'">View</button>';
+  }
+  return '<article class="mk-card'+(owner?"":" clickable")+'">'+imageMarkup(listing)+'<div class="mk-card-body">'+
     '<h3>'+escapeHtml(listing.title)+'</h3>'+
-    '<p class="market-listing-desc">'+escapeHtml(listing.description||"Digital file listing.")+'</p>'+
-    '<div class="market-listing-meta"><span>@'+escapeHtml(listing.seller_handle)+'</span><span>'+Number(listing.file_count||0)+' '+(Number(listing.file_count||0)===1?"FILE":"FILES")+'</span></div>'+
-    '<div class="market-listing-bottom"><b class="market-listing-price">'+money(listing.price_sb)+'</b><div class="market-card-actions">'+action+'</div></div>'+
+    '<p class="mk-meta"><span>'+meta+'</span></p>'+
+    (owner?"":'<p class="mk-desc">'+escapeHtml(listing.description||"No description.")+'</p>')+
+    (flags?'<p class="mk-flags">'+flags+'</p>':"")+
+    '<div class="mk-card-foot"><b class="mk-price">'+money(listing.price_sb)+'</b><div class="mk-card-actions">'+action+'</div></div>'+
     '</div></article>';
 }
 function renderListings() {
+  const empty=state.listings.length===0;
+  const filtered=Boolean(sanitizeSearch($("listingSearch").value)||$("listingCategory").value);
   $("listingGrid").innerHTML=state.listings.map(x=>listingCard(x,false)).join("");
-  $("browseEmpty").classList.toggle("hidden",state.listings.length>0);
+  $("browseLoading").classList.toggle("hidden",!(empty&&state.loadingListings));
+  $("browseEmpty").classList.toggle("hidden",!empty||state.loadingListings);
+  $("browseEmptyTitle").textContent=filtered?"Nothing matches your search":"Nothing is for sale yet";
+  $("browseEmptyText").textContent=filtered?"Try a different word or category.":"Be the first to put something up for sale.";
+  $("clearFilters").classList.toggle("hidden",!filtered);
 }
 async function loadMyData(user=state.user,generation=state.authGeneration) {
   if(!user) {
     if(generation===state.authGeneration){
       state.myListings=[];state.assets=[];state.assetFiles=[];
-      $("myListingCount").textContent="0";$("myAssetCount").textContent="0";
       renderMyListings();renderAssets();
     }
     return;
@@ -242,25 +277,49 @@ async function loadMyData(user=state.user,generation=state.authGeneration) {
   }
   if(generation!==state.authGeneration||state.user?.id!==user.id)return;
   state.myListings=myListings;state.assets=assets;state.assetFiles=assetFiles;
-  $("myListingCount").textContent=String(state.myListings.filter(x=>["active","offer_only"].includes(x.status)).length);
-  $("myAssetCount").textContent=String(state.assets.length);
   renderMyListings();renderAssets();
 }
+function setCount(id,n) {
+  $(id).textContent=String(n);
+  $(id).classList.toggle("hidden",!n);
+}
+function showEmpty(id,visible,title,text,action="") {
+  const el=$(id);
+  el.classList.toggle("hidden",!visible);
+  if(!state.user) {
+    title="Sign in to see this";
+    text="This part of the marketplace is tied to your account.";
+    action='<a class="mk-btn primary" href="../?auth=login">Sign in</a>';
+  }
+  el.innerHTML='<h2>'+title+'</h2><p>'+text+'</p>'+action;
+}
 function renderMyListings() {
-  $("myListingsGrid").innerHTML=state.myListings.map(x=>listingCard(x,true)).join("");
-  $("myListingsEmpty").classList.toggle("hidden",state.myListings.length>0);
+  const order=x=>["active","offer_only"].includes(x.status)?0:x.status==="withdrawn"?1:2;
+  const sorted=[...state.myListings].sort((a,b)=>order(a)-order(b));
+  $("myListingsGrid").innerHTML=sorted.map(x=>listingCard(x,true)).join("");
+  setCount("myListingCount",state.myListings.filter(x=>order(x)===0).length);
+  showEmpty("myListingsEmpty",sorted.length===0,"You aren’t selling anything","Upload a file, set a price and it appears in Browse.",
+    '<button class="mk-btn primary" type="button" data-new-listing>Sell a file</button>');
+}
+function fileSize(bytes) {
+  const n=Number(bytes||0);
+  if(n<1024) return n+" B";
+  if(n<1048576) return Math.round(n/1024)+" KB";
+  return (n/1048576).toFixed(1)+" MB";
 }
 function renderAssets() {
   const openAssetIds=new Set(state.myListings.filter(x=>["active","offer_only"].includes(x.status)).map(x=>x.asset_id));
   $("myAssetsGrid").innerHTML=state.assets.map(asset=>{
     const files=state.assetFiles.filter(f=>f.asset_id===asset.id);
-    const fileRows=files.map(f=>'<div class="owned-file-row"><span>'+escapeHtml(f.file_name)+'</span><button type="button" data-download-file="'+escapeHtml(f.id)+'">Download</button></div>').join("");
+    const fileRows=files.map(f=>'<li><span>'+escapeHtml(f.file_name)+'<small>'+fileSize(f.size_bytes)+'</small></span><button class="mk-btn small" type="button" data-download-file="'+escapeHtml(f.id)+'" aria-label="Download '+escapeHtml(f.file_name)+'">Download</button></li>').join("");
     const button=openAssetIds.has(asset.id)
-      ? '<span class="market-status">Already listed</span>'
-      : '<button type="button" data-list-asset="'+escapeHtml(asset.id)+'">Create listing</button>';
-    return '<article class="owned-asset-card"><div class="owned-asset-top"><div><h3>'+escapeHtml(asset.display_name)+'</h3><small>'+files.length+' digital '+(files.length===1?"file":"files")+' · Added '+new Date(asset.created_at).toLocaleDateString()+'</small></div>'+button+'</div><div class="owned-asset-files">'+(fileRows||'<small>No files attached.</small>')+'</div></article>';
+      ? '<span class="mk-flag good">On sale</span>'
+      : '<button class="mk-btn small primary" type="button" data-list-asset="'+escapeHtml(asset.id)+'">Sell this</button>';
+    return '<article class="mk-item"><div class="mk-item-head"><div><h3>'+escapeHtml(asset.display_name)+'</h3><p class="mk-meta"><span>'+fileCountLabel(files.length)+'</span><span>added '+new Date(asset.created_at).toLocaleDateString()+'</span></p></div>'+button+'</div>'+(fileRows?'<ul>'+fileRows+'</ul>':'<p class="mk-meta">No files attached.</p>')+'</article>';
   }).join("");
-  $("myAssetsEmpty").classList.toggle("hidden",state.assets.length>0);
+  setCount("myAssetCount",state.assets.length);
+  showEmpty("myAssetsEmpty",state.assets.length===0,"No files yet","Files you buy, swap for or upload show up here to download.",
+    '<button class="mk-btn primary" type="button" data-go-browse>Browse files</button>');
 }
 async function loadOffers(user=state.user,generation=state.authGeneration) {
   if(!user) {
@@ -274,22 +333,31 @@ async function loadOffers(user=state.user,generation=state.authGeneration) {
   if(error) throw error;
   if(generation!==state.authGeneration||state.user?.id!==user.id)return;
   state.offers=data||[];
-  $("offerCount").textContent=String(state.offers.filter(o=>o.recipient_id===user.id&&o.status==="pending").length);
   renderOffers();
 }
+function offerCard(o) {
+  const incoming=o.recipient_id===state.user?.id;
+  const pending=o.status==="pending";
+  const id=escapeHtml(o.id);
+  const title="“"+escapeHtml(o.listing_title)+"”";
+  const given=escapeHtml(o.offered_asset_title)+(Number(o.cash_offer_sb)>0?" and "+money(o.cash_offer_sb):"");
+  const headline=incoming?"@"+escapeHtml(o.proposer_handle)+" wants your "+title:"You asked @"+escapeHtml(o.recipient_handle)+" for "+title;
+  const actions=!pending ? "" : incoming
+    ? '<p class="mk-note">Accepting swaps the files straight away. This can’t be undone.</p><div class="mk-actions"><button class="mk-btn" type="button" data-respond-offer="'+id+'" data-accept="false">Decline</button><button class="mk-btn primary" type="button" data-respond-offer="'+id+'" data-accept="true">Accept swap</button></div>'
+    : '<div class="mk-actions"><button class="mk-btn" type="button" data-cancel-offer="'+id+'">Cancel offer</button></div>';
+  return '<article class="mk-item"><div class="mk-item-head"><div><h3>'+headline+'</h3><p class="mk-meta"><span>'+new Date(o.created_at).toLocaleDateString()+'</span></p></div>'+
+    '<span class="mk-flag '+(o.status==="accepted"?"good":pending?"warm":"")+'">'+escapeHtml(OFFER_STATUS[o.status]||o.status)+'</span></div>'+
+    '<p class="mk-offer">'+(incoming?"In return you’d get":"In return you’re giving")+': <b>'+given+'</b></p>'+
+    (o.message?'<p class="mk-message-text">'+escapeHtml(o.message)+'</p>':"")+actions+'</article>';
+}
 function renderOffers() {
-  const cards=state.offers.map(o=>{
-    const incoming=o.recipient_id===state.user?.id;
-    const statusClass=o.status==="accepted"?"positive":o.status==="pending"?"pending":"";
-    const actions=o.status==="pending" && incoming
-      ? '<button type="button" data-respond-offer="'+escapeHtml(o.id)+'" data-accept="true">Accept</button><button type="button" data-respond-offer="'+escapeHtml(o.id)+'" data-accept="false">Decline</button>'
-      : o.status==="pending" && !incoming
-        ? '<button type="button" data-cancel-offer="'+escapeHtml(o.id)+'">Cancel offer</button>'
-        : "";
-    return '<article class="offer-card"><div class="offer-card-head"><div><h3>'+escapeHtml(incoming?"Offer received":"Offer sent")+' · '+escapeHtml(o.listing_title)+'</h3><small>'+escapeHtml(incoming?"From":"To")+' '+(incoming?"@"+escapeHtml(o.proposer_handle):"@"+escapeHtml(o.recipient_handle))+' · '+new Date(o.created_at).toLocaleString()+'</small></div><span class="market-status '+statusClass+'">'+escapeHtml(o.status.toUpperCase())+'</span></div><p class="offer-description">Offered: <b>'+escapeHtml(o.offered_asset_title)+'</b>'+(Number(o.cash_offer_sb)>0?' + '+money(o.cash_offer_sb):'')+'</p>'+(o.message?'<p class="offer-message">'+escapeHtml(o.message)+'</p>':'')+'<div class="offer-actions">'+actions+'</div></article>';
-  }).join("");
-  $("offersGrid").innerHTML=cards;
-  $("offersEmpty").classList.toggle("hidden",state.offers.length>0);
+  const section=(title,list)=>list.length?'<h2 class="mk-section">'+title+'</h2><div class="mk-list">'+list.map(offerCard).join("")+'</div>':"";
+  const me=state.user?.id;
+  const incoming=state.offers.filter(o=>o.recipient_id===me);
+  $("offersGrid").innerHTML=section("Offers to you",incoming)+section("Offers you sent",state.offers.filter(o=>o.recipient_id!==me));
+  setCount("offerCount",incoming.filter(o=>o.status==="pending").length);
+  showEmpty("offersEmpty",state.offers.length===0,"No swap offers","To make one, open an item marked “Swaps OK” and press “Offer a swap”.",
+    '<button class="mk-btn primary" type="button" data-go-browse>Browse files</button>');
 }
 async function refreshAccountData(user=state.user,generation=state.authGeneration) {
   if(!user){await loadProfile(null,generation);await loadMyData(null,generation);await loadOffers(null,generation);return;}
@@ -302,21 +370,29 @@ async function refreshAccountData(user=state.user,generation=state.authGeneratio
   const failures=results.filter(x=>x.status==="rejected").map(x=>x.reason?.message||"An account panel could not be loaded.");
   if(failures.length)throw new Error(failures.join(" · "));
 }
-async function openListing(listingId) {
+function openListing(listingId) {
   const listing=state.listings.find(x=>x.id===listingId)||state.myListings.find(x=>x.id===listingId);
   if(!listing) return;
   state.selectedListing=listing;
-  const isOwner=listing.seller_id===state.user?.id;
-  const isTradeable=Boolean(listing.allow_trade);
-  const statusText=listing.status==="offer_only"?"Offers only":"Available to buy";
+  const isOwner=Boolean(state.user)&&listing.seller_id===state.user.id;
+  const canSwap=!isOwner&&Boolean(listing.allow_trade);
+  const canBuy=!isOwner&&listing.status==="active";
+  const image=safeImage(listing.image_url);
+  const tags=(listing.tags||[]).join(", ");
+  const actions=isOwner
+    ? '<button class="mk-btn primary" id="dialogEditListing" type="button">Edit listing</button>'
+    : (canSwap?'<button class="mk-btn'+(canBuy?"":" primary")+'" id="dialogOfferListing" type="button">Offer a swap</button>':'')+
+      (canBuy?'<button class="mk-btn primary" id="dialogBuyListing" type="button">'+(state.user?"Buy for "+money(listing.price_sb):"Sign in to buy")+'</button>':'');
   $("listingDialogContent").innerHTML=
-    '<div class="listing-dialog-image">'+(safeImage(listing.image_url)?'<img src="'+escapeHtml(safeImage(listing.image_url))+'" alt="'+escapeHtml(listing.image_alt||listing.title)+'">':'<div class="market-listing-image-placeholder">DIGITAL ITEM</div>')+'</div>'+
-    '<div class="market-listing-category">'+escapeHtml(listing.category)+'</div>'+
+    (image?'<div class="mk-dialog-image"><img src="'+escapeHtml(image)+'" alt="'+escapeHtml(listing.image_alt||listing.title)+'"></div>':'')+
     '<h2>'+escapeHtml(listing.title)+'</h2>'+
-    '<p class="listing-dialog-description">'+escapeHtml(listing.description)+'</p>'+
-    '<div class="listing-dialog-details"><span>Seller</span><b>@'+escapeHtml(listing.seller_handle)+'</b><span>Files included</span><b>'+Number(listing.file_count)+' files</b><span>Listing status</span><b>'+escapeHtml(statusText)+'</b><span>Tags</span><b>'+escapeHtml((listing.tags||[]).join(", ")||"—")+'</b></div>'+
-    '<div class="listing-dialog-footer"><b>'+money(listing.price_sb)+'</b><div>'+(isOwner?'<button class="button button-quiet" id="dialogEditListing" type="button">Edit listing</button>':(listing.status==="active"?'<button class="button button-trade" id="dialogBuyListing" type="button">Buy with SB</button>':''))+
-    (!isOwner&&isTradeable?'<button class="button button-quiet" id="dialogOfferListing" type="button">Make barter offer</button>':'')+'</div></div>';
+    '<p class="mk-meta"><span>by @'+escapeHtml(listing.seller_handle)+'</span><span>'+fileCountLabel(listing.file_count)+'</span></p>'+
+    '<p class="mk-dialog-desc">'+escapeHtml(listing.description)+'</p>'+
+    '<dl class="mk-details"><div><dt>Price</dt><dd class="mk-price">'+money(listing.price_sb)+'</dd></div>'+
+    '<div><dt>Category</dt><dd>'+escapeHtml(listing.category||"Other")+'</dd></div>'+
+    (tags?'<div><dt>Tags</dt><dd>'+escapeHtml(tags)+'</dd></div>':'')+
+    '<div><dt>Swaps</dt><dd>'+(listing.status==="offer_only"?"This item can only be swapped for":listing.allow_trade?"Seller accepts swap offers":"Not accepted")+'</dd></div></dl>'+
+    '<div class="mk-actions">'+actions+'</div>';
   const edit=$("dialogEditListing");
   if(edit) edit.addEventListener("click",()=>{ $("listingDialog").close();openListingForm(listing,null); });
   const buy=$("dialogBuyListing");
@@ -330,14 +406,14 @@ async function beginPurchase(listing) {
   if(!state.profile) { toast("Your SB balance could not be loaded."); return; }
   state.purchaseKey=null;
   state.selectedListing=listing;
-  $("purchaseListingTitle").textContent=listing.title;
+  $("purchaseListingTitle").textContent=listing.title+", sold by @"+listing.seller_handle;
   $("purchaseListingPrice").textContent=money(listing.price_sb);
   $("purchaseWalletBalance").textContent=money(state.profile.cash_balance);
-  $("purchaseBalanceAfter").textContent=money(Number(state.profile.cash_balance)-Number(listing.price_sb));
   const enough=Number(state.profile.cash_balance)>=Number(listing.price_sb);
+  $("purchaseBalanceAfter").textContent=enough?money(Number(state.profile.cash_balance)-Number(listing.price_sb)):"—";
   $("confirmMarketPurchase").disabled=!enough;
   $("confirmMarketPurchase").textContent=enough?"Confirm purchase":"Not enough SB";
-  setMessage("purchaseMessage",enough?"":"You do not have enough SMUSBucks for this listing.",!enough);
+  setMessage("purchaseMessage",enough?"":"You don’t have enough SB for this. Sell a file or earn more SB first.",!enough);
   $("purchaseDialog").showModal();
 }
 async function confirmPurchase() {
@@ -357,7 +433,7 @@ async function confirmPurchase() {
   state.loadingPurchase=true;
   $("confirmMarketPurchase").disabled=true;
   $("confirmMarketPurchase").textContent="Processing…";
-  setMessage("purchaseMessage","Completing the SB transfer and changing ownership…");
+  setMessage("purchaseMessage","Paying and moving the files to you…");
   try {
     const {data,error}=await supabase.rpc("purchase_marketplace_listing",{
       p_listing_id:state.selectedListing.id,
@@ -367,7 +443,7 @@ async function confirmPurchase() {
     try{sessionStorage.removeItem(state.purchaseKey.keyName);}catch{}
     state.purchaseKey=null;
     $("purchaseDialog").close();
-    toast(data?.already_processed?"Purchase already recorded.":"Digital item purchased.");
+    toast(data?.already_processed?"You already bought this.":"Bought. Download it from My files.");
     setTab("myItems");
     try{
       if(state.user?.id===buyerId&&generation===state.authGeneration){
@@ -389,12 +465,12 @@ async function confirmPurchase() {
 function openOfferForm(listing) {
   if(!state.user){window.location.href="../?auth=login";return;}
   const assets=state.assets.filter(a=>a.id!==listing.asset_id&&state.assetFiles.some(f=>f.asset_id===a.id));
-  $("offerListingTitle").textContent="Offering an item for: "+listing.title;
-  $("offerAssetSelect").innerHTML='<option value="">Choose an item you own</option>'+assets.map(a=>'<option value="'+escapeHtml(a.id)+'">'+escapeHtml(a.display_name)+'</option>').join("");
+  $("offerListingTitle").textContent="You’re asking @"+listing.seller_handle+" for “"+listing.title+"”.";
+  $("offerAssetSelect").innerHTML='<option value="">Choose one of your files</option>'+assets.map(a=>'<option value="'+escapeHtml(a.id)+'">'+escapeHtml(a.display_name)+'</option>').join("");
   $("offerCash").value="0";
   $("offerNote").value="";
   $("submitOfferButton").disabled=assets.length===0;
-  setMessage("offerFormMessage",assets.length?"":"You need to own another digital item before you can make a barter offer.",!assets.length);
+  setMessage("offerFormMessage",assets.length?"":"You need a file of your own to swap. Press “Sell a file” to upload one first.",!assets.length);
   state.selectedListing=listing;
   $("offerDialog").showModal();
 }
@@ -403,7 +479,7 @@ async function submitOffer(event) {
   if(!state.user||!state.selectedListing||state.loadingOffer) return;
   const assetId=$("offerAssetSelect").value;
   const cash=Number($("offerCash").value);
-  if(!assetId){setMessage("offerFormMessage","Choose one of your digital items.",true);return;}
+  if(!assetId){setMessage("offerFormMessage","Choose one of your files.",true);return;}
   if(!Number.isFinite(cash)||cash<0){setMessage("offerFormMessage","Enter a valid additional SB amount.",true);return;}
   state.loadingOffer=true;
   $("submitOfferButton").disabled=true;
@@ -417,7 +493,7 @@ async function submitOffer(event) {
     });
     if(error) throw error;
     $("offerDialog").close();
-    toast("Barter offer sent.");
+    toast("Offer sent.");
     try{await loadOffers(state.user,state.authGeneration);}
     catch(refreshError){toast("Offer sent. Refresh the page to update your offer list.");console.warn("Post-offer refresh failed:",refreshError);}
   } catch(error) {
@@ -434,11 +510,11 @@ async function respondOffer(offerId, accept) {
   try {
     const {error}=await supabase.rpc("respond_marketplace_offer",{p_offer_id:offerId,p_accept:accept});
     if(error) throw error;
-    toast(accept?"Barter completed. Digital ownership transferred.":"Offer declined.");
+    toast(accept?"Swap done. Your new file is in My files.":"Offer declined.");
     try{
       if(state.user?.id===user.id&&generation===state.authGeneration)await refreshAccountData(user,generation);
       await loadListings(true);
-    }catch(refreshError){toast("The barter action completed. Reload the page to sync your account panels.");console.warn("Post-barter refresh failed:",refreshError);}
+    }catch(refreshError){toast("Done. Reload the page to see the update.");console.warn("Post-barter refresh failed:",refreshError);}
   } catch(error) { toast(error.message||"Could not respond to this offer."); }
 }
 async function cancelOffer(offerId) {
@@ -450,13 +526,23 @@ async function cancelOffer(offerId) {
     catch(refreshError){toast("Offer cancelled. Reload to sync your offers.");console.warn("Post-cancellation refresh failed:",refreshError);}
   } catch(error){toast(error.message||"Could not cancel the offer.");}
 }
+function renderExistingFiles() {
+  const files=state.formAssetId?state.assetFiles.filter(f=>f.asset_id===state.formAssetId):[];
+  const onSale=state.myListings.some(listing=>listing.asset_id===state.formAssetId&&["active","offer_only"].includes(listing.status));
+  const keepLast=onSale&&files.length===1;
+  $("formFilesLabel").textContent=files.length?"Add more files (optional)":"Files to sell";
+  $("existingFiles").innerHTML=files.length
+    ? '<b>Files in this item</b><ul>'+files.map(f=>'<li><span>'+escapeHtml(f.file_name)+'<small>'+fileSize(f.size_bytes)+'</small></span><button class="mk-btn small" type="button" data-remove-file="'+escapeHtml(f.id)+'" aria-label="Remove '+escapeHtml(f.file_name)+'"'+(keepLast?' disabled':'')+'>Remove</button></li>').join("")+'</ul>'+
+      (keepLast?'<small>An item on sale needs at least one file. Add another before removing this one.</small>':'')
+    : "";
+}
 function openListingForm(listing=null,assetId=null) {
   if(!state.user){window.location.href="../?auth=login";return;}
   state.editingListing=listing;
   state.formAssetId=listing?.asset_id||assetId||null;
   $("listingForm").reset();
-  $("existingFiles").innerHTML="";
-  $("listingFormTitle").textContent=listing?"Edit listing":"Create a listing";
+  $("formMore").open=false;
+  $("listingFormTitle").textContent=listing?"Edit listing":"Sell a file";
   $("saveListingButton").textContent=listing?"Save changes":"Publish listing";
   if(listing) {
     $("formTitle").value=listing.title||"";
@@ -472,18 +558,7 @@ function openListingForm(listing=null,assetId=null) {
     $("formCategory").value="Other";
     $("formPrice").value="50";
   }
-  if(state.formAssetId) {
-    const files=state.assetFiles.filter(f=>f.asset_id===state.formAssetId);
-    const openListing=state.myListings.find(listing=>listing.asset_id===state.formAssetId&&["active","offer_only"].includes(listing.status));
-    $("existingFiles").innerHTML=files.length
-      ? '<b>Attached files</b>'+files.map(f=>{
-          const blockLast=openListing&&files.length===1;
-          return '<div class="existing-file-row"><span>'+escapeHtml(f.file_name)+' · '+(f.size_bytes/1024/1024).toFixed(2)+' MB</span><button type="button" data-remove-file="'+escapeHtml(f.id)+'" '+(blockLast?'disabled title="Withdraw the listing before removing its last file."':'')+'>Remove</button></div>';
-        }).join("")
-      : '<small>No files attached yet. Upload at least one before publishing.</small>';
-  } else {
-    $("existingFiles").innerHTML="<small>Upload one or more files to create this digital item.</small>";
-  }
+  renderExistingFiles();
   setMessage("listingFormMessage","");
   $("listingFormDialog").showModal();
 }
@@ -531,7 +606,7 @@ async function saveListing(event) {
   if(title.length<1||!description){setMessage("listingFormMessage","Add a title and description.",true);return;}
   if(!Number.isFinite(price)||price<=0){setMessage("listingFormMessage","Enter a valid price in SB.",true);return;}
   const newFiles=[...$("formFiles").files];
-  if(!state.formAssetId&&newFiles.length===0){setMessage("listingFormMessage","A listing must include at least one digital file.",true);return;}
+  if(!state.formAssetId&&newFiles.length===0){setMessage("listingFormMessage","Choose at least one file to sell.",true);return;}
   state.loadingSave=true;
   $("saveListingButton").disabled=true;
   $("saveListingButton").textContent="Saving…";
@@ -549,9 +624,16 @@ async function saveListing(event) {
     const imageFile=$("formImageFile").files[0];
     if(imageFile) imageUrl=await uploadImage(assetId,imageFile);
     if(imageUrl && !safeImage(imageUrl)) throw new Error("Use an HTTPS image URL or upload an image.");
-    const {error:assetError}=await supabase.from("marketplace_assets")
-      .update({display_name:title}).eq("id",assetId);
-    if(assetError) throw assetError;
+    // A new item already has this name, so only rename an existing one that changed.
+    const current=state.assets.find(a=>a.id===assetId);
+    if(current && current.display_name!==title) {
+      const {error:assetError}=await supabase.from("marketplace_assets")
+        .update({display_name:title}).eq("id",assetId);
+      // 42501: the rename permission is missing (see 20261213_marketplace_rename.sql).
+      // The listing can still be saved under its new title.
+      if(assetError?.code==="42501") console.warn("Item not renamed:",assetError.message);
+      else if(assetError) throw assetError;
+    }
 
     const tags=$("formTags").value.split(",").map(s=>s.trim()).filter(Boolean).slice(0,12);
     const payload={
@@ -572,7 +654,7 @@ async function saveListing(event) {
       if(error) throw error;
     }
     $("listingFormDialog").close();
-    toast(state.editingListing?"Listing updated.":"Your digital item is now listed.");
+    toast(state.editingListing?"Changes saved.":"Listing published.");
     state.editingListing=null;state.formAssetId=null;
     setTab("myListings");
     try{await refreshAccountData(state.user,state.authGeneration);await loadListings(true);}
@@ -591,7 +673,7 @@ async function removeAssetFile(fileId) {
   const stillListed=state.myListings.some(listing=>listing.asset_id===file.asset_id&&["active","offer_only"].includes(listing.status));
   const attached=state.assetFiles.filter(item=>item.asset_id===file.asset_id);
   if(stillListed&&attached.length===1) {
-    setMessage("listingFormMessage","Withdraw this listing before removing its last digital file.",true);
+    setMessage("listingFormMessage","Take this off sale before removing its last file.",true);
     return;
   }
   try {
@@ -599,11 +681,11 @@ async function removeAssetFile(fileId) {
     if(error) throw error;
     const {error:removeError}=await supabase.storage.from(FILE_BUCKET).remove([file.storage_path]);
     if(removeError) toast("File detached from the item, but storage cleanup failed. Contact the site maintainer.");
-    else toast("File removed.");
+    else setMessage("listingFormMessage","File removed.");
     await refreshAccountData(state.user,state.authGeneration);
-    if(state.formAssetId) openListingForm(state.editingListing,state.formAssetId);
+    renderExistingFiles();
   } catch(error) {
-    setMessage("listingFormMessage",error.message||"Could not remove this file. Withdraw the listing before removing its last file.",true);
+    setMessage("listingFormMessage",error.message||"Could not remove this file. Take the listing off sale before removing its last file.",true);
   }
 }
 async function toggleListing(listingId,nextStatus) {
@@ -613,7 +695,7 @@ async function toggleListing(listingId,nextStatus) {
     const {data,error}=await supabase.from("marketplace_listings").update({status:nextStatus}).eq("id",listingId).select("id,status").maybeSingle();
     if(error) throw error;
     if(!data)throw new Error("The listing was not changed. It may have been sold, or the database access policy rejected the update.");
-    toast(nextStatus==="withdrawn"?"Listing withdrawn.":"Listing is live again.");
+    toast(nextStatus==="withdrawn"?"Taken off sale.":"Back on sale.");
     try{await refreshAccountData(state.user,state.authGeneration);await loadListings(true);}
     catch(refreshError){toast("Listing updated. Reload the page to sync the remaining panels.");console.warn("Post-listing status refresh failed:",refreshError);}
   } catch(error) { toast(error.message||"Could not update this listing."); }
@@ -630,7 +712,29 @@ async function downloadAssetFile(fileId) {
   } catch(error) { toast(error.message||"Could not download this file."); }
 }
 function bindEvents() {
-  document.querySelectorAll("[data-tab]").forEach(btn=>btn.addEventListener("click",()=>setTab(btn.dataset.tab)));
+  const tabs=[...document.querySelectorAll("[data-tab]")];
+  tabs.forEach((btn,i)=>{
+    btn.addEventListener("click",()=>setTab(btn.dataset.tab));
+    btn.addEventListener("keydown",event=>{
+      const step=event.key==="ArrowRight"?1:event.key==="ArrowLeft"?-1:0;
+      if(!step) return;
+      event.preventDefault();
+      const next=tabs[(i+step+tabs.length)%tabs.length];
+      next.focus();setTab(next.dataset.tab);
+    });
+  });
+  document.querySelector(".marketplace-page").addEventListener("click",event=>{
+    if(event.target.closest("[data-new-listing]")) openListingForm();
+    if(event.target.closest("[data-go-browse]")){setTab("browse");$("tab-browse").focus();}
+  });
+  $("howButton").addEventListener("click",()=>{
+    const hidden=$("howItWorks").classList.toggle("hidden");
+    $("howButton").setAttribute("aria-expanded",String(!hidden));
+    $("howButton").textContent=hidden?"How it works":"Hide how it works";
+  });
+  $("clearFilters").addEventListener("click",()=>{$("listingSearch").value="";$("listingCategory").value="";loadListings(true);});
+  // A bad value inside "More options" must be visible for the browser to point at it.
+  $("listingForm").addEventListener("invalid",event=>{if($("formMore").contains(event.target))$("formMore").open=true;},true);
   $("createListingButton").addEventListener("click",()=>openListingForm());
   $("listingSearch").addEventListener("input",debounce(()=>loadListings(true),250));
   $("listingCategory").addEventListener("change",()=>loadListings(true));
@@ -682,6 +786,7 @@ async function handleSession(session) {
     state.profile=null;state.myListings=[];state.assets=[];state.assetFiles=[];state.offers=[];
     updateAccount();renderMyListings();renderAssets();renderOffers();
   } else if(!user) {
+    updateAccount();renderMyListings();renderAssets();renderOffers();
     setStatus("Browse only","");
     return;
   } else if(state.profile) {
@@ -691,6 +796,8 @@ async function handleSession(session) {
   }
   state.user=user;
   const generation=state.authGeneration;
+  setMessage("accountMessage","");
+  if(changed){updateAccount();if(state.listings.length)renderListings();renderMyListings();renderAssets();renderOffers();}
   try {
     if(user) await refreshAccountData(user,generation);
     else {state.profile=null;updateAccount();renderMyListings();renderAssets();renderOffers();}
@@ -701,12 +808,13 @@ async function handleSession(session) {
     if(generation!==state.authGeneration)return;
     if(user&&!state.profile)updateAccount();
     setStatus(user?"Account issue":"Browse only",user?"error":"");
-    setMessage("myItemsMessage",error.message||"Could not load your account.",true);
+    // A missing table is already explained by the setup notice on Browse.
+    if(!isMissingMarketplaceTable(error))setMessage("accountMessage",error.message||"Could not load your account.",true);
   }
 }
 async function init() {
   bindEvents();
-  if(!supabase){setStatus("Backend unavailable","error");setMessage("browseMessage","Supabase is not configured. Check supabase-config.js.",true);return;}
+  if(!supabase){$("browseLoading").classList.add("hidden");setStatus("Backend unavailable","error");setMessage("browseMessage","Supabase is not configured. Check supabase-config.js.",true);return;}
   setStatus("Connecting");
   try {
     supabase.auth.onAuthStateChange((_event,session)=>queueMicrotask(()=>handleSession(session)));
@@ -715,7 +823,7 @@ async function init() {
     await handleSession(data.session);
     await loadListings(true);
   } catch(error) {
-    setStatus("Connection error","error");setMessage("browseMessage",error.message||"Could not connect.",true);
+    $("browseLoading").classList.add("hidden");setStatus("Connection error","error");setMessage("browseMessage",error.message||"Could not connect.",true);
   }
 }
 init();

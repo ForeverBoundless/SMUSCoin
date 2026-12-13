@@ -74,6 +74,7 @@ For a fresh project using the current `schema.sql`, run these migrations after t
 | `20261211_profile_race_hardening.sql` | Makes profile creation and repair safe under concurrent requests. Run after the reliability migration. |
 | `20261211_marketplace.sql` | Creates the digital marketplace tables, access policies, Storage buckets and purchase/barter functions. |
 | `20261212_casino_betting.sql` | Adds the database-backed casino round and settlement functions. |
+| `20261213_marketplace_rename.sql` | Lets owners rename their marketplace items. Run after the marketplace migration. |
 
 The current `schema.sql` already includes the minimum-received trade protection and server-ranked leaderboard. The migrations `20261211_exchange_enhancements.sql` and `20261211_leaderboard.sql` are upgrade files for older installations that do not yet have those changes. Apply them to an older installation before the reliability and profile-hardening migrations if needed.
 
