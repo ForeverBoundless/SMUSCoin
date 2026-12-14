@@ -10,6 +10,9 @@ let marketLoadGeneration=0;
 let profileLoadPromise=null;
 let profileLoadUser=null;
 let profileLoadGeneration=-1;
+const when = v => new Date(v).toLocaleString("en-CA",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
+const signed = v => (v>0.004?"+":v<-0.004?"−":"")+money(Math.abs(v));
+const toneOf = v => v>0.004?"positive":v<-0.004?"negative":"";
 const RANGE_MS = { "1h":3600000, "24h":86400000, "7d":604800000, "30d":2592000000, all:Infinity };
 
 function toast(msg) {
@@ -26,12 +29,13 @@ function setAuthMode(mode) {
   const create=mode==="create";
   $("createMode").classList.toggle("active",create); $("loginMode").classList.toggle("active",!create);
   $("handleField").classList.toggle("hidden",!create); $("handleInput").required=create;
-  $("authTitle").textContent=create?"Join the imaginary economy.":"Welcome back, trader.";
-  $("authSubtitle").textContent=create?"Create an account and receive 10,000 fictional SMUSBucks.":"Sign in to access your paper portfolio.";
-  $("authSubmit").textContent=create?"Create paper account":"Sign in";
+  $("authTitle").textContent=create?"Create your free account":"Welcome back";
+  $("authSubtitle").textContent=create?"You start with 10,000 SMUSBucks of play money.":"Sign in to trade and see your portfolio.";
+  $("authSubmit").textContent=create?"Create account":"Sign in";
   $("passwordInput").autocomplete=create?"new-password":"current-password";
   $("authForm").dataset.mode=mode; authMsg("");
 }
+function openAuth(mode) { setAuthMode(mode); showAuth(true); $(mode==="create"?"handleInput":"emailInput").focus(); }
 function updateAccount() {
   const authenticated=Boolean(state.user);
   const ready=Boolean(state.user&&state.profile);
@@ -40,40 +44,43 @@ function updateAccount() {
   $("signInButton").classList.toggle("hidden",authenticated);
   $("accountHandle").textContent=state.profile?.handle||(authenticated?"Loading…":"Account");
   $("accountInitial").textContent=(state.profile?.handle||state.user?.email||"?").slice(0,1).toUpperCase();
-  const loadingLabel=state.profileError?"Account unavailable":"Loading account…";
-  $("availableBalance").textContent=ready?money(state.side==="buy"?state.profile.cash_balance:state.profile.smus_balance):authenticated?loadingLabel:"Sign in to trade";
-  $("availableLabel").textContent=state.side==="buy"?"Available SMUSBucks":"Available SMUS";
-  $("yourSmusMini").textContent=ready?n(state.profile.smus_balance,4):authenticated?"Loading…":"—";
-  $("yourCashMini").textContent=ready?money(state.profile.cash_balance):authenticated?"Loading…":"—";
-  $("cashBalance").textContent=ready?money(state.profile.cash_balance):authenticated?loadingLabel:"—";
-  $("tokenBalance").textContent=ready?n(state.profile.smus_balance,4)+" SMUS":authenticated?loadingLabel:"—";
-  $("tradeSubmit").disabled=!ready||state.loading;
-  $("maxTradeButton").disabled=!ready||state.loading||Number(state.side==="buy"?state.profile?.cash_balance:state.profile?.smus_balance)<=0;
+  $("totalBlock").classList.toggle("hidden",!authenticated);
+  $("heroSignUp").classList.toggle("hidden",authenticated||!sb);
+  $("portfolioSignedOut").classList.toggle("hidden",authenticated);
+  $("portfolioStats").classList.toggle("hidden",!authenticated);
+  const waiting=state.profileError?"Unavailable":"…";
+  $("yourCashMini").textContent=ready?money(state.profile.cash_balance):authenticated?waiting:"—";
+  $("yourSmusMini").textContent=ready?n(state.profile.smus_balance,4):authenticated?waiting:"—";
+  $("cashBalance").textContent=ready?money(state.profile.cash_balance):waiting;
+  $("tokenBalance").textContent=ready?n(state.profile.smus_balance,4):waiting;
+  $("tokenWorth").textContent=ready&&state.market?"Worth "+money(Number(state.profile.smus_balance)*Number(state.market.price_sb))+" now":"";
   const available=state.side==="buy"?state.profile?.cash_balance:state.profile?.smus_balance;
+  // Signed-out visitors can press the button: it opens the sign-in card.
+  $("tradeSubmit").disabled=authenticated&&(!ready||state.loading);
+  $("maxTradeButton").disabled=!ready||state.loading||Number(available)<=0;
   $("tradeAmount").max=ready?String(available):"";
-  $("tradeSubmit").textContent=!authenticated?"Sign in to start trading":!ready?loadingLabel:state.loading?"Processing…":state.side==="buy"?"Buy SMUS":"Sell SMUS";
+  $("tradeSubmit").textContent=!authenticated?"Sign in to trade":!ready?(state.profileError?"Account unavailable":"Loading account…"):state.loading?"Processing…":state.side==="buy"?"Buy SMUS":"Sell SMUS";
   if(ready&&state.market){
     const value=Number(state.profile.cash_balance)+Number(state.profile.smus_balance)*Number(state.market.price_sb);
     $("portfolioValue").textContent=money(value);
-    $("portfolioPnl").textContent="Initial allowance: SB 10,000 · "+(value>=10000?"+":"")+money(value-10000)+" vs. start";
+    $("portfolioPnl").textContent=signed(value-10000)+" since you started";
+    $("portfolioPnl").className=toneOf(value-10000);
   }else{
-    $("portfolioValue").textContent=authenticated?loadingLabel:"Sign in to view";
-    $("portfolioPnl").textContent=authenticated?(state.profileError?"Your sign-in is active, but your paper profile could not be loaded.":"Loading your paper portfolio…"):"Your imaginary fortune awaits.";
+    $("portfolioValue").textContent=waiting;
+    $("portfolioPnl").textContent=state.profileError?"Your account couldn’t be loaded.":"";
+    $("portfolioPnl").className="";
   }
   quote();
 }
 function quote() {
   const amount=Number($("tradeAmount").value);
-  if(!Number.isFinite(amount)||amount<=0||!state.market){
-    state.minimumReceiveRaw=null;
-    $("quoteReceive").textContent="—";$("minimumReceive").textContent="—";$("quoteFee").textContent="—";$("priceImpact").textContent="—";$("impactWarning").classList.add("hidden");$("amountWarning").classList.add("hidden");return;
-  }
+  const clear=()=>{state.minimumReceiveRaw=null;["quoteReceive","minimumReceive","quoteFee","priceImpact"].forEach(id=>$(id).textContent="—");$("priceImpact").classList.remove("impact-high");$("impactWarning").classList.add("hidden");};
+  if(!Number.isFinite(amount)||amount<=0||!state.market){clear();$("amountWarning").classList.add("hidden");return;}
   const available=Number(state.side==="buy"?state.profile?.cash_balance:state.profile?.smus_balance);
   if(state.profile&&amount>available+1e-8){
-    state.minimumReceiveRaw=null;
-    $("quoteReceive").textContent="Exceeds available balance";$("minimumReceive").textContent="—";$("quoteFee").textContent="—";$("priceImpact").textContent="—";
-    $("amountWarning").textContent="That amount is greater than your available "+(state.side==="buy"?"SMUSBucks":"SMUS")+" balance.";
-    $("amountWarning").classList.remove("hidden");$("impactWarning").classList.add("hidden");return;
+    clear();
+    $("amountWarning").textContent="That’s more than you have. You can "+(state.side==="buy"?"spend up to "+money(available):"sell up to "+n(available,4)+" SMUS")+".";
+    $("amountWarning").classList.remove("hidden");return;
   }
   $("amountWarning").classList.add("hidden");
   const x=Number(state.market.pool_sb), y=Number(state.market.pool_smus), f=.005;
@@ -85,30 +92,41 @@ function quote() {
     impact=((amount/out)/Math.max(x/y,1e-12)-1)*100;
     $("quoteReceive").textContent=n(out,4)+" SMUS";
     $("minimumReceive").textContent=n(out*(1-tolerance),4)+" SMUS";
-    $("quoteFee").textContent=n(fee,4)+" SB";
   }else{
     const gross=x*amount/(y+amount);
     fee=gross*f;out=gross-fee;
     impact=(1-(out/amount)/Math.max(x/y,1e-12))*100;
-    $("quoteReceive").textContent=n(out,4)+" SB";
-    $("minimumReceive").textContent=n(out*(1-tolerance),8)+" SB";
-    $("quoteFee").textContent=money(fee);
+    $("quoteReceive").textContent="SB "+n(out,4);
+    $("minimumReceive").textContent="SB "+n(out*(1-tolerance),4);
   }
+  $("quoteFee").textContent="SB "+n(fee,4);
   state.minimumReceiveRaw=out*(1-tolerance);
-  $("priceImpact").textContent=n(impact,2)+"% approx.";
+  $("priceImpact").textContent=n(impact,2)+"%";
   $("priceImpact").classList.toggle("impact-high",impact>=5);
   $("impactWarning").classList.toggle("hidden",impact<5);
 }
 function setSide(side) {
   state.side=side; const buy=side==="buy";
-  $("buyTab").classList.toggle("active",buy); $("buyTab").classList.toggle("buy",buy);
-  $("sellTab").classList.toggle("active",!buy); $("sellTab").classList.toggle("sell",!buy);
+  $("buyTab").classList.toggle("active",buy); $("sellTab").classList.toggle("active",!buy);
   $("buyTab").setAttribute("aria-selected",String(buy)); $("sellTab").setAttribute("aria-selected",String(!buy));
-  $("amountLabel").textContent=buy?"You pay":"You sell"; $("amountUnit").textContent=buy?"SB":"SMUS";
-  $("availableLabel").textContent=buy?"Available SMUSBucks":"Available SMUS";
-  $("tradeAmount").value=""; $("tradeAmount").max=state.profile?String(buy?state.profile.cash_balance:state.profile.smus_balance):"";
-  $("amountWarning").classList.add("hidden");
+  $("amountLabel").textContent=buy?"SMUSBucks to spend":"SMUS to sell"; $("amountUnit").textContent=buy?"SB":"SMUS";
+  $("tradeAmount").value="";
   tradeMsg(""); updateAccount();
+}
+function setTab(tab) {
+  document.querySelectorAll(".mx-tabs [data-tab]").forEach(button=>{
+    const on=button.dataset.tab===tab;
+    button.classList.toggle("active",on);
+    button.setAttribute("aria-selected",String(on));
+    button.tabIndex=on?0:-1;
+    $(button.dataset.tab).classList.toggle("hidden",!on);
+  });
+}
+// Header links such as #history open the matching tab before scrolling to it.
+function showSection(hash) {
+  const id=String(hash||"").slice(1);
+  if(["leaderboard","activity","history"].includes(id)){setTab(id);$(id).parentElement.scrollIntoView({block:"start"});}
+  else if(id==="portfolio")$("portfolio").scrollIntoView({block:"start"});
 }
 async function loadProfile(userId=state.user?.id,generation=authGeneration) {
   if(!userId){state.profile=null;state.profileError=null;updateAccount();return null;}
@@ -123,7 +141,7 @@ async function loadProfile(userId=state.user?.id,generation=authGeneration) {
       if(repaired.error)throw repaired.error;
       data=repaired.data;
       if(Array.isArray(data))data=data[0]||null;
-      if(!data)throw new Error("Your sign-in is active, but no paper profile exists yet. Run the account reliability migration in Supabase SQL Editor.");
+      if(!data)throw new Error("You’re signed in, but your account has no profile yet. Run the account reliability migration in the Supabase SQL Editor.");
     }
     if(state.user?.id!==userId||generation!==authGeneration)return null;
     state.profile=data;state.profileError=null;updateAccount();drawHistory();updatePerformance();
@@ -205,7 +223,7 @@ async function loadMarket() {
     state.leaderboardError=marketResult.error;
     state.historyError=userId?marketResult.error:null;
     state.historyLoading=false;
-    $("marketDataStatus").textContent="Market data unavailable: "+(marketResult.error.message||"database request failed");
+    $("marketDataStatus").textContent="Couldn’t load the market: "+(marketResult.error.message||"database request failed");
     $("marketDataStatus").classList.add("error");
     drawLeaders();drawHistory();updatePerformance();
     return;
@@ -232,7 +250,7 @@ async function loadMarket() {
     optionalRead(sb.rpc("get_smus_market_24h_stats"),"24-hour market statistics"),
     userId?optionalRead(loadAllUserTrades(userId),"Account trade history"):Promise.resolve({data:[],error:null})
   ]);
-  if(generation!==marketLoadGeneration||state.user?.id!==userId)return;
+  if(generation!==marketLoadGeneration||(state.user?.id||null)!==userId)return;
   state.ticksError=tasks[0].error;
   state.tradesError=tasks[1].error;
   state.historyError=tasks[3].error;
@@ -243,7 +261,7 @@ async function loadMarket() {
   if(!userId)state.historyError=null;
 
   await loadLeaderboard(price,generation);
-  if(generation!==marketLoadGeneration||state.user?.id!==userId)return;
+  if(generation!==marketLoadGeneration||(state.user?.id||null)!==userId)return;
 
   let volume=0,tradeCount=0,high=price,low=price;
   if(!tasks[2].error&&tasks[2].data){
@@ -270,54 +288,52 @@ async function loadMarket() {
       console.warn("24-hour market stats fallback failed:",error);
     }
   }
-  if(generation!==marketLoadGeneration||state.user?.id!==userId)return;
+  if(generation!==marketLoadGeneration||(state.user?.id||null)!==userId)return;
 
   $("currentPrice").textContent="SB "+n(price,4);
-  $("priceCaption").textContent=n(price,4)+" SB";
-  $("poolPrice").textContent=n(price,4)+" SB";
   $("marketCap").textContent=money(price*Number(m.total_supply));
   $("volume24h").textContent=money(volume);
-  $("dayHigh").textContent=money(high);
-  $("dayLow").textContent=money(low);
+  $("dayHigh").textContent="SB "+n(high,4);
+  $("dayLow").textContent="SB "+n(low,4);
   $("tradeCount24h").textContent=tradeCount.toLocaleString("en-CA");
   $("totalSupply").textContent=Number(m.total_supply).toLocaleString("en-CA");
   $("poolLiquidity").textContent=money(m.pool_sb);
 
-  const dayTicks=state.ticks.filter(t=>new Date(t.created_at).getTime()>Date.now()-86400000).map(t=>Number(t.price_sb));
-  const baseline=dayTicks.length?dayTicks[0]:price;
-  const change=baseline?((price/baseline)-1)*100:0;
+  // Compare with the price 24 hours ago: the last tick before then, or the first one since.
+  const dayStart=Date.now()-86400000;
+  const before=state.ticks.filter(t=>new Date(t.created_at).getTime()<=dayStart).pop();
+  const baseline=Number((before||state.ticks[0])?.price_sb)||price;
+  const change=((price/baseline)-1)*100;
   const changeEl=$("priceChange");
-  changeEl.className="price-change "+(change>.0001?"positive":change<-.0001?"negative":"neutral");
-  changeEl.innerHTML=(change>0?"+":"")+n(change,2)+"% <small>24H</small>";
-  $("chartRange").textContent=state.ticks.length?state.range.toUpperCase()+" PRICE HISTORY":"AWAITING FIRST TRADE";
-  $("chartEmpty").textContent=state.ticksError
-    ?"Price history unavailable. Current market pricing is still available."
-    :"No trades yet. The market is waiting for its first imaginary investor.";
+  changeEl.className="mx-change "+(change>.005?"positive":change<-.005?"negative":"");
+  changeEl.textContent=(change>.005?"▲ ":change<-.005?"▼ ":"")+n(Math.abs(change),2)+"% in 24h";
+  $("chartEmpty").textContent=state.ticksError?"The price history couldn’t be loaded.":"No trades yet.";
   $("chartEmpty").classList.toggle("hidden",state.ticks.length>0);
   const partialFailure=Boolean(state.ticksError||state.tradesError||state.historyError||state.leaderboardError||state.marketStatsError);
-  $("marketDataStatus").textContent=(partialFailure?"Market connected · some panels unavailable":"Market data live")+" · "+new Date().toLocaleTimeString();
+  $("marketDataStatus").textContent=(partialFailure?"Some sections couldn’t load. ":"")+"Updated "+new Date().toLocaleTimeString("en-CA",{hour:"numeric",minute:"2-digit"});
   $("marketDataStatus").classList.toggle("error",partialFailure);
   drawChart();drawTrades();drawLeaders();drawHistory();updatePerformance();updateAccount();
 }
+function emptyRow(text) { return '<tr><td colspan="5" class="mx-empty">'+text+'</td></tr>'; }
+function sideCell(side) { return '<td class="c-side '+(side==="buy"?"buy-side":"sell-side")+'">'+(side==="buy"?"Bought":"Sold")+'</td>'; }
 function drawTrades() {
   const body=$("recentTrades");
-  if(state.tradesError){body.innerHTML='<tr><td colspan="5" class="empty-row">Trade tape unavailable: '+esc(state.tradesError.message||"database request failed")+'</td></tr>';return;}
-  if(!state.trades.length){body.innerHTML='<tr><td colspan="5" class="empty-row">No trades yet. Be the first imaginary market participant.</td></tr>';return;}
-  body.innerHTML=state.trades.map(t=>'<tr><td>@'+esc(t.trader_handle)+'</td><td class="'+(t.side==="buy"?"buy-side":"sell-side")+'">'+t.side.toUpperCase()+'</td><td>'+n(t.smus_amount,4)+'</td><td>SB '+n(t.price_sb,4)+'</td><td>'+new Date(t.created_at).toLocaleString()+'</td></tr>').join("");
+  if(state.tradesError){body.innerHTML=emptyRow("Recent trades couldn’t be loaded: "+esc(state.tradesError.message||"database request failed"));return;}
+  if(!state.trades.length){body.innerHTML=emptyRow("No trades yet. Be the first.");return;}
+  body.innerHTML=state.trades.map(t=>'<tr><td class="c-main">@'+esc(t.trader_handle)+'</td>'+sideCell(t.side)+'<td class="c-qty">'+n(t.smus_amount,4)+'<i> SMUS</i></td><td class="c-end">SB '+n(t.price_sb,4)+'<i> each</i></td><td class="c-sub">'+when(t.created_at)+'</td></tr>').join("");
 }
 function drawHistory() {
   const body=$("accountHistory");
-  if(!state.user){body.innerHTML='<tr><td colspan="5" class="empty-row">Sign in to see your paper trade history.</td></tr>';return;}
-  if(!state.profile){body.innerHTML='<tr><td colspan="5" class="empty-row">'+(state.profileError?'Your sign-in is active, but your paper profile is unavailable.':'Loading your account history…')+'</td></tr>';return;}
-  if(state.historyError){body.innerHTML='<tr><td colspan="5" class="empty-row">Trade history unavailable: '+esc(state.historyError.message||"database request failed")+'</td></tr>';return;}
-  if(state.historyLoading){body.innerHTML='<tr><td colspan="5" class="empty-row">Loading account history…</td></tr>';return;}
-  if(!state.history.length){body.innerHTML='<tr><td colspan="5" class="empty-row">No paper trades yet. Your completed trades will appear here.</td></tr>';return;}
-  body.innerHTML=state.history.map(t=>'<tr><td>'+new Date(t.created_at).toLocaleString()+'</td><td class="'+(t.side==="buy"?"buy-side":"sell-side")+'">'+t.side.toUpperCase()+'</td><td>'+n(t.smus_amount,4)+'</td><td>'+money(t.sb_amount)+'</td><td>'+n(t.price_sb,5)+' SB</td></tr>').join("");
+  if(!state.user){body.innerHTML=emptyRow("Sign in to see your trades.");return;}
+  if(!state.profile){body.innerHTML=emptyRow(state.profileError?"Your account couldn’t be loaded.":"Loading your trades…");return;}
+  if(state.historyError){body.innerHTML=emptyRow("Your trades couldn’t be loaded: "+esc(state.historyError.message||"database request failed"));return;}
+  if(state.historyLoading){body.innerHTML=emptyRow("Loading your trades…");return;}
+  if(!state.history.length){body.innerHTML=emptyRow("You haven’t traded yet.");return;}
+  body.innerHTML=state.history.map(t=>'<tr><td class="c-sub">'+when(t.created_at)+'</td>'+sideCell(t.side)+'<td class="c-qty">'+n(t.smus_amount,4)+'<i> SMUS</i></td><td class="c-main">'+money(t.sb_amount)+'</td><td class="c-end">SB '+n(t.price_sb,4)+'<i> each</i></td></tr>').join("");
 }
 function updatePerformance() {
   if(!state.user||!state.profile||!state.market){
-    const message=!state.user?"Sign in to view":"Loading account data…";
-    $("realizedPnl").textContent=message;$("unrealizedPnl").textContent=message;$("averageEntry").textContent="—";return;
+    ["realizedPnl","unrealizedPnl"].forEach(id=>{$(id).textContent="…";$(id).className="";});$("averageEntry").textContent="—";return;
   }
   if(state.historyError){
     $("realizedPnl").textContent="Unavailable";$("unrealizedPnl").textContent="Unavailable";$("averageEntry").textContent="—";return;
@@ -336,19 +352,19 @@ function updatePerformance() {
   const average=units>0?cost/units:0;
   const unrealized=Number(state.profile.smus_balance)*Number(state.market.price_sb)-cost;
   const realizedEl=$("realizedPnl"),unrealizedEl=$("unrealizedPnl");
-  realizedEl.textContent=(realized>=0?"+":"")+money(realized);unrealizedEl.textContent=(unrealized>=0?"+":"")+money(unrealized);
-  realizedEl.className=realized>=0?"positive":"negative";unrealizedEl.className=unrealized>=0?"positive":"negative";
-  $("averageEntry").textContent=units>0?n(average,5)+" SB":"—";
+  realizedEl.textContent=signed(realized);unrealizedEl.textContent=signed(unrealized);
+  realizedEl.className=toneOf(realized);unrealizedEl.className=toneOf(unrealized);
+  $("averageEntry").textContent=units>0?"SB "+n(average,4):"—";
 }
 function drawLeaders() {
   const root=$("leaderboardRows");
   if(!state.leaders.length){
-    root.innerHTML=state.leaderboardError
-      ?'<div class="empty-row">Leaderboard unavailable: '+esc(state.leaderboardError.message||"database request failed")+'</div>'
-      :'<div class="empty-row">No traders yet. Create an account to start the market.</div>';
+    root.innerHTML='<div class="mx-empty">'+(state.leaderboardError
+      ?"The leaderboard couldn’t be loaded: "+esc(state.leaderboardError.message||"database request failed")
+      :"No traders yet. Create an account to be the first.")+'</div>';
     return;
   }
-  root.innerHTML=state.leaders.map((p,i)=>'<div class="leader-row"><div class="leader-left"><span class="rank">#'+(p.rank||i+1)+'</span><span class="trader-avatar">'+esc(p.handle.slice(0,1).toUpperCase())+'</span><span class="leader-handle">@'+esc(p.handle)+(state.user?.id===p.id?" <small>(you)</small>":"")+'</span></div><b class="leader-value">'+money(p.value)+'</b></div>').join("");
+  root.innerHTML='<ol class="mx-leaders">'+state.leaders.map((p,i)=>'<li'+(state.user?.id===p.id?' class="you"':'')+'><span class="rank">'+(p.rank||i+1)+'</span><span class="who">@'+esc(p.handle)+(state.user?.id===p.id?" <small>You</small>":"")+'</span><b>'+money(p.value)+'</b></li>').join("")+'</ol>';
 }
 function drawChart() {
   const canvas=$("priceChart"),rect=canvas.getBoundingClientRect();
@@ -375,32 +391,44 @@ function drawChart() {
   }
   const lo=Math.min(...vals),hi=Math.max(...vals);
   const pad=Math.max((hi-lo)*.18,hi*.001,.00001),low=lo-pad,high=hi+pad;
-  $("chartHigh").textContent=n(high,4);$("chartMid").textContent=n((high+low)/2,4);$("chartLow").textContent=n(low,4);
 
-  const left=48,right=14,top=16,bottom=18,pw=Math.max(1,w-left-right),ph=Math.max(1,h-top-bottom);
-  ctx.strokeStyle="rgba(170,210,230,.12)";ctx.lineWidth=1;
+  const digits=high-low<.0005?6:high-low<.005?5:4;
+  ctx.font='11px "DM Mono",monospace';
+  const left=Math.ceil(ctx.measureText(n(high,digits)).width)+10,right=8,top=10,bottom=24;
+  const pw=Math.max(1,w-left-right),ph=Math.max(1,h-top-bottom);
+  ctx.lineWidth=1;ctx.textBaseline="middle";
   for(let i=0;i<4;i++){
     const y=top+(ph/3)*i;
+    ctx.strokeStyle="rgba(160,190,225,.13)";
     ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();
+    ctx.fillStyle="#8c99ae";ctx.textAlign="left";ctx.fillText(n(high-(high-low)*i/3,digits),0,y);
+  }
+  // Points are spaced by trade, so only the first and last times are labelled.
+  if(visible.length>1){
+    ctx.fillStyle="#8c99ae";
+    ctx.textAlign="left";ctx.fillText(when(visible[0].created_at),left,h-8);
+    ctx.textAlign="right";ctx.fillText(when(visible[visible.length-1].created_at),w-right,h-8);
   }
   const pts=visible.map((point,i)=>({
     ...point,
-    x:left+(visible.length===1?pw/2:i/(visible.length-1)*pw),
+    x:left+(visible.length===1?pw:i/(visible.length-1)*pw),
     y:top+(high-point.price)/(high-low)*ph
   }));
   state.chartPoints=pts;
   if(state.chartHoverIndex>=pts.length)state.chartHoverIndex=-1;
 
-  const grad=ctx.createLinearGradient(0,top,0,h);
-  grad.addColorStop(0,"rgba(104,225,238,.23)");
-  grad.addColorStop(1,"rgba(104,225,238,0)");
-  ctx.beginPath();ctx.moveTo(pts[0].x,h-bottom);
-  pts.forEach(p=>ctx.lineTo(p.x,p.y));
-  ctx.lineTo(pts[pts.length-1].x,h-bottom);ctx.closePath();ctx.fillStyle=grad;ctx.fill();
+  // A single price is drawn as a flat line across the chart.
+  const line=pts.length===1?[{x:left,y:pts[0].y},{x:left+pw,y:pts[0].y}]:pts;
+  const grad=ctx.createLinearGradient(0,top,0,top+ph);
+  grad.addColorStop(0,"rgba(134,223,232,.22)");
+  grad.addColorStop(1,"rgba(134,223,232,0)");
+  ctx.beginPath();ctx.moveTo(line[0].x,top+ph);
+  line.forEach(p=>ctx.lineTo(p.x,p.y));
+  ctx.lineTo(line[line.length-1].x,top+ph);ctx.closePath();ctx.fillStyle=grad;ctx.fill();
 
   ctx.beginPath();
-  pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
-  ctx.strokeStyle="#74e8ef";ctx.lineWidth=2.25;ctx.lineJoin="round";ctx.stroke();
+  line.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
+  ctx.strokeStyle="#86dfe8";ctx.lineWidth=2.25;ctx.lineJoin="round";ctx.stroke();
 
   const last=pts[pts.length-1];
   ctx.beginPath();ctx.arc(last.x,last.y,4,0,Math.PI*2);ctx.fillStyle="#dff36a";ctx.fill();
@@ -408,9 +436,8 @@ function drawChart() {
     const p=pts[state.chartHoverIndex];
     ctx.save();
     ctx.strokeStyle="rgba(223,243,106,.42)";ctx.setLineDash([4,5]);ctx.lineWidth=1;
-    ctx.beginPath();ctx.moveTo(p.x,top);ctx.lineTo(p.x,h-bottom);ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.shadowColor="#dff36a";ctx.shadowBlur=16;ctx.fillStyle="#dff36a";
+    ctx.beginPath();ctx.moveTo(p.x,top);ctx.lineTo(p.x,top+ph);ctx.stroke();
+    ctx.setLineDash([]);ctx.fillStyle="#dff36a";
     ctx.beginPath();ctx.arc(p.x,p.y,5.5,0,Math.PI*2);ctx.fill();ctx.restore();
   }
 }
@@ -429,7 +456,7 @@ function moveChartTooltip(event) {
   state.chartHoverIndex=nearest;
   const point=state.chartPoints[nearest];
   const date=new Date(point.created_at);
-  tip.textContent=date.toLocaleString("en-CA",{dateStyle:"medium",timeStyle:"medium"})+" · "+n(point.price,6)+" SB / SMUS";
+  tip.textContent="SB "+n(point.price,6)+"\n"+date.toLocaleString("en-CA",{dateStyle:"medium",timeStyle:"short"});
   tip.classList.remove("hidden");
   const localX=rect.left-wrapRect.left+point.x;
   const localY=rect.top-wrapRect.top+point.y;
@@ -449,9 +476,9 @@ async function trade(e) {
   const amount=Number($("tradeAmount").value);
   const available=Number(side==="buy"?state.profile.cash_balance:state.profile.smus_balance);
   if(!Number.isFinite(amount)||amount<=0){tradeMsg("Enter an amount greater than zero.",true);return;}
-  if(amount>available+1e-8){tradeMsg("That amount is greater than your available "+(side==="buy"?"SMUSBucks":"SMUS")+" balance.",true);return;}
+  if(amount>available+1e-8){tradeMsg("That’s more "+(side==="buy"?"SMUSBucks":"SMUS")+" than you have.",true);return;}
   const minimum=Number(state.minimumReceiveRaw);
-  if(!Number.isFinite(minimum)||minimum<=0){tradeMsg("Could not calculate a safe minimum received amount. Refresh and try again.",true);return;}
+  if(!Number.isFinite(minimum)||minimum<=0){tradeMsg("The price couldn’t be worked out. Refresh and try again.",true);return;}
   state.loading=true;updateAccount();tradeMsg("");
   let result;
   try{
@@ -461,15 +488,24 @@ async function trade(e) {
   }
   state.loading=false;
   const {data,error}=result;
-  if(error){updateAccount();tradeMsg(error.message||"Trade could not be completed.",true);return;}
-  try{await loadProfile();await loadMarket();$("tradeAmount").value="";toast((side==="buy"?"Bought ":"Sold ")+n(data.smus_amount,4)+" SMUS");tradeMsg("Trade complete. "+(side==="buy"?"You received ":"You sold ")+n(data.smus_amount,4)+" SMUS. Execution price: "+n(data.execution_price,4)+" SB.");}
-  catch(err){tradeMsg("Trade submitted, but refreshing the display failed: "+err.message,true);}
+  if(error){
+    updateAccount();
+    if(/slippage/i.test(error.message||"")){
+      tradeMsg("The price moved past your limit, so nothing was traded. Check the new amount and try again.",true);
+      loadMarket().catch(err=>console.warn("Market refresh after a cancelled trade failed:",err));
+    }else tradeMsg(error.message||"Trade could not be completed.",true);
+    return;
+  }
+  $("tradeAmount").value="";quote();
+  const done=(side==="buy"?"Bought ":"Sold ")+n(data.smus_amount,4)+" SMUS";
+  try{await loadProfile();await loadMarket();toast(done);tradeMsg(done+" for "+money(data.sb_amount)+".");}
+  catch(err){tradeMsg(done+", but the page couldn’t refresh: "+err.message,true);}
 }
 async function authSubmit(e) {
   e.preventDefault();if(!sb)return;
   const mode=$("authForm").dataset.mode||"create",email=$("emailInput").value.trim(),password=$("passwordInput").value,handle=$("handleInput").value.trim();
   $("authSubmit").disabled=true;
-  authMsg(mode==="create"?"Creating your paper account…":"Signing in…");
+  authMsg(mode==="create"?"Creating your account…":"Signing in…");
   try{
     let session=null;
     if(mode==="create"){
@@ -490,12 +526,12 @@ async function authSubmit(e) {
 
     // Do not rely solely on onAuthStateChange to close the sign-in screen.
     // Process the session returned by Supabase directly as well.
-    authMsg("Signed in. Loading your paper account…");
+    authMsg("Signed in. Loading your account…");
     await sessionChanged(session);
     if(state.user){
       authMsg(state.profile?"":"Signed in, but account data needs attention.",!state.profile);
       $("passwordInput").value="";
-      toast(mode==="create"?"Welcome to the imaginary economy.":"Signed in successfully.");
+      toast(mode==="create"?"Welcome to SMUSCoin.":"Signed in.");
     }
   }catch(err){
     const rateLimited = err.code === "over_email_send_rate_limit" || /email rate limit exceeded/i.test(err.message || "");
@@ -551,25 +587,52 @@ async function init() {
   $("buyTab").addEventListener("click",()=>setSide("buy"));
   $("sellTab").addEventListener("click",()=>setSide("sell"));
   $("tradeAmount").addEventListener("input",quote);
+  $("tradeSubmit").addEventListener("click",event=>{if(sb&&!state.user){event.preventDefault();openAuth("login");}});
   $("maxTradeButton").addEventListener("click",()=>{
     if(!state.profile||state.loading)return;
     const value=Number(state.side==="buy"?state.profile.cash_balance:state.profile.smus_balance);
     if(!Number.isFinite(value)||value<=0){tradeMsg("There is no available balance to use.",true);return;}
     $("tradeAmount").value=value.toFixed(8).replace(/\.?0+$/,"");
-    quote();tradeMsg("Maximum available amount filled.");
+    quote();tradeMsg("");
   });
   $("priceChart").addEventListener("pointermove",moveChartTooltip);
   $("priceChart").addEventListener("pointerleave",hideChartTooltip);
   $("priceChart").addEventListener("focus",()=>{if(state.chartPoints.length){state.chartHoverIndex=state.chartPoints.length-1;drawChart();}});
   $("priceChart").addEventListener("blur",hideChartTooltip);
   $("slippageSelect").addEventListener("change",quote);
-  document.querySelectorAll(".chart-ranges button").forEach(button=>button.addEventListener("click",()=>{
+  document.querySelectorAll(".mx-ranges button").forEach(button=>button.addEventListener("click",()=>{
     state.range=button.dataset.range;
     state.chartHoverIndex=-1;$("chartTooltip").classList.add("hidden");
-    document.querySelectorAll(".chart-ranges button").forEach(item=>item.classList.toggle("active",item===button));
-    $("chartRange").textContent=state.range.toUpperCase()+" PRICE HISTORY";drawChart();
+    document.querySelectorAll(".mx-ranges button").forEach(item=>{item.classList.toggle("active",item===button);item.setAttribute("aria-pressed",String(item===button));});
+    drawChart();
   }));
-  $("signInButton").addEventListener("click",()=>{setAuthMode("login");showAuth(true);});
+  $("signInButton").addEventListener("click",()=>openAuth("login"));
+  $("portfolioSignIn").addEventListener("click",()=>openAuth("login"));
+  $("heroSignUp").addEventListener("click",()=>openAuth("create"));
+  $("howButton").addEventListener("click",()=>{
+    const hidden=$("howItWorks").classList.toggle("hidden");
+    $("howButton").setAttribute("aria-expanded",String(!hidden));
+    $("howButton").textContent=hidden?"How it works":"Hide how it works";
+  });
+  const tabs=[...document.querySelectorAll(".mx-tabs [data-tab]")];
+  tabs.forEach((button,i)=>{
+    button.addEventListener("click",()=>setTab(button.dataset.tab));
+    button.addEventListener("keydown",event=>{
+      const step=event.key==="ArrowRight"?1:event.key==="ArrowLeft"?-1:0;
+      if(!step)return;
+      event.preventDefault();
+      const next=tabs[(i+step+tabs.length)%tabs.length];
+      next.focus();setTab(next.dataset.tab);
+    });
+  });
+  document.querySelectorAll('.main-nav a[href^="#"]').forEach(link=>link.addEventListener("click",event=>{
+    const hash=link.getAttribute("href");
+    if(hash==="#market")return;
+    event.preventDefault();history.replaceState(null,"",hash);showSection(hash);
+  }));
+  window.addEventListener("hashchange",()=>showSection(location.hash));
+  document.addEventListener("keydown",event=>{if(event.key==="Escape")showAuth(false);});
+  showSection(location.hash);
   $("signOutButton").addEventListener("click",async()=>{try{const {error}=await sb.auth.signOut();if(error)throw error;toast("Signed out.");}catch(err){toast("Could not sign out: "+err.message);}});
   $("accountButton").addEventListener("click",()=>$("portfolio").scrollIntoView({behavior:"smooth"}));
   $("guestButton").addEventListener("click",()=>showAuth(false));
@@ -579,12 +642,14 @@ async function init() {
     $("backendNotice").classList.remove("hidden");
     $("authSubmit").disabled=true;
     $("authSubmit").textContent="Supabase setup required";
+    $("heroSignUp").classList.add("hidden");
     $("authMessage").textContent=configError
       ? "Invalid Supabase configuration: "+configError.message
       : "Configure supabase-config.js after creating the project and running the database setup script.";
     $("marketDataStatus").textContent=configError?"Supabase configuration error":"Supabase setup required";
     $("marketDataStatus").classList.add("error");
     $("tradeSubmit").textContent="Backend setup required";
+    $("tradeSubmit").disabled=true;
     $("chartEmpty").classList.remove("hidden");
     drawChart();
     return;
