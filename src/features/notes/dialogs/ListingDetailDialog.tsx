@@ -88,7 +88,10 @@ export function ListingDetailDialog({ dialog, onClose }: { dialog: NotesDialog; 
                 </Button>
               )}
               {canBuy && (
-                <Button variant="primary" onClick={needAccount(() => openDialog({ kind: 'purchase', listing }))}>
+                <Button
+                  variant="primary"
+                  onClick={needAccount(() => openDialog({ kind: 'purchase', listing }))}
+                >
                   {user ? 'Buy for ' + sb(listing.price_sb) : 'Sign in to buy'}
                 </Button>
               )}

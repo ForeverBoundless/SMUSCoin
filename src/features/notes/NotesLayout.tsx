@@ -41,9 +41,9 @@ function HowItWorks() {
         ))}
       </dl>
       <p className="text-sm leading-relaxed text-muted">
-        Only sell notes you wrote yourself: no teacher materials, tests, assignments or answer keys, and nothing about
-        specific, identifiable people. SmusBucks can’t be bought, cashed out or exchanged for real money. Purchases and
-        swaps can’t be refunded.
+        Only sell notes you wrote yourself: no teacher materials, tests, assignments or answer keys, and
+        nothing about specific, identifiable people. SmusBucks can’t be bought, cashed out or exchanged for
+        real money. Purchases and swaps can’t be refunded.
       </p>
     </div>
   );
@@ -81,7 +81,8 @@ export function NotesLayout() {
 
   const openListings = mine.data?.listings.filter(isOpen).length ?? 0;
   const assetCount = mine.data?.assets.length ?? 0;
-  const pendingIncoming = offers.data?.filter((o) => o.recipient_id === userId && o.status === 'pending').length ?? 0;
+  const pendingIncoming =
+    offers.data?.filter((o) => o.recipient_id === userId && o.status === 'pending').length ?? 0;
 
   return (
     <NotesContext.Provider value={actions}>

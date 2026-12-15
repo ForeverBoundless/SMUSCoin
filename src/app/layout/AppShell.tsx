@@ -1,20 +1,9 @@
 import { Outlet, ScrollRestoration, useNavigation } from 'react-router';
 import { Notice } from '@/components/ui';
 import { useAuth } from '@/features/auth/auth-context';
+import { DisclosureBar } from './DisclosureBar';
 import { Footer } from './Footer';
 import { Header } from './Header';
-
-function DisclosureBar() {
-  return (
-    <div className="flex items-center justify-center gap-2.5 bg-lime px-3 py-2 text-center font-mono text-[10px] font-medium sm:text-[11px] tracking-[0.08em] text-lime-ink">
-      <span
-        aria-hidden
-        className="inline-block size-[7px] shrink-0 rounded-full bg-[#4d913d] motion-safe:animate-pulse-dot"
-      />
-      Play money only. SmusBucks have no real-world value.
-    </div>
-  );
-}
 
 function NavigationProgress() {
   const navigation = useNavigation();

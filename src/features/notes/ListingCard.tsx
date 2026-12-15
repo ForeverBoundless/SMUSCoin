@@ -30,9 +30,16 @@ export function FileArt({ className }: { className?: string }) {
 export function ListingCover({ listing, className }: { listing: ListingRow; className?: string }) {
   const image = safeImageUrl(listing.image_url);
   return (
-    <div className={cn('grid aspect-[16/10] place-items-center overflow-hidden bg-inset text-faint', className)}>
+    <div
+      className={cn('grid aspect-[16/10] place-items-center overflow-hidden bg-inset text-faint', className)}
+    >
       {image ? (
-        <img src={image} alt={listing.image_alt || listing.title} loading="lazy" className="size-full object-cover" />
+        <img
+          src={image}
+          alt={listing.image_alt || listing.title}
+          loading="lazy"
+          className="size-full object-cover"
+        />
       ) : (
         <FileArt className="h-16" />
       )}

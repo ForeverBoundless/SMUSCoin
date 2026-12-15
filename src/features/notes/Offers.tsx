@@ -20,11 +20,17 @@ export function Offers() {
   const toast = useToast();
   const act = useMutation({
     mutationFn: (action: Action) =>
-      action.kind === 'cancel' ? cancelOffer(action.offerId) : respondToOffer(action.offerId, action.kind === 'accept'),
+      action.kind === 'cancel'
+        ? cancelOffer(action.offerId)
+        : respondToOffer(action.offerId, action.kind === 'accept'),
   });
 
   if (!user) {
-    return <SignInPrompt title="Sign in to see your offers">Swap offers you send and receive show up here.</SignInPrompt>;
+    return (
+      <SignInPrompt title="Sign in to see your offers">
+        Swap offers you send and receive show up here.
+      </SignInPrompt>
+    );
   }
   if (offers.isPending) {
     return (
@@ -98,12 +104,16 @@ export function Offers() {
           {incoming ? 'In return you’d get' : 'In return you’re giving'}: <b>{given}</b>
         </p>
         {o.message && (
-          <p className="mt-2 rounded-lg bg-inset px-3 py-2 text-sm whitespace-pre-line text-ink/85">{o.message}</p>
+          <p className="mt-2 rounded-lg bg-inset px-3 py-2 text-sm whitespace-pre-line text-ink/85">
+            {o.message}
+          </p>
         )}
         {pending &&
           (incoming ? (
             <div className="mt-3">
-              <p className="text-[13px] text-muted">Accepting swaps the files straight away. This can’t be undone.</p>
+              <p className="text-[13px] text-muted">
+                Accepting swaps the files straight away. This can’t be undone.
+              </p>
               <div className="mt-2 flex flex-wrap justify-end gap-2">
                 <Button
                   size="sm"

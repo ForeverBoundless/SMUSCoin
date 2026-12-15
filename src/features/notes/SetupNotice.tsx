@@ -5,8 +5,8 @@ export function SetupNotice() {
   return (
     <Notice tone="error" title="The notes database isn’t set up yet.">
       <p>
-        Supabase has no <code className="font-mono">public.marketplace_listings</code> table. Run the marketplace
-        migration after the base schema and account-reliability migration, then refresh this page.
+        Supabase has no <code className="font-mono">public.marketplace_listings</code> table. Run the
+        marketplace migration after the base schema and account-reliability migration, then refresh this page.
       </p>
       <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
         <a

@@ -62,7 +62,10 @@ function OfferForm({ listing, onClose }: { listing: ListingRow; onClose: () => v
     message ??
     (swappable.length
       ? null
-      : { text: 'You need a file of your own to swap. Press “Sell notes” to upload one first.', error: true });
+      : {
+          text: 'You need a file of your own to swap. Press “Sell notes” to upload one first.',
+          error: true,
+        });
 
   return (
     <form onSubmit={submit} className="grid gap-4">

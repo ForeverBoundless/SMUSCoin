@@ -8,7 +8,15 @@ import { useAuth } from '@/features/auth/auth-context';
 import { errorMessage } from '@/lib/api/errors';
 import { isOpen, removeAssetFile, saveListing, type SaveListingInput } from '@/lib/api/notes';
 import { cn } from '@/lib/cn';
-import { COURSE_MAX_LENGTH, NOTES_CATEGORY, cleanCourse, courseFromTags, isNotesCategory, plainTags, tagsWithCourse } from '@/lib/course';
+import {
+  COURSE_MAX_LENGTH,
+  NOTES_CATEGORY,
+  cleanCourse,
+  courseFromTags,
+  isNotesCategory,
+  plainTags,
+  tagsWithCourse,
+} from '@/lib/course';
 import { fileSize } from '@/lib/format';
 import type { AssetFileRow, ListingRow } from '@/types/database';
 import { useMyNotes, useRefreshNotes } from '../hooks';
@@ -74,14 +82,20 @@ function ListingForm({
     try {
       const result = await remove.mutateAsync(file);
       if (result.storageCleanupFailed) {
-        toast.show('File detached from the item, but storage cleanup failed. Contact the site maintainer.', 'error');
+        toast.show(
+          'File detached from the item, but storage cleanup failed. Contact the site maintainer.',
+          'error',
+        );
       } else {
         setMessage({ text: 'File removed.', error: false });
       }
       await refresh(user.id);
     } catch (error) {
       setMessage({
-        text: errorMessage(error, 'Could not remove this file. Take the listing off sale before removing its last file.'),
+        text: errorMessage(
+          error,
+          'Could not remove this file. Take the listing off sale before removing its last file.',
+        ),
         error: true,
       });
     }
@@ -289,7 +303,10 @@ function ListingForm({
           <ChevronDown aria-hidden className="size-4 transition-transform group-open:rotate-180" />
         </summary>
         <div className="mt-3 grid gap-4">
-          <Field label="Category" hint="Most listings are Notes. Change it for study guides, flashcards and so on.">
+          <Field
+            label="Category"
+            hint="Most listings are Notes. Change it for study guides, flashcards and so on."
+          >
             {({ id, describedBy }) => (
               <>
                 <Input
@@ -363,7 +380,11 @@ function ListingForm({
 }
 
 /** Waits for the user's items, so a form for an existing item starts with its name. */
-function ListingFormLoader(props: { listing: ListingRow | null; initialAssetId: string | null; onClose: () => void }) {
+function ListingFormLoader(props: {
+  listing: ListingRow | null;
+  initialAssetId: string | null;
+  onClose: () => void;
+}) {
   const { user } = useAuth();
   const mine = useMyNotes(user?.id ?? null);
   if (mine.isPending) return <Skeleton className="h-64 w-full" />;

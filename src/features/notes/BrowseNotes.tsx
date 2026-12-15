@@ -41,7 +41,10 @@ export function BrowseNotes() {
   // Typing waits for a 250 ms pause before searching, as before.
   const search = useDebouncedValue(sanitizeSearch(searchText));
   const course = useDebouncedValue(cleanCourse(courseText));
-  const filters = useMemo<ListingFilters>(() => ({ search, course, category, sort }), [search, course, category, sort]);
+  const filters = useMemo<ListingFilters>(
+    () => ({ search, course, category, sort }),
+    [search, course, category, sort],
+  );
   const listings = useListings(filters);
   const listingsError = listings.error;
   const rows = useMemo(() => listings.data?.pages.flatMap((p) => p.rows) ?? [], [listings.data]);
@@ -60,7 +63,10 @@ export function BrowseNotes() {
     <section aria-label="Browse notes">
       <div className="mb-4 grid gap-2 sm:grid-cols-[minmax(0,2fr)_minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)]">
         <div className="relative">
-          <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-faint" />
+          <Search
+            aria-hidden
+            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-faint"
+          />
           <Input
             type="search"
             maxLength={80}
@@ -126,7 +132,9 @@ export function BrowseNotes() {
             )
           }
         >
-          {filtered ? 'Try a different word, course or category.' : 'Be the first to put your notes up for sale.'}
+          {filtered
+            ? 'Try a different word, course or category.'
+            : 'Be the first to put your notes up for sale.'}
         </EmptyState>
       ) : (
         <>
@@ -151,7 +159,9 @@ export function BrowseNotes() {
                       ) : (
                         listing.allow_trade && <Badge>Swaps OK</Badge>
                       )}
-                      {listing.category && listing.category !== NOTES_CATEGORY && <Badge tone="aqua">{listing.category}</Badge>}
+                      {listing.category && listing.category !== NOTES_CATEGORY && (
+                        <Badge tone="aqua">{listing.category}</Badge>
+                      )}
                     </>
                   }
                 />

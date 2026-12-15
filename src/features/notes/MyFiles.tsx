@@ -21,7 +21,11 @@ export function MyFiles() {
   const download = useMutation({ mutationFn: createDownloadUrl });
 
   if (!user) {
-    return <SignInPrompt title="Sign in to see your files">Notes you buy, swap for or upload show up here.</SignInPrompt>;
+    return (
+      <SignInPrompt title="Sign in to see your files">
+        Notes you buy, swap for or upload show up here.
+      </SignInPrompt>
+    );
   }
   if (mine.isPending) {
     return (

@@ -24,7 +24,11 @@ export function MyListings() {
   });
 
   if (!user) {
-    return <SignInPrompt title="Sign in to see your listings">This part of Notes is tied to your account.</SignInPrompt>;
+    return (
+      <SignInPrompt title="Sign in to see your listings">
+        This part of Notes is tied to your account.
+      </SignInPrompt>
+    );
   }
   if (mine.isPending) {
     return (
@@ -81,7 +85,11 @@ export function MyListings() {
             listing={listing}
             showDescription={false}
             meta={fileCount(listing.file_count)}
-            badges={<Badge tone={open ? 'good' : 'neutral'}>{LISTING_STATUS[listing.status] ?? listing.status}</Badge>}
+            badges={
+              <Badge tone={open ? 'good' : 'neutral'}>
+                {LISTING_STATUS[listing.status] ?? listing.status}
+              </Badge>
+            }
             actions={
               open ? (
                 <>
