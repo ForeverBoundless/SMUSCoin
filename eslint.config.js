@@ -22,6 +22,7 @@ export default tseslint.config(
       ...reactHooks.configs.recommended.rules,
       'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
+      // All database access goes through the data-access layer in src/lib/api.
       'no-restricted-syntax': [
         'error',
         {
@@ -29,11 +30,20 @@ export default tseslint.config(
           message: 'Call Supabase RPCs only from src/lib/api.',
         },
       ],
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            { name: '@supabase/supabase-js', allowTypeImports: true, message: 'Use src/lib/api instead.' },
+          ],
+          patterns: [{ group: ['@/lib/supabase', '**/lib/supabase'], message: 'Use src/lib/api instead.' }],
+        },
+      ],
     },
   },
   {
-    files: ['src/lib/api/**/*.ts'],
-    rules: { 'no-restricted-syntax': 'off' },
+    files: ['src/lib/api/**/*.ts', 'src/lib/supabase.ts'],
+    rules: { 'no-restricted-syntax': 'off', 'no-restricted-imports': 'off' },
   },
   {
     files: ['vite.config.ts', 'eslint.config.js'],

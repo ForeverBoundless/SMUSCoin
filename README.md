@@ -2,86 +2,107 @@
 
 Vivat SMUSCoinitas.
 
-SMUSCoin is an unofficial SMUS-themed paper market and browser arcade. It lets members trade a fictional asset called **SMUS** using a fictional account balance called **SMUSBucks (SB)**.
+SMUSCoin is an unofficial campus knowledge-economy game. You earn **SmusBucks (SB)** by sharing your own class notes and spend them on notes from other students. Around that sit a paper market for a made-up coin, **SMUS**, and an arcade.
 
-SMUS and SB have no real-world monetary value. The project is not a cryptocurrency: it has no blockchain, external wallets, deposits, withdrawals, cash-outs or real-money payments. SMUSCoin is a parody project and is not affiliated with, endorsed by or operated by St. Michaels University School.
+SB and SMUS have no real-world value. SMUSCoin is a game, not a cryptocurrency: there is no blockchain, no wallet, no deposit, no withdrawal and no cash-out. It is not affiliated with, endorsed by or run by St. Michaels University School.
 
-## Features
+## What's in it
 
-### Paper exchange
+- **Notes** (`#/notes`): sell your own notes for SB, buy other students' notes, swap files, and download what you own. Built on the existing digital marketplace. See [docs/MARKETPLACE.md](docs/MARKETPLACE.md).
+- **Market** (`#/market`): trade SMUS against a shared pool with a live price chart, plus your **Portfolio** (`#/portfolio`) and the **Leaderboard** (`#/leaderboard`).
+- **Arcade: Luck** (`#/arcade`): SMUS 21, Five Dice: Flux, Baccarat, Five-Card Draw and Craps. Practice play only.
+- **Arcade: Skill**: Pair Panic, just for fun for now. See [docs/ARCADE.md](docs/ARCADE.md).
+- **Beauty** (`#/beauty`): the Easter egg behind the brand image in the header.
 
-- Supabase email/password accounts with public trader handles.
-- New accounts receive **10,000 fictional SB** once.
-- A shared constant-product market pool. It starts with 100,000 SB and 1,000,000 SMUS, giving an initial simulated price of 0.1 SB per SMUS.
-- Buy and sell trades with a 0.5% in-game trading fee.
-- Slippage tolerance and database-enforced minimum-received protection.
-- Price chart with 1H, 24H, 7D, 30D and all-time ranges.
-- Simulated market cap, 24-hour high/low, volume and trade count.
-- Portfolio estimates, individual trade history, public trade activity and a server-ranked leaderboard.
+## Rules
 
-### Digital marketplace
+1. SB and SMUS never touch real money. No deposits, withdrawals, cash-out, wallets or blockchain.
+2. Luck games never take or pay SB. The only SB the arcade touches is a round a player had already started on the old casino, which they can finish; nobody can start a new one.
+3. No SB bets between players.
+4. Notes must be the seller's own work. No teacher materials, tests, assignments or answer keys, and nothing about specific, identifiable people. Sellers confirm this before publishing.
+5. The disclaimer stays: unofficial, not affiliated with St. Michaels University School, no real-world value.
 
-The marketplace at `/marketplace/` supports downloadable digital files only. Members can create listings, buy listed items with SB, transfer ownership, withdraw or relist their own items, and make barter offers that exchange two digital assets with an optional SB addition.
+More in [docs/RULES.md](docs/RULES.md).
 
-Marketplace files are kept in private Supabase Storage. Access follows the asset's current owner. The marketplace does not support physical goods, real-money payments, refunds or dispute resolution.
+## Stack
 
-See [MARKETPLACE.md](MARKETPLACE.md) for its workflow, database model, file-access rules and setup.
+- React 19, TypeScript and Vite
+- Tailwind CSS 4, with one set of design tokens in `src/styles/tokens.css`
+- React Router (hash routes, so GitHub Pages needs no server rewrites)
+- TanStack Query for server data
+- Supabase for accounts, the PostgreSQL database and file storage
 
-### Browser arcade
+Every balance change happens inside a database function (`place_smus_trade`, `purchase_marketplace_listing`, the offer functions, `smus_casino_action`). The browser can't edit balances, reserves, trades or ownership directly.
 
-The arcade at `/casino/` contains six games:
+## Repository layout
 
-- SMUS 21
-- Five Dice: Flux
-- Pair Panic
-- Baccarat
-- Five-Card Draw
-- Craps
+```
+.github/workflows/deploy.yml   build, lint, test, then deploy to GitHub Pages
+docs/                          ARCADE.md, MARKETPLACE.md, RULES.md
+public/404.html                sends old links (/marketplace/, /casino/, /beauty/) to the new pages
+src/
+  app/                         entry, router, layout (header, footer, disclaimer), home, rules, 404
+  assets/brand.png             the brand image, unchanged
+  components/ui/               shared UI: buttons, cards, dialogs, fields, tabs, tables, toasts
+  features/
+    account/                   balance pill and account menu
+    arcade/                    hub, game pages, luck/ (rules + tables), skill/ (Pair Panic)
+    auth/                      sign-in and sign-up
+    beauty/                    the Easter egg and its audio engine
+    leaderboard/
+    market/                    price chart, trade form, recent trades
+    notes/                     browse, sell, my listings, my files, offers
+    portfolio/
+  lib/
+    api/                       the only code that talks to Supabase
+    config.ts                  Supabase URL and anon key (the only place they live)
+    supabase.ts                the typed Supabase client
+  styles/                      Tailwind entry and tokens
+  types/database.ts            database types
+supabase/                      schema and migrations (unchanged; see supabase/README.md)
+```
 
-The games have separate rules, controls and session records. Pair Panic is a skill-based matching puzzle. The arcade uses fictional SMUSBucks only; it does not accept money or offer cash-out. Session records reset when the page is reloaded.
+Lint rules stop components from importing the Supabase client or calling `.rpc()` outside `src/lib/api`.
 
-See [CASINO.md](CASINO.md) for the rules and game details.
+## Local development
 
-### Beauty page
+Requires Node 20.19 or newer (22 recommended).
 
-The top-left portrait links to `/beauty/`, a visual Easter egg with smooth RGB colour cycling and an original browser-generated beat. Audio starts only after the visitor presses Start. The page includes volume control, a capped output level and reduced-motion support.
+```bash
+npm install
+```
 
-## Technology
+```bash
+npm run dev
+```
 
-The front end is built with HTML, CSS and JavaScript. Supabase provides authentication, PostgreSQL data and file storage.
+Open http://localhost:5173/SMUSCoin/. The app talks to the live Supabase project configured in `src/lib/config.ts`.
 
-Database functions handle trade settlement and marketplace purchases or barters. These operations validate the signed-in user and update balances and ownership on the server; browser code cannot directly edit balances, market reserves, trade history or asset ownership. Casino game state and outcomes are also handled by database functions.
+Other scripts:
 
-## Setup
+| Command             | What it does                                  |
+| ------------------- | --------------------------------------------- |
+| `npm run build`     | type-checks and builds to `dist/`             |
+| `npm run preview`   | serves the production build locally           |
+| `npm run lint`      | ESLint                                        |
+| `npm run typecheck` | TypeScript only                               |
+| `npm test`          | unit tests (game rules, pricing, course tags) |
+| `npm run format`    | Prettier                                      |
 
-A separate Supabase project is required.
+## Supabase
 
-1. Create a new project in the Supabase dashboard.
-2. Open **SQL Editor** and run the complete [`supabase/schema.sql`](supabase/schema.sql) file.
-3. Run the additional migrations listed below, in order, to enable the account-reliability updates, marketplace and arcade integration.
-4. Open **Project Settings → API** and copy the Project URL and public anon/publishable key.
-5. Put those values in `supabase-config.js`, replacing the placeholders. Only the public anon/publishable key belongs in browser code. **Never put the `service_role` key in this repository or any client-side file.**
-6. In **Authentication → URL Configuration**, add the deployed site URL to the allowed redirect URLs. For a GitHub Pages deployment, this may look like `https://foreverboundless.github.io/SMUSCoin/**`; add the custom domain as well if one is configured.
-7. If email confirmation is enabled, users must confirm their email address before signing in.
+The app uses the existing Supabase project. To point it at another one, set `SUPABASE_URL` and `SUPABASE_ANON_KEY` in `src/lib/config.ts` and run the SQL in `supabase/` in the order given in [supabase/README.md](supabase/README.md). Only the public anon (publishable) key belongs in this repository. **Never add a `service_role` key.**
 
-### Migrations
+In Supabase, under **Authentication → URL Configuration**, allow the deployed URLs as redirect URLs, for example `https://foreverboundless.github.io/SMUSCoin/**` and `https://smuscoin.vercel.app/**`.
 
-For a fresh project using the current `schema.sql`, run these migrations after the base schema:
+## Deployment
 
-| Migration | Purpose |
-|---|---|
-| `20261211_reliability_fixes.sql` | Repairs missing account profiles, adds a safe profile-repair function, installs the server-ranked leaderboard and adds 24-hour market aggregates. |
-| `20261211_profile_race_hardening.sql` | Makes profile creation and repair safe under concurrent requests. Run after the reliability migration. |
-| `20261211_marketplace.sql` | Creates the digital marketplace tables, access policies, Storage buckets and purchase/barter functions. |
-| `20261212_casino_betting.sql` | Adds the database-backed casino round and settlement functions. |
-| `20261213_marketplace_rename.sql` | Lets owners rename their marketplace items. Run after the marketplace migration. |
+**GitHub Pages.** `.github/workflows/deploy.yml` runs on every pull request (lint, format check, tests, build) and, on pushes to `main`, deploys `dist/` to Pages. The repository's **Settings → Pages → Source** must be set to **GitHub Actions**. The site is served from `/SMUSCoin/`, which is Vite's `base`.
 
-The current `schema.sql` already includes the minimum-received trade protection and server-ranked leaderboard. The migrations `20261211_exchange_enhancements.sql` and `20261211_leaderboard.sql` are upgrade files for older installations that do not yet have those changes. Apply them to an older installation before the reliability and profile-hardening migrations if needed.
+**Vercel.** `vercel.json` tells Vercel to build with Vite and serve `dist/`. Vercel sets `VERCEL=1` during its builds, and `vite.config.ts` then builds for the domain root instead of `/SMUSCoin/`. It also redirects the old `/marketplace/`, `/purchases/`, `/casino/` and `/beauty/` paths.
 
-For an existing installation, apply only migrations it has not already received. Do not reset the database or replace existing profile balances as part of an upgrade. The profile-reliability migrations are designed to preserve existing balances.
+Old bookmarks keep working: `#market`, `#portfolio`, `#activity`, `#history` and `#leaderboard` on the home page open the matching new pages, and `public/404.html` redirects the old folder paths on GitHub Pages.
 
-## Market model
+## License
 
-The virtual pool starts with 100,000 SB and 1,000,000 SMUS. Each trade is processed by the PostgreSQL function `place_smus_trade` in one database transaction. The function locks the relevant market and profile rows, validates the account and available balance, checks the minimum amount received, updates the pool and account, and records the trade and price-history tick.
-
-All balances, supply, orders, prices, volume and performance figures are fictional game data. They cannot be exchanged for money or redeemed outside the application.
+MIT. See [LICENSE](LICENSE).

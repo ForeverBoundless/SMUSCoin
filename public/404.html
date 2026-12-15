@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>SMUSCoin</title>
+    <script>
+      // The app uses hash routes (#/notes), so any real path that reaches this
+      // page is an old link or a typo. Send it to the matching page in the app.
+      (function () {
+        var path = location.pathname;
+        var base = /^\/SMUSCoin(\/|$)/.test(path) ? '/SMUSCoin/' : '/';
+        var first = path.slice(base.length).split('/')[0].toLowerCase();
+        var games = ['twentyone', 'dice', 'memory', 'baccarat', 'poker', 'craps'];
+        var hash = location.hash.slice(1);
+        var routes = {
+          marketplace: '/notes',
+          purchases: '/notes',
+          casino: games.indexOf(hash) >= 0 ? '/arcade/' + hash : '/arcade',
+          beauty: '/beauty',
+        };
+        var route = routes[first] || (first ? '/' + first : '/');
+        location.replace(base + '#' + route);
+      })();
+    </script>
+  </head>
+  <body>
+    <p><a href="/SMUSCoin/">Go to SMUSCoin</a></p>
+  </body>
+</html>
