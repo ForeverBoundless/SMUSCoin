@@ -1,0 +1,505 @@
+/*
+ * Table visuals for the arcade: felt, cards, dice and the game boards.
+ * Ported from the old casino stylesheet. Layout around them uses Tailwind.
+ */
+.arcade-felt {
+  --felt: radial-gradient(ellipse at 50% 30%, #1f534f, #143036 65%, #121f2b);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  min-height: 340px;
+  padding: 24px 14px;
+  border-radius: 16px;
+  border: 1px solid rgb(150 230 215 / 0.16);
+  background: var(--felt);
+}
+.arcade-felt[data-game='dice'] {
+  --felt: radial-gradient(ellipse at 50% 30%, #214d66, #172a3f 65%, #131d2c);
+  min-height: 220px;
+}
+.arcade-felt[data-game='memory'] {
+  --felt: radial-gradient(ellipse at 50% 25%, #362c58, #1c1f34 65%, #141b2a);
+}
+.arcade-felt[data-game='craps'] {
+  --felt: radial-gradient(ellipse at 50% 25%, #2c5146, #1b3035 68%, #141f2a);
+}
+
+/* Seats and cards */
+.seat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+}
+.seat-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 28px;
+}
+.seat-label h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #dcefeb;
+}
+.seat-label em {
+  margin-left: 5px;
+  border-radius: 99px;
+  background: #bba6ff;
+  color: #1b1a31;
+  font-size: 11px;
+  font-style: normal;
+  padding: 2px 8px;
+}
+.seat-total {
+  min-width: 32px;
+  border-radius: 99px;
+  background: rgb(4 14 20 / 0.5);
+  font: 500 14px var(--font-mono);
+  padding: 3px 11px;
+  text-align: center;
+}
+.cards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.card {
+  --w: clamp(50px, 13vw, 78px);
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: var(--w);
+  height: calc(var(--w) * 1.42);
+  border-radius: 9px;
+  background: linear-gradient(150deg, #fffef8, #dbe6e2);
+  box-shadow: 0 7px 16px #0005;
+  color: #1c2730;
+}
+.card b {
+  font: 700 calc(var(--w) * 0.38) / 1 var(--font-sans);
+  letter-spacing: -0.04em;
+}
+.card i {
+  font:
+    normal calc(var(--w) * 0.4) / 1.1 Georgia,
+    serif;
+}
+.card.red {
+  color: #b8314f;
+}
+.card.back {
+  border: 2px solid #b9d5e8;
+  background: repeating-linear-gradient(135deg, #28506a 0 7px, #1c3249 7px 14px);
+  color: #c9f4f2;
+}
+.card.slot {
+  border: 2px dashed rgb(200 235 228 / 0.22);
+  background: rgb(255 255 255 / 0.025);
+  box-shadow: none;
+}
+.card.enter {
+  animation: arcade-card-in 0.24s ease-out both;
+}
+.duel {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  align-self: stretch;
+  width: 100%;
+  margin: auto 0;
+}
+.duel .seat {
+  justify-content: flex-start;
+  padding: 14px 6px 16px;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  background: rgb(4 14 22 / 0.24);
+}
+.duel .seat.winner {
+  border-color: #8fe3b4;
+  background: rgb(90 210 160 / 0.12);
+}
+.duel .card {
+  --w: clamp(42px, 9vw, 72px);
+}
+.keep {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: #cfe3ea;
+}
+.keep .card {
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+.keep:hover .card {
+  transform: translateY(-4px);
+}
+.keep small {
+  border: 1px solid rgb(210 230 240 / 0.3);
+  border-radius: 99px;
+  font-size: 12px;
+  padding: 1px 8px;
+}
+.keep[aria-pressed='true'] .card {
+  transform: translateY(-8px);
+  box-shadow:
+    0 0 0 3px #bba6ff,
+    0 12px 20px #0006;
+}
+.keep[aria-pressed='true'] small {
+  border-color: #bba6ff;
+  background: #bba6ff;
+  color: #1b1a31;
+  font-weight: 600;
+}
+
+/* Dice */
+.dice-row {
+  display: flex;
+  justify-content: center;
+  gap: clamp(6px, 1.8vw, 14px);
+}
+.die {
+  --d: clamp(52px, 13vw, 76px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #d5e8ee;
+}
+.die .pips,
+.die.static {
+  width: var(--d);
+  height: var(--d);
+}
+.die .pips {
+  border-radius: 22%;
+  background: linear-gradient(145deg, #fff, #c6dbe4);
+  box-shadow: 0 8px 16px #0006;
+  transition:
+    box-shadow 0.15s,
+    transform 0.15s;
+}
+.die small {
+  min-height: 19px;
+  font-size: 12px;
+}
+.die:hover:not(:disabled) .pips {
+  transform: translateY(-3px);
+}
+.die:disabled {
+  cursor: default;
+  color: inherit;
+}
+.die[aria-pressed='true'] .pips {
+  background: linear-gradient(145deg, #efe9ff, #c3b3ff);
+  box-shadow:
+    0 0 0 3px #bba6ff,
+    0 10px 18px #0006;
+}
+.die[aria-pressed='true'] small {
+  color: #bba6ff;
+  font-weight: 700;
+}
+.die.blank .pips {
+  border: 2px dashed rgb(210 235 245 / 0.28);
+  background: rgb(255 255 255 / 0.07);
+  box-shadow: none;
+}
+.die.enter .pips {
+  animation: arcade-die-in 0.32s ease-out both;
+}
+.pips {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  box-sizing: border-box;
+  padding: 13%;
+}
+.pips i {
+  place-self: center;
+  width: 72%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #1d2c3d;
+}
+.pips .p1 {
+  grid-area: 1 / 1;
+}
+.pips .p3 {
+  grid-area: 1 / 3;
+}
+.pips .p4 {
+  grid-area: 2 / 1;
+}
+.pips .p5 {
+  grid-area: 2 / 2;
+}
+.pips .p6 {
+  grid-area: 2 / 3;
+}
+.pips .p7 {
+  grid-area: 3 / 1;
+}
+.pips .p9 {
+  grid-area: 3 / 3;
+}
+.bonus {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: -8px 0 0;
+  color: #d5e8ee;
+  font-size: 13.5px;
+  line-height: 1.45;
+  text-align: center;
+}
+.mini-die .pips {
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  background: #ffd59a;
+}
+.paytable {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+.paytable li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 11px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: #101625;
+}
+.paytable span {
+  font-size: 13px;
+  line-height: 1.3;
+}
+.paytable small {
+  display: block;
+  color: #93abc0;
+  font-size: 11px;
+}
+.paytable b {
+  font: 500 13px var(--font-mono);
+  white-space: nowrap;
+}
+.paytable li.current {
+  border-color: #8fe3b4;
+  background: rgb(90 210 160 / 0.17);
+}
+
+/* Craps */
+.craps-roll {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 80px;
+}
+.craps-roll .die.static .pips {
+  width: 100%;
+  height: 100%;
+}
+.craps-roll strong {
+  min-width: 48px;
+  font: 500 36px var(--font-mono);
+}
+.strip-label {
+  margin: 0 0 -12px;
+  color: #cfe3dd;
+  font-size: 13px;
+}
+.strip {
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  gap: 4px;
+  width: 100%;
+  max-width: 700px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.strip li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 9px 0 7px;
+  border: 2px solid transparent;
+  border-radius: 9px;
+  background: rgb(4 14 20 / 0.4);
+  color: #9fb6b4;
+}
+.strip b {
+  color: #eef1f6;
+  font: 500 17px var(--font-mono);
+}
+.strip span {
+  font-size: 11px;
+}
+.strip li.win {
+  background: rgb(80 200 140 / 0.27);
+  color: #8fe3b4;
+}
+.strip li.loss {
+  background: rgb(255 100 125 / 0.23);
+  color: #ff9eac;
+}
+.strip li.tie,
+.strip li.target {
+  color: #ffd59a;
+}
+.strip li.rolled {
+  border-color: #fff;
+}
+.history {
+  margin: -10px 0 0;
+  color: #a9c2bf;
+  font-size: 12.5px;
+  text-align: center;
+}
+
+/* Pair Panic */
+.meters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 30px;
+  margin: 0;
+  text-align: center;
+}
+.meters dt {
+  color: #b7b2da;
+  font-size: 12px;
+}
+.meters dd {
+  margin: 0;
+  font: 500 17px var(--font-mono);
+}
+.pair-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: 9px;
+  width: 100%;
+  max-width: calc(var(--cols) * 92px);
+}
+.pair {
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1px solid rgb(187 166 255 / 0.42);
+  border-radius: 12px;
+  background: linear-gradient(145deg, #423966, #282b49);
+  color: #b9a9ee;
+  font-size: clamp(20px, 5vw, 32px);
+  transition: transform 0.15s;
+}
+.pair:hover:not([aria-disabled='true']) {
+  transform: translateY(-3px);
+}
+.pair[aria-disabled='true'] {
+  cursor: default;
+}
+.pair.up,
+.pair.matched {
+  border-color: #86dfe8;
+  background: linear-gradient(145deg, #f4fffb, #cbe8e8);
+  color: #22343d;
+}
+.pair.matched {
+  opacity: 0.55;
+}
+
+@keyframes arcade-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes arcade-die-in {
+  from {
+    transform: rotate(-20deg) scale(0.86);
+  }
+}
+
+@media (max-width: 620px) {
+  .arcade-felt {
+    min-height: 300px;
+    gap: 18px;
+    padding: 18px 7px;
+  }
+  .arcade-felt[data-game='dice'] {
+    min-height: 200px;
+  }
+  .cards {
+    gap: 6px;
+  }
+  .duel {
+    gap: 6px;
+  }
+  .duel .seat {
+    padding: 10px 2px 12px;
+  }
+  .duel .cards {
+    gap: 3px;
+  }
+  .duel .seat-label {
+    align-content: center;
+    min-height: 52px;
+  }
+  .paytable {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .paytable li {
+    padding: 6px 8px;
+  }
+  .strip {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .pair-grid {
+    gap: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card.enter,
+  .die.enter .pips {
+    animation: none;
+  }
+  .keep .card,
+  .die .pips,
+  .pair {
+    transition: none;
+  }
+}

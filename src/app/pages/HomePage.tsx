@@ -25,7 +25,7 @@ const SECTIONS: Section[] = [
     body: 'Trade SMUS, a made-up coin, against a shared pool. Track your portfolio and climb the leaderboard.',
   },
   {
-    to: '/arcade',
+    to: '/arcade#luck',
     title: 'Arcade: Luck',
     tag: 'Practice play',
     icon: <Dices aria-hidden className="size-5" />,
