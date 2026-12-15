@@ -1,0 +1,78 @@
+/*
+ * SMUSCoin design tokens. This is the only palette in the app: every colour,
+ * font and radius used in components comes from here as a Tailwind utility
+ * (bg-surface, text-muted, border-line, rounded-card and so on).
+ */
+@theme {
+  /* Drop Tailwind's default palette so only these colours can be used. */
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-white: #ffffff;
+  --color-black: #000000;
+
+  /* Surfaces, darkest to lightest */
+  --color-bg: #0b0f17;
+  --color-inset: #0d121d;
+  --color-surface: #131a27;
+  --color-raised: #1a2233;
+  --color-hover: #222c41;
+  --color-line: rgb(160 190 225 / 0.14);
+  --color-line-strong: rgb(165 190 225 / 0.32);
+
+  /* Text */
+  --color-ink: #eef1f6;
+  --color-muted: #a7b3c6;
+  --color-faint: #7f8ca2;
+
+  /* Brand and accents */
+  --color-lime: #dff36a;
+  --color-lime-ink: #15170e;
+  --color-aqua: #86dfe8;
+  --color-violet: #bba6ff;
+  --color-accent-ink: #151728;
+
+  /* Status */
+  --color-good: #8fe3b4;
+  --color-bad: #ff9eac;
+  --color-warm: #ffd59a;
+
+  /* Arcade tables */
+  --color-felt: #1a4744;
+  --color-felt-deep: #122a31;
+  --color-card-face: #fffef8;
+  --color-card-ink: #1c2730;
+  --color-card-red: #b8314f;
+
+  --font-sans: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'DM Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --radius-sm: 8px;
+  --radius-md: 11px;
+  --radius-lg: 14px;
+  --radius-card: 20px;
+
+  --shadow-pop: 0 30px 100px rgb(0 0 0 / 0.75);
+  --shadow-card: 0 7px 16px rgb(0 0 0 / 0.35);
+
+  --animate-enter: enter 0.24s ease-out both;
+  --animate-roll: roll 0.32s ease-out both;
+  --animate-pulse-dot: pulse-dot 2.4s ease-in-out infinite;
+
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  @keyframes roll {
+    from {
+      transform: rotate(-20deg) scale(0.86);
+    }
+  }
+  @keyframes pulse-dot {
+    50% {
+      opacity: 0.35;
+    }
+  }
+}
