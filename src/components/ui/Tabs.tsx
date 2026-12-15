@@ -6,7 +6,7 @@ export type TabItem<T extends string> = { id: T; label: ReactNode; hint?: ReactN
 
 const tabClass = (active: boolean) =>
   cn(
-    'flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg border px-2 py-2.5 text-center transition-colors',
+    'flex min-w-max flex-1 flex-col items-center justify-center gap-0.5 rounded-lg border px-2 py-2.5 text-center transition-colors',
     active
       ? 'border-aqua bg-linear-160 from-hover to-[#17323b] shadow-[inset_0_0_0_1px_var(--color-aqua)]'
       : 'border-line bg-surface hover:border-violet/55',
@@ -15,7 +15,7 @@ const tabClass = (active: boolean) =>
 function TabBody({ label, hint, badge }: { label: ReactNode; hint?: ReactNode; badge?: ReactNode }) {
   return (
     <>
-      <span className="flex items-center gap-1.5 text-[15px] font-semibold">
+      <span className="flex items-center gap-1.5 text-[14px] font-semibold whitespace-nowrap sm:text-[15px]">
         {label}
         {badge}
       </span>

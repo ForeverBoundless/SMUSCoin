@@ -227,8 +227,13 @@ export type SaveListingInput = {
   imageUrl: string;
   imageFile: File | null;
   newFiles: File[];
-  /** Called as soon as a new item exists, so a retry reuses it instead of making another. */
-  onAssetCreated: (assetId: string) => void;
+  /*
+   * Progress callbacks, so a retry after a later failure reuses what was
+   * already written instead of creating a second item or uploading twice.
+   */
+  onAssetCreated?: (assetId: string) => void;
+  onFilesUploaded?: () => void;
+  onImageUploaded?: (url: string) => void;
 };
 
 /** Checks that need no network. Run before anything is written. */
@@ -304,12 +309,18 @@ export async function saveListing(input: SaveListingInput): Promise<void> {
       .single();
     if (error) throw toError(error, 'Could not create the item.');
     assetId = data.id;
-    input.onAssetCreated(assetId);
+    input.onAssetCreated?.(assetId);
   }
-  if (input.newFiles.length) await uploadFiles(assetId, input.newFiles);
+  if (input.newFiles.length) {
+    await uploadFiles(assetId, input.newFiles);
+    input.onFilesUploaded?.();
+  }
 
   let imageUrl = input.imageUrl.trim() || null;
-  if (input.imageFile) imageUrl = await uploadCoverImage(input.userId, assetId, input.imageFile);
+  if (input.imageFile) {
+    imageUrl = await uploadCoverImage(input.userId, assetId, input.imageFile);
+    input.onImageUploaded?.(imageUrl);
+  }
 
   // A new item already has this name, so only rename an existing one that changed.
   if (input.assetName !== null && input.assetName !== title) {
