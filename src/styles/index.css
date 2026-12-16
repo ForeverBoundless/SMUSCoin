@@ -1,0 +1,53 @@
+@import 'tailwindcss';
+@import './tokens.css';
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-bg font-sans text-ink antialiased;
+    line-height: 1.5;
+    background-image:
+      radial-gradient(ellipse at 8% -10%, rgb(223 243 106 / 0.06), transparent 34rem),
+      radial-gradient(ellipse at 100% 0%, rgb(134 223 232 / 0.05), transparent 30rem);
+    background-attachment: fixed;
+  }
+  ::selection {
+    @apply bg-violet text-accent-ink;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-aqua;
+  }
+  button:not(:disabled),
+  [role='button'],
+  summary,
+  label[for] {
+    cursor: pointer;
+  }
+  input[type='number'] {
+    appearance: textfield;
+  }
+  input[type='number']::-webkit-inner-spin-button,
+  input[type='number']::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  dialog::backdrop {
+    background: rgb(5 8 14 / 0.82);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

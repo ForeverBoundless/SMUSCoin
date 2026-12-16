@@ -1,159 +1,25 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#10120f">
-  <meta name="description" content="SMUSCoin paper market. Trade fictional SMUS with fictional SMUSBucks. No real cryptocurrency or money.">
-  <title>SMUSCoin — The Imaginary Market</title>
-  <link rel="icon" href="./Screenshot%202025-11-21%20150835.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css">
-  <link rel="stylesheet" href="./market.css">
-  <script src="./supabase-config.js"></script>
-  <script type="module" src="./app.js"></script>
-</head>
-<body>
-  <div class="disclosure-bar"><span class="pulse-dot"></span> Play money only. SMUSBucks have no real-world value.</div>
-  <header class="topbar">
-    <div class="brand"><a class="brand-photo-link" href="./beauty/" aria-label="Open the beauty page"><img src="./Screenshot%202025-11-21%20150835.png" alt="Open the beauty page"></a><a class="brand-name" href="./" aria-label="SMUSCoin home"><span>SMUS<span class="brand-accent">COIN</span><small>IMAGINARY MARKETS</small></span></a></div>
-    <nav class="main-nav" aria-label="Main navigation"><a class="active" href="#market" aria-current="page">Market</a><a href="./marketplace/">Marketplace</a><a href="./casino/">SMUSCoin Casino</a><a href="#portfolio">Portfolio</a><a href="#activity">Activity</a><a href="#history">History</a><a href="#leaderboard">Leaderboard</a></nav>
-    <div class="account-nav">
-      <span id="connectionStatus" class="connection-status"><span></span> Connecting</span>
-      <span class="auth-state-label" data-auth-status aria-live="polite">CHECKING SESSION</span>
-      <button id="signInButton" class="button button-quiet" data-auth-sign-in type="button">Sign in</button>
-      <button id="signOutButton" class="button button-quiet hidden" data-auth-sign-out type="button">Sign out</button>
-      <button id="accountButton" class="account-button hidden" data-auth-user type="button"><span id="accountInitial" data-auth-initial>?</span><b id="accountHandle" data-auth-handle>Account</b></button>
-    </div>
-  </header>
-
-  <main class="page-wrap market-page">
-    <header class="mx-title">
-      <div>
-        <h1>Market</h1>
-        <p>Buy and sell SMUS, a made-up coin, using SMUSBucks.</p>
-        <button id="howButton" class="mx-link" type="button" aria-expanded="false" aria-controls="howItWorks">How it works</button>
-      </div>
-      <div class="mx-wallet">
-        <div id="totalBlock" class="mx-money hidden"><span>Your total value</span><b id="portfolioValue">…</b><small id="portfolioPnl"></small></div>
-        <button id="heroSignUp" class="mx-btn primary hidden" type="button">Create a free account</button>
-      </div>
-    </header>
-
-    <div id="howItWorks" class="mx-help hidden">
-      <dl>
-        <div><dt>The price</dt><dd>It moves only when people trade. Buying pushes it up and selling pushes it down, and bigger orders move it more.</dd></div>
-        <div><dt>Trading</dt><dd>New accounts start with 10,000 SMUSBucks (SB). Spend them on SMUS, then sell when you like. Each trade has a 0.5% fee.</dd></div>
-        <div><dt>Price protection</dt><dd>If someone else trades first and the price moves past your limit, your trade is cancelled and nothing is taken.</dd></div>
-      </dl>
-    </div>
-
-    <div id="market" class="mx-main">
-      <section class="mx-card mx-price" aria-label="SMUS price">
-        <div class="mx-price-head">
-          <div>
-            <h2>Price of 1 SMUS</h2>
-            <div class="mx-price-line"><b id="currentPrice">—</b><span id="priceChange" class="mx-change">—</span></div>
-          </div>
-          <div class="mx-ranges" role="group" aria-label="Chart time range">
-            <button type="button" data-range="1h" aria-pressed="false">1H</button><button type="button" data-range="24h" class="active" aria-pressed="true">24H</button><button type="button" data-range="7d" aria-pressed="false">7D</button><button type="button" data-range="30d" aria-pressed="false">30D</button><button type="button" data-range="all" aria-pressed="false">All</button>
-          </div>
-        </div>
-        <div class="mx-chart"><canvas id="priceChart" aria-label="SMUS price history. Point at the line to see the time and price." tabindex="0"></canvas><div id="chartTooltip" class="mx-tooltip hidden" role="status" aria-live="polite"></div><div id="chartEmpty" class="mx-chart-empty hidden">No trades yet.</div></div>
-        <p id="marketDataStatus" class="mx-status" role="status">Connecting to the market…</p>
-        <dl class="mx-stats">
-          <div><dt>24h high</dt><dd id="dayHigh">—</dd></div>
-          <div><dt>24h low</dt><dd id="dayLow">—</dd></div>
-          <div><dt>24h volume</dt><dd id="volume24h">—</dd></div>
-          <div><dt>24h trades</dt><dd id="tradeCount24h">—</dd></div>
-        </dl>
-        <details class="mx-more">
-          <summary>More market numbers</summary>
-          <dl class="mx-stats">
-            <div><dt>Value of all SMUS</dt><dd id="marketCap">—</dd></div>
-            <div><dt>SMUS in existence</dt><dd id="totalSupply">—</dd></div>
-            <div><dt>SB in the trading pool</dt><dd id="poolLiquidity">—</dd></div>
-          </dl>
-        </details>
-      </section>
-
-      <section class="mx-card mx-trade" aria-label="Trade SMUS">
-        <div class="mx-sides" role="tablist" aria-label="Buy or sell"><button id="buyTab" class="active" type="button" role="tab" aria-selected="true">Buy SMUS</button><button id="sellTab" type="button" role="tab" aria-selected="false">Sell SMUS</button></div>
-        <div class="mx-holdings"><div><span>Your SMUSBucks</span><b id="yourCashMini">—</b></div><div><span>Your SMUS</span><b id="yourSmusMini">—</b></div></div>
-        <form id="tradeForm">
-          <label for="tradeAmount" id="amountLabel">SMUSBucks to spend</label>
-          <div class="mx-amount"><input id="tradeAmount" type="number" min="0.00000001" step="any" placeholder="0" inputmode="decimal" required><span id="amountUnit">SB</span><button id="maxTradeButton" type="button" disabled aria-label="Use your full balance">Max</button></div>
-          <p id="amountWarning" class="mx-warning hidden" role="status"></p>
-          <div class="mx-receive"><span>You’ll get about</span><b id="quoteReceive">—</b></div>
-          <p id="impactWarning" class="mx-warning hidden" role="status">This is a big order, so you’d get a noticeably worse price. Try a smaller amount.</p>
-          <details class="mx-more">
-            <summary>Fee and price protection</summary>
-            <div class="mx-quote">
-              <div><span>Trading fee (0.5%)</span><b id="quoteFee">—</b></div>
-              <div><span>Worse than current price by</span><b id="priceImpact">—</b></div>
-              <div><span>You’ll get at least</span><b id="minimumReceive">—</b></div>
-              <div><label for="slippageSelect">Cancel if the price moves more than</label><select id="slippageSelect"><option value="0.005">0.5%</option><option value="0.01" selected>1%</option><option value="0.02">2%</option><option value="0.05">5%</option></select></div>
-            </div>
-          </details>
-          <button id="tradeSubmit" class="mx-btn primary mx-wide" type="submit">Sign in to trade</button>
-          <div id="tradeMessage" class="mx-message" role="status"></div>
-        </form>
-      </section>
-    </div>
-
-    <section id="portfolio" class="mx-card mx-section" aria-labelledby="portfolioHeading">
-      <h2 id="portfolioHeading">Your portfolio</h2>
-      <div id="portfolioSignedOut" class="mx-signed-out hidden"><p>Sign in to see what you own and how you’re doing.</p><button id="portfolioSignIn" class="mx-btn" type="button">Sign in</button></div>
-      <dl id="portfolioStats" class="mx-figures">
-        <div><dt>SMUSBucks</dt><dd id="cashBalance">…</dd><small>Cash to spend</small></div>
-        <div><dt>SMUS</dt><dd id="tokenBalance">…</dd><small id="tokenWorth"></small></div>
-        <div><dt>Profit from sales</dt><dd id="realizedPnl">—</dd><small>On SMUS you’ve sold</small></div>
-        <div><dt>Profit on SMUS you hold</dt><dd id="unrealizedPnl">—</dd><small>At today’s price. Average paid: <span id="averageEntry">—</span></small></div>
-      </dl>
-    </section>
-
-    <section class="mx-card mx-section">
-      <div class="mx-tabs" role="tablist" aria-label="Leaderboard and trades">
-        <button id="tab-leaderboard" data-tab="leaderboard" class="active" type="button" role="tab" aria-selected="true" aria-controls="leaderboard">Leaderboard</button>
-        <button id="tab-activity" data-tab="activity" type="button" role="tab" aria-selected="false" aria-controls="activity" tabindex="-1">Recent trades</button>
-        <button id="tab-history" data-tab="history" type="button" role="tab" aria-selected="false" aria-controls="history" tabindex="-1">Your trades</button>
-      </div>
-      <div id="leaderboard" class="mx-panel" role="tabpanel" aria-labelledby="tab-leaderboard">
-        <p class="mx-caption">Top 10 traders by total value: SMUSBucks plus SMUS at today’s price.</p>
-        <div id="leaderboardRows"><div class="mx-empty">Loading leaderboard…</div></div>
-      </div>
-      <div id="activity" class="mx-panel hidden" role="tabpanel" aria-labelledby="tab-activity">
-        <table class="mx-table"><thead><tr><th>Trader</th><th>Bought or sold</th><th>SMUS</th><th>Price each</th><th>When</th></tr></thead><tbody id="recentTrades"><tr><td colspan="5" class="mx-empty">Loading trades…</td></tr></tbody></table>
-      </div>
-      <div id="history" class="mx-panel hidden" role="tabpanel" aria-labelledby="tab-history">
-        <table class="mx-table"><thead><tr><th>When</th><th>Bought or sold</th><th>SMUS</th><th>SB total</th><th>Price each</th></tr></thead><tbody id="accountHistory"><tr><td colspan="5" class="mx-empty">Checking your account…</td></tr></tbody></table>
-      </div>
-    </section>
-
-    <p class="mx-disclaimer">SMUSCoin is a game, not a cryptocurrency. SMUS and SMUSBucks exist only on this website and can’t be deposited, withdrawn or exchanged for money. This is an unofficial project, not affiliated with or endorsed by St. Michaels University School.</p>
-  </main>
-  <footer class="site-footer"><div class="footer-brand">SMUS<span>COIN</span> <i>·</i> VIVAT SMUSCOINITAS</div><div>IMAGINARY MARKETS DIVISION <span>© 2026</span></div></footer>
-
-  <div id="authOverlay" class="auth-overlay">
-    <div class="auth-card" role="dialog" aria-modal="true" aria-labelledby="authTitle">
-      <div class="auth-brand"><img src="./Screenshot%202025-11-21%20150835.png" alt=""><b>SMUS<span>COIN</span></b></div>
-      <div id="backendNotice" class="backend-notice hidden">Connect the Supabase project to enable accounts and shared trading.</div>
-      <div id="authContent">
-        <h2 id="authTitle">Create your free account</h2><p id="authSubtitle">You start with 10,000 SMUSBucks of play money.</p>
-        <div class="auth-tabs"><button id="createMode" class="auth-mode active" type="button">Create account</button><button id="loginMode" class="auth-mode" type="button">Sign in</button></div>
-        <form id="authForm" class="auth-form">
-          <div id="handleField"><label for="handleInput">Trader name</label><input id="handleInput" type="text" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" autocomplete="username" placeholder="cafeteria_whale"><small>3 to 20 letters, numbers or underscores. Others can see it.</small></div>
-          <div><label for="emailInput">Email</label><input id="emailInput" type="email" autocomplete="email" required placeholder="you@example.com"></div>
-          <div><label for="passwordInput">Password</label><input id="passwordInput" type="password" minlength="8" autocomplete="current-password" required placeholder="At least 8 characters"></div>
-          <button id="authSubmit" class="mx-btn primary mx-wide" type="submit">Create account</button><p id="authMessage" class="auth-message" role="status"></p>
-        </form>
-      </div>
-      <button id="guestButton" class="mx-btn mx-wide" type="button">Look around without an account</button>
-      <p class="auth-privacy">Your email is only used to sign in. Your trader name, balance and trades are public. Use a password you don’t use anywhere else.</p>
-    </div>
-  </div>
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b0f17" />
+    <meta
+      name="description"
+      content="SMUSCoin: earn SmusBucks by sharing your class notes, trade the fictional SMUS coin and play in the arcade. Play money only."
+    />
+    <title>SMUSCoin — Imaginary Markets</title>
+    <link rel="icon" type="image/png" href="/src/assets/brand.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>SMUSCoin needs JavaScript to run.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
 </html>

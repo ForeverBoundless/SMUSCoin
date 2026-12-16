@@ -1,32 +1,13 @@
 {
-  "rewrites": [
-    {
-      "source": "/marketplace",
-      "destination": "/marketplace/index.html"
-    },
-    {
-      "source": "/marketplace/",
-      "destination": "/marketplace/index.html"
-    },
-    {
-      "source": "/casino",
-      "destination": "/casino/index.html"
-    },
-    {
-      "source": "/casino/",
-      "destination": "/casino/index.html"
-    }
-  ],
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
   "redirects": [
-    {
-      "source": "/purchases",
-      "destination": "/marketplace/",
-      "permanent": true
-    },
-    {
-      "source": "/purchases/",
-      "destination": "/marketplace/",
-      "permanent": true
-    }
+    { "source": "/marketplace/:path*", "destination": "/#/notes", "permanent": true },
+    { "source": "/purchases/:path*", "destination": "/#/notes", "permanent": true },
+    { "source": "/casino/:path*", "destination": "/#/arcade", "permanent": true },
+    { "source": "/beauty/:path*", "destination": "/#/beauty", "permanent": true }
   ]
 }
