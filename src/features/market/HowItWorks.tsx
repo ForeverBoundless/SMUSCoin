@@ -7,7 +7,7 @@ const ITEMS = [
   },
   {
     title: 'Trading',
-    body: `New accounts start with ${STARTING_SB.toLocaleString('en-CA')} SmusBucks (SB). Spend them on SMUS, then sell when you like. Each trade has a 0.5% fee.`,
+    body: `New accounts start with ${STARTING_SB.toLocaleString('en-CA')} SMUSBucks (SB). Spend them on SMUS, then sell when you like. Each trade has a 0.5% fee.`,
   },
   {
     title: 'Price protection',

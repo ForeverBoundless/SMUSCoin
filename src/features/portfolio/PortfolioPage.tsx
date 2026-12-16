@@ -103,7 +103,7 @@ function Holdings() {
           />
           <Stat
             size="lg"
-            label="SmusBucks"
+            label="SMUSBucks"
             value={profile ? sb(profile.cash_balance) : waiting}
             hint="Cash to spend"
           />
@@ -169,12 +169,12 @@ export function PortfolioPage() {
   const { user } = useAuth();
   return (
     <>
-      <PageHeader title="Portfolio" description="Your SmusBucks, your SMUS, and how your trading is going." />
+      <PageHeader title="Portfolio" description="Your SMUSBucks, your SMUS, and how your trading is going." />
       {user ? (
         <Holdings />
       ) : (
         <SignInPrompt title="Sign in to see your portfolio">
-          See what you own and how you’re doing. New accounts start with 10,000 SmusBucks of play money.
+          See what you own and how you’re doing. New accounts start with 10,000 SMUSBucks of play money.
         </SignInPrompt>
       )}
     </>

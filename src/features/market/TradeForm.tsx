@@ -78,7 +78,7 @@ export function TradeForm() {
       return;
     }
     if (overBalance) {
-      setMessage({ text: `That’s more ${buying ? 'SmusBucks' : 'SMUS'} than you have.`, error: true });
+      setMessage({ text: `That’s more ${buying ? 'SMUSBucks' : 'SMUS'} than you have.`, error: true });
       return;
     }
     if (!quote || !Number.isFinite(quote.minimum) || quote.minimum <= 0) {
@@ -127,7 +127,7 @@ export function TradeForm() {
 
       <dl className="grid grid-cols-2 gap-2">
         <div className="rounded-lg bg-inset px-3.5 py-2.5">
-          <dt className="text-[12.5px] text-muted">Your SmusBucks</dt>
+          <dt className="text-[12.5px] text-muted">Your SMUSBucks</dt>
           <dd className="font-mono text-[15px]">
             {ready ? sb(profile!.cash_balance) : signedIn ? waiting : '—'}
           </dd>
@@ -143,7 +143,7 @@ export function TradeForm() {
       <form onSubmit={submit} className="flex flex-col gap-3.5" noValidate>
         <div className="grid gap-1.5">
           <label htmlFor={amountId} className="text-[13.5px] font-semibold">
-            {buying ? 'SmusBucks to spend' : 'SMUS to sell'}
+            {buying ? 'SMUSBucks to spend' : 'SMUS to sell'}
           </label>
           <div className="flex items-center rounded-md border border-line-strong bg-inset focus-within:border-aqua">
             <input

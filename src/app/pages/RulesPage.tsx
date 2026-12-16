@@ -28,15 +28,15 @@ export function RulesPage() {
         <RuleSection id="rules-core" title="The five rules">
           <ol>
             <li>
-              <b>SmusBucks and SMUS never touch real money.</b> There are no deposits, withdrawals, cash-outs,
+              <b>SMUSBucks and SMUS never touch real money.</b> There are no deposits, withdrawals, cash-outs,
               wallets or blockchain. Neither can be bought, sold or exchanged outside this website.
             </li>
             <li>
-              <b>Luck games never take or pay SmusBucks.</b> SMUS 21, Five Dice: Flux, Baccarat, Five-Card
+              <b>Luck games never take or pay SMUSBucks.</b> SMUS 21, Five Dice: Flux, Baccarat, Five-Card
               Draw and Craps are practice play only.
             </li>
             <li>
-              <b>No SmusBucks bets between players.</b>
+              <b>No SMUSBucks bets between players.</b>
             </li>
             <li>
               <b>Notes must be your own work.</b> No teacher materials, tests, assignments or answer keys, and
@@ -49,7 +49,7 @@ export function RulesPage() {
           </ol>
         </RuleSection>
 
-        <RuleSection id="rules-sb" title="SmusBucks (SB)">
+        <RuleSection id="rules-sb" title="SMUSBucks (SB)">
           <ul>
             <li>Every new account starts with {STARTING_SB.toLocaleString('en-CA')} SB of play money.</li>
             <li>

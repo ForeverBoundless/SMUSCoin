@@ -11,7 +11,7 @@ import type { AuthMode } from './auth-context';
 const COPY: Record<AuthMode, { title: string; subtitle: string; submit: string }> = {
   create: {
     title: 'Create your free account',
-    subtitle: `You start with ${num(STARTING_SB, 0)} SmusBucks of play money.`,
+    subtitle: `You start with ${num(STARTING_SB, 0)} SMUSBucks of play money.`,
     submit: 'Create account',
   },
   login: {

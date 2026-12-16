@@ -17,11 +17,11 @@ import { NotesContext, type NotesActions, type NotesDialog } from './notes-conte
 const HELP = [
   {
     title: 'Buying',
-    body: 'Find notes for your course and pay with SmusBucks. The files move to My files, ready to download.',
+    body: 'Find notes for your course and pay with SMUSBucks. The files move to My files, ready to download.',
   },
   {
     title: 'Selling',
-    body: 'Press “Sell notes”, upload your own notes, name the course and set a price. When someone buys them, you get the SmusBucks and they get the files. You can no longer download them.',
+    body: 'Press “Sell notes”, upload your own notes, name the course and set a price. When someone buys them, you get the SMUSBucks and they get the files. You can no longer download them.',
   },
   {
     title: 'Swapping',
@@ -42,7 +42,7 @@ function HowItWorks() {
       </dl>
       <p className="text-sm leading-relaxed text-muted">
         Only sell notes you wrote yourself: no teacher materials, tests, assignments or answer keys, and
-        nothing about specific, identifiable people. SmusBucks can’t be bought, cashed out or exchanged for
+        nothing about specific, identifiable people. SMUSBucks can’t be bought, cashed out or exchanged for
         real money. Purchases and swaps can’t be refunded.
       </p>
     </div>
@@ -88,7 +88,7 @@ export function NotesLayout() {
     <NotesContext.Provider value={actions}>
       <PageHeader
         title="Notes"
-        description="Sell your own class notes for SmusBucks, and buy notes from other students."
+        description="Sell your own class notes for SMUSBucks, and buy notes from other students."
         actions={
           <>
             {profile && (

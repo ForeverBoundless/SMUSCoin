@@ -6,7 +6,7 @@ import { Skeleton } from '@/components/ui';
 import { useProfile } from './useProfile';
 
 /**
- * The account's balances in the header. Shows SmusBucks today; a second
+ * The account's balances in the header. Shows SMUSBucks today; a second
  * balance (arcade chips, Stage 2) can be added as another segment.
  */
 export function BalancePill({ className }: { className?: string }) {

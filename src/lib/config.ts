@@ -6,7 +6,7 @@
 export const SUPABASE_URL = 'https://yxiwxrxjbuudugcnhxie.supabase.co';
 export const SUPABASE_ANON_KEY = 'sb_publishable_xEqBw9yuhYUlIKmMz2pTUw_LUWIsjpB';
 
-/** Every new account starts with this many SmusBucks (set by the database). */
+/** Every new account starts with this many SMUSBucks (set by the database). */
 export const STARTING_SB = 10_000;
 
 /** How often live market data refreshes, as on the original site. */

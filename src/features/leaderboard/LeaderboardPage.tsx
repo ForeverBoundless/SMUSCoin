@@ -19,7 +19,7 @@ export function LeaderboardPage() {
         <CardHeader
           id="leaders-heading"
           title="Top traders"
-          description="Total value is SmusBucks plus SMUS at today’s price. It updates every 15 seconds."
+          description="Total value is SMUSBucks plus SMUS at today’s price. It updates every 15 seconds."
         />
         {leaders.isPending ? (
           <div className="grid gap-2">

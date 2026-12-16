@@ -1,6 +1,6 @@
 import { shuffle } from '../luck/rules/cards';
 
-/* Pair Panic: a memory puzzle. Pure skill, no luck and no SmusBucks. */
+/* Pair Panic: a memory puzzle. Pure skill, no luck and no SMUSBucks. */
 
 export const SYMBOLS = ['✦', '☾', '◆', '☀', '♜', '♢', '✿', '⬡', '✺', '✧'];
 

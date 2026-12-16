@@ -64,8 +64,8 @@ export function GameTable({
       : round && !round.settled
         ? `${sb(round.stake)} is on the table until this round ends. New rounds are practice play.`
         : round
-          ? 'That SB round is settled. Every new round is practice play and never uses SmusBucks.'
-          : 'Practice play. Nothing is at stake, and luck games never use SmusBucks.';
+          ? 'That SB round is settled. Every new round is practice play and never uses SMUSBucks.'
+          : 'Practice play. Nothing is at stake, and luck games never use SMUSBucks.';
 
   const title = error ? 'Something went wrong' : view.title;
   const text = error || view.text;

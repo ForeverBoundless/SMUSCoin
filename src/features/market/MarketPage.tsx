@@ -53,7 +53,7 @@ export function MarketPage() {
     <>
       <PageHeader
         title="Market"
-        description="Buy and sell SMUS, a made-up coin, using SmusBucks."
+        description="Buy and sell SMUS, a made-up coin, using SMUSBucks."
         actions={<Wallet />}
       />
       <Disclosure summary="How it works" className="mb-5">

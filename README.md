@@ -2,7 +2,7 @@
 
 Vivat SMUSCoinitas.
 
-SMUSCoin is an unofficial campus knowledge-economy game. You earn **SmusBucks (SB)** by sharing your own class notes and spend them on notes from other students. Around that sit a paper market for a made-up coin, **SMUS**, and an arcade.
+SMUSCoin is an unofficial campus knowledge-economy game. You earn **SMUSBucks (SB)** by sharing your own class notes and spend them on notes from other students. Around that sit a paper market for a made-up coin, **SMUS**, and an arcade.
 
 SB and SMUS have no real-world value. SMUSCoin is a game, not a cryptocurrency: there is no blockchain, no wallet, no deposit, no withdrawal and no cash-out. It is not affiliated with, endorsed by or run by St. Michaels University School.
 

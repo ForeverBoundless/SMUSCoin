@@ -14,7 +14,7 @@ function UnfinishedRounds() {
   return (
     <Notice tone="warn" title="You have an SB round to finish" className="mb-6">
       <p>
-        These rounds were started on the old casino with SmusBucks on the table. Finish them to settle your
+        These rounds were started on the old casino with SMUSBucks on the table. Finish them to settle your
         balance. New rounds are practice play only.
       </p>
       <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1">
@@ -65,12 +65,12 @@ export function ArcadePage() {
       <PageHeader
         eyebrow="Arcade"
         title="Arcade"
-        description="Card, dice and puzzle games to play between classes. Luck games are practice play and never take or pay SmusBucks."
+        description="Card, dice and puzzle games to play between classes. Luck games are practice play and never take or pay SMUSBucks."
       />
       <UnfinishedRounds />
 
       <div className="grid gap-9">
-        <Section id="luck" title="Luck" description="Practice play. These games never take or pay SmusBucks.">
+        <Section id="luck" title="Luck" description="Practice play. These games never take or pay SMUSBucks.">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             {LUCK_GAMES.map((game) => (
               <GameTile key={game.id} game={game} unfinished={Boolean(openRoundFor(open, game.id))} />

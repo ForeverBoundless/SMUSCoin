@@ -6,7 +6,7 @@ export function DisclosureBar() {
         aria-hidden
         className="inline-block size-[7px] shrink-0 rounded-full bg-[#4d913d] motion-safe:animate-pulse-dot"
       />
-      Play money only. SmusBucks have no real-world value.
+      Play money only. SMUSBucks have no real-world value.
     </div>
   );
 }

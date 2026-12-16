@@ -1,6 +1,6 @@
 /*
  * Every arcade game. Luck games are practice play and never take or pay
- * SmusBucks. Skill games are pure skill; `scoring: 'server'` is reserved for
+ * SMUSBucks. Skill games are pure skill; `scoring: 'server'` is reserved for
  * Stage 2 games whose results the database will check.
  */
 

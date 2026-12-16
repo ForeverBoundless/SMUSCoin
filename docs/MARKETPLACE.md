@@ -1,6 +1,6 @@
 # SMUSCoin Notes marketplace
 
-The Notes marketplace lives at `#/notes`. Students sell their own class notes for SmusBucks (SB) and spend SB on notes from other students. It is built on the existing digital-file marketplace tables and database functions; nothing about the database changed in the rebuild.
+The Notes marketplace lives at `#/notes`. Students sell their own class notes for SMUSBucks (SB) and spend SB on notes from other students. It is built on the existing digital-file marketplace tables and database functions; nothing about the database changed in the rebuild.
 
 It handles downloadable files only. There are no physical items, real-money payments, deposits, withdrawals, wallets or blockchain transfers.
 
